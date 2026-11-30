@@ -351,6 +351,16 @@ def add_trial_initiation_time_to_df(df_in: pd.DataFrame) -> pd.DataFrame:
 
     return df
 
+def add_pre_reaction_time_to_df(df_in: pd.DataFrame) -> pd.DataFrame:
+    """
+    Add a pre-reaction time column to the dataframe.
+    """
+    # Check if the required columns are present
+    utils.column_checker(df_in, required_columns={"TRIAL_START", "Port2Out"})
+    df = df_in.copy()  # Make a copy to avoid modifying the original DataFrame
+    df['pre_reaction_time'] = df.apply(utils.get_pre_reaction_time, axis=1)
+
+    return df
 
 def add_trial_duration_column_to_df(df_in: pd.DataFrame) -> pd.DataFrame:
     """
@@ -915,6 +925,7 @@ def parameters_for_fit(df):
     df_copy = calculate_time_between_trials_and_reaction_time(df_copy)
     df_copy = add_trial_duration_column_to_df(df_copy)
     df_copy = add_inter_trial_interval_column_to_df(df_copy)
+    df_copy = add_pre_reaction_time_to_df(df_copy)
     return df_copy
 
 def get_time_kernel_impact(df:pd.DataFrame, y: str, max_lag, tau):

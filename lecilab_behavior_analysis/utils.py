@@ -566,6 +566,15 @@ def trial_initiation_time(series: pd.Series) -> float:
     trial_start = series["TRIAL_START"]
     return in_time - trial_start
 
+def get_pre_reaction_time(row):
+    try:
+        outs = row["Port2Out"]
+        if isinstance(outs, str):
+            outs = ast.literal_eval(outs)
+        return float(np.max(outs)) - row["TRIAL_START"]
+    except (ValueError, TypeError, SyntaxError):
+        return np.nan
+
 
 def first_poke_after_stimulus_state(series: pd.Series) -> Union[str, None]:
     # convert the series to a dictionary
