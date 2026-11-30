@@ -971,14 +971,14 @@ def adjust_trials_and_time_of_start_to_first_session(df_in: pd.DataFrame) -> pd.
 
 
 def add_engagement_column(df_in: pd.DataFrame, engagement_sd_criteria: float = 2) -> pd.DataFrame:
-    utils.column_checker(df_in, required_columns={"trial_duration"})
+    utils.column_checker(df_in, required_columns={"pre_reaction_time"})
     # make sure there is only one subject
     if df_in['subject'].nunique() > 1:
         raise ValueError("The dataframe should contain only one subject.")
     # make a copy of the dataframe to avoid modifying the original
     df = df_in.copy()
     # get the median and std of the log of the trial_duration
-    df['td_log'] = df['trial_duration'].copy().apply(lambda x: np.log(x))
+    df['td_log'] = df['pre_reaction_time'].copy().apply(lambda x: np.log(x))
     median_td_log = df['td_log'].median()
     std_td_log = df['td_log'].std()
 
