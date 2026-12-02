@@ -24,10 +24,19 @@ def summary():
     return pd.read_csv(REPO / "tests" / "data" / "NUO003_sessions_summary.csv", sep=";")
 
 
+@pytest.fixture(scope="module")
+def cohort(prepared_trials):
+    """Two mice: the excerpt, and a copy of it with another name."""
+    other = prepared_trials.copy()
+    other["subject"] = "NUO004"
+    return pd.concat([prepared_trials, other], ignore_index=True)
+
+
 @pytest.mark.parametrize("item", gallery_examples.EXAMPLES, ids=lambda item: item.function.__name__)
-def test_gallery_example(item, prepared_trials, summary):
-    day = prepared_trials[prepared_trials["year_month_day"] == gallery_examples.TRAINING_DAY]
-    fig = item.function(prepared_trials, day, summary)
+def test_gallery_example(item, prepared_trials, summary, cohort):
+    day = prepared_trials[prepared_trials["year_month_day"] == "2025-10-15"]  # a day of the excerpt
+    inputs = {"trials": prepared_trials, "day": day, "summary": summary, "events": None, "cohort": cohort}
+    fig = gallery_examples.run(item, **inputs)
     if item.interactive:
         assert fig.to_html(include_plotlyjs=False)
     else:
@@ -58,3 +67,14 @@ def test_tutorial_notebook_runs(tmp_path):
     )
     assert result.returncode == 0, result.stderr[-3000:]
     assert "lapses:" in result.stdout
+
+
+def test_sample_data_is_a_project_folder():
+    """sample_data (scripts/make_sample_data.py) is read as the data of the village."""
+    import make_examples
+
+    from lecilab_behavior_analysis.io.loading import find_setups, load_session_dates
+
+    assert find_setups(make_examples.PROJECT, make_examples.SAMPLE_DATA) == ["village02"]
+    dates = load_session_dates(make_examples.PROJECT, make_examples.MICE, root=make_examples.SAMPLE_DATA)
+    assert sorted(dates["subject"].unique()) == make_examples.MICE

@@ -274,6 +274,9 @@ def pointplot_stimulus_dual_dependence(
     return ax
 
 
+# more groups than this are colored from dark to yellow (legend: the first and the last)
+MAX_LEGEND_ITEMS = 10
+
 # the strategy of each corner of the win-stay / lose-switch square
 WSLS_CORNERS = {
     (1, 1): "win-stay\nlose-switch",
@@ -299,16 +302,17 @@ def win_stay_lose_switch_plot(
     marked with dashed lines; a mouse that follows the win-stay / lose-switch
     strategy is on the top right.
 
-    Arguments:
-    df: win_stay and lose_switch of each group (rows with NaN are left out).
-    hue: the column that colors the points ("session", "subject"...), with a
-        legend. None: one color.
-    trajectory: join the points in the order of hue (e.g. "trial_group",
-        through training), from dark (start) to yellow (end), as one line.
-    palette: colors of the points (default: tab10), or the colormap of the
-        trajectory (default: viridis).
-    legend: show the legend of hue.
-    corners: write the strategy of each corner.
+    Args:
+        df: win_stay and lose_switch of each group (rows with NaN are left out).
+        hue: the column that colors the points ("session", "subject"...), with
+            a legend. More than 10 groups (e.g. days) go from dark to yellow,
+            and the legend shows the first and the last. None: one color.
+        trajectory: join the points in the order of hue (e.g. "trial_group",
+            through training), from dark (start) to yellow (end), as one line.
+        palette: colors of the points (default: tab10), or the colormap of the
+            trajectory (default: viridis).
+        legend: show the legend of hue.
+        corners: write the strategy of each corner.
     """
     column_checker(df, required_columns={"win_stay", "lose_switch"} | ({hue} if hue else set()))
     if ax is None:
@@ -347,11 +351,20 @@ def win_stay_lose_switch_plot(
         ax.scatter(points["lose_switch"], points["win_stay"], s=50, color="tab:blue", edgecolor="white", zorder=3)
     else:
         values = list(dict.fromkeys(points[hue]))
-        colors = sns.color_palette(palette or "tab10", len(values))
-        for value, color in zip(values, colors):
+        # up to 10 groups, a color each; more (e.g. days), from dark to yellow, with the first and last in the legend
+        many = len(values) > MAX_LEGEND_ITEMS
+        colors = sns.color_palette(palette or ("viridis" if many else "tab10"), len(values))
+        for index, (value, color) in enumerate(zip(values, colors)):
             group = points[points[hue] == value]
+            labelled = not many or index in (0, len(values) - 1)
             ax.scatter(
-                group["lose_switch"], group["win_stay"], s=50, color=color, edgecolor="white", zorder=3, label=value
+                group["lose_switch"],
+                group["win_stay"],
+                s=30 if many else 50,
+                color=color,
+                edgecolor="white",
+                zorder=3,
+                label=value if labelled else None,
             )
         if legend and values:
             ax.legend(title=hue, loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize="x-small")

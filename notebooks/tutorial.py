@@ -23,12 +23,14 @@ def _(mo):
     2. a first look: trials and performance per day,
     3. the ready-made figures (training history, one session),
     4. psychometric curves and their fit,
-    5. the settings of each session, and how they changed through training,
-    6. your own figure, made of panels.
+    5. win-stay / lose-switch, by session, through training and by mouse,
+    6. the settings of each session, and how they changed through training,
+    7. your own figure, made of panels.
 
-    It runs on the example data of the package (`tests/data`: one mouse,
-    NUO003, 8 days of training). To use your data, set `USE_EXAMPLE_DATA`
-    to `False` and choose the project and mouse in the next cell.
+    It runs on the sample data of the package (`sample_data`: four mice of
+    the project COT_cannula_data, their first three months of training,
+    from habituation to the multisensory task). To use your data, set
+    `USE_SAMPLE_DATA` to `False` and choose the project and mice in the next cell.
 
     Open it with `marimo edit notebooks/tutorial.py` (from the root of the
     repository). Every plot of the package, with its code, is in the
@@ -39,11 +41,12 @@ def _(mo):
 
 @app.cell
 def _():
-    # where the data is: the example data of the package, or a project of the data folder
-    USE_EXAMPLE_DATA = True
+    # where the data is: the sample data of the package, or a project of the data folder
+    USE_SAMPLE_DATA = True
     PROJECT = "COT_cannula_data"  # a folder of the data folder (lecilab_behavior_analysis.io.server.get_outpath)
-    MOUSE = "NUO003"
-    return MOUSE, PROJECT, USE_EXAMPLE_DATA
+    MOUSE = "NUO003"  # the mouse of the figures
+    MICE = ["NUO001", "NUO002", "NUO003", "NUO009"]  # the mice compared in section 5
+    return MICE, MOUSE, PROJECT, USE_SAMPLE_DATA
 
 
 @app.cell
@@ -64,27 +67,20 @@ def _(mo):
 
 
 @app.cell
-def _(MOUSE, PROJECT, USE_EXAMPLE_DATA, mo):
+def _(MOUSE, PROJECT, USE_SAMPLE_DATA, mo):
     import pandas as pd
 
     from lecilab_behavior_analysis.io.loading import load_project_logs, load_project_trials
-    from lecilab_behavior_analysis.metrics.performance import get_performance_through_trials
-    from lecilab_behavior_analysis.preprocessing import prepare
 
-    if USE_EXAMPLE_DATA:
-        _data = mo.notebook_dir().parent / "tests" / "data"
-        _raw = pd.read_csv(_data / "NUO003_excerpt.csv.gz", sep=";", low_memory=False)
-        _raw["date"] = pd.to_datetime(_raw["date"])
-        trials = prepare(get_performance_through_trials(_raw, window=50))
-        # the sessions summaries of the setups (with the settings of each session)
-        summary = pd.read_csv(_data / "NUO003_sessions_summary.csv", sep=";")
-    else:
-        trials = load_project_trials(PROJECT, [MOUSE])
-        _, summary, _ = load_project_logs(PROJECT)
+    # the data folder: sample_data (next to this notebook), or the one of this computer (None)
+    root = mo.notebook_dir().parent / "sample_data" if USE_SAMPLE_DATA else None
+    trials = load_project_trials(PROJECT, [MOUSE], root=root)
+    # the events and the sessions summaries of the setups (with the settings of each session)
+    events, summary, _ = load_project_logs(PROJECT, root=root)
     mo.md(
         f"**{len(trials)} trials** of {MOUSE}, from {trials['date'].min():%Y-%m-%d} to {trials['date'].max():%Y-%m-%d}"
     )
-    return pd, summary, trials
+    return events, load_project_trials, pd, root, summary, trials
 
 
 @app.cell
@@ -137,7 +133,8 @@ def _(mo):
 
     `figures.subject_progress` is the training history of the daily report:
     calendar, training times, performance, trials and water per day,
-    performance by trial type, bias, center port, reaction times. Each
+    performance by trial type, bias, win-stay / lose-switch, center port,
+    reaction times, and engagement (from the events of the setup). Each
     panel that cannot be drawn shows why instead of stopping the figure;
     `problems` lists them.
     """)
@@ -145,23 +142,23 @@ def _(mo):
 
 
 @app.cell
-def _(trials):
+def _(events, trials):
     from lecilab_behavior_analysis.figures import session_summary, subject_progress
 
-    history, problems = subject_progress(trials, perf_window=100)
+    history, problems = subject_progress(trials, perf_window=100, events_df=events)
     history
     return problems, session_summary
 
 
 @app.cell
 def _(problems):
-    problems  # the panels that could not be drawn (e.g. engagement needs the events)
+    problems  # the panels that could not be drawn (none, hopefully)
     return
 
 
 @app.cell
 def _(mo, trials):
-    day_picker = mo.ui.dropdown(options=sorted(trials["year_month_day"].unique()), value="2025-10-15", label="Day")
+    day_picker = mo.ui.dropdown(options=sorted(trials["year_month_day"].unique()), value="2025-11-08", label="Day")
     mo.md(f"""
     `figures.session_summary` is one day: performance, choices, center
     port, timing, and a psychometric panel per stimulus modality.
@@ -196,16 +193,15 @@ def _(mo):
 
 
 @app.cell
-def _(day):
+def _(trials):
     from matplotlib import pyplot as plt
 
     from lecilab_behavior_analysis.metrics.choices import get_performance_by_difficulty_ratio
     from lecilab_behavior_analysis.models.psychometric import psychometric_curve_fitting_params
     from lecilab_behavior_analysis.plots import psychometric_plot
 
-    visual = get_performance_by_difficulty_ratio(
-        day[(day["stimulus_modality"] == "visual") & (day["task"] != "Habituation")]
-    )
+    # the trials of the visual task with easy to hard stimuli
+    visual = get_performance_by_difficulty_ratio(trials[trials["current_training_stage"] == "TwoAFC_visual_hard"])
     _fig, _ax = plt.subplots(figsize=(4, 3.5))
     if len(visual):
         psychometric_plot(visual, x="visual_stimulus_ratio", y="first_choice_numeric", ax=_ax, valueType="discrete")
@@ -229,22 +225,26 @@ def _(mo):
     `by="subject"` (a point per mouse, with the trials of several mice),
     `by="year_month_day"`, or `by="trial_group"` (through training, after
     `add_trial_group_column`). `win_stay_lose_switch_plot` draws them in
-    the square: chance is 0.5, and the strategy is on the top right.
+    the square: chance is 0.5, and the strategy is on the top right. The
+    third plot loads the trials of several mice to compare them.
     """)
     return
 
 
 @app.cell
-def _(day, plt, trials):
+def _(MICE, PROJECT, day, load_project_trials, plt, root, trials):
     from lecilab_behavior_analysis.metrics.choices import add_trial_group_column, get_win_stay_lose_switch_df
     from lecilab_behavior_analysis.plots import win_stay_lose_switch_plot
 
-    _fig, (_by_session, _through_training) = plt.subplots(1, 2, figsize=(9, 4))
+    _fig, (_by_session, _through_training, _by_mouse) = plt.subplots(1, 3, figsize=(15, 4))
     # a point per session of the day
     win_stay_lose_switch_plot(get_win_stay_lose_switch_df(day, by="session"), hue="session", ax=_by_session)
     # through training: 20 groups of trials, from dark to yellow
     _groups = get_win_stay_lose_switch_df(add_trial_group_column(trials, n_groups=20), by="trial_group")
     win_stay_lose_switch_plot(_groups, hue="trial_group", trajectory=True, ax=_through_training)
+    # a point per mouse
+    _mice = load_project_trials(PROJECT, MICE, root=root)
+    win_stay_lose_switch_plot(get_win_stay_lose_switch_df(_mice, by="subject"), hue="subject", ax=_by_mouse)
     _fig.tight_layout()
     _fig
     return
@@ -265,10 +265,10 @@ def _(mo):
 
 
 @app.cell
-def _(summary):
+def _(MOUSE, summary):
     from lecilab_behavior_analysis.io import settings as session_settings
 
-    settings_table = session_settings.session_settings_table(summary, "NUO003")
+    settings_table = session_settings.session_settings_table(summary, MOUSE)
     changing = session_settings.changing_settings(settings_table)
     settings_table[["date", "task"] + changing]
     return changing, session_settings, settings_table

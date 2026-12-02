@@ -76,10 +76,30 @@ python -m pytest tests -o addopts=""
 training stage); the tests draw every figure on each of them and fail if a
 panel cannot be drawn. `example_data/` (large local files) is not tracked.
 
+## Sample data
+
+`sample_data/` is a project folder as the village saves it
+(`COT_cannula_data/sessions/<mouse>/<mouse>.csv.gz` and
+`COT_cannula_data/village02/` with the events and the sessions summary):
+four mice (NUO001, NUO002, NUO003, NUO009), their first three months of
+training, from habituation to the multisensory task (about 130,000 trials,
+50 MB). Load it as any project, with `root="sample_data"`:
+
+```python
+from lecilab_behavior_analysis.io.loading import load_project_logs, load_project_trials
+
+cohort = load_project_trials("COT_cannula_data", ["NUO001", "NUO002", "NUO003", "NUO009"], root="sample_data")
+events, summary, _ = load_project_logs("COT_cannula_data", root="sample_data")
+```
+
+The gallery, the figures of the documentation and the tutorial are drawn
+from it. `scripts/make_sample_data.py` makes it from the data folder (the
+sound levels of the clouds of tones are rounded to 0.1 dB to keep it small).
+
 ## Documentation
 
 The documentation (`docs/source`) is built by a GitHub action on every push
-to main, with example figures drawn from `tests/data` by the current code,
+to main, with example figures drawn from `sample_data` by the current code,
 and published on GitHub Pages. To build it locally:
 
 ```bash

@@ -89,6 +89,8 @@ ignore = [
   "*.ipynb",
   "To do.txt",
   "notebooks/*",
+  "sample_data/**",
+  "scripts/*",
 ]
 
 

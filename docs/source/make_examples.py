@@ -1,7 +1,7 @@
 """
-Draws the example figures of the documentation from the trials in
-tests/data (real data of one mouse), so that they always show what the
-current code draws. Run by conf.py at the start of every build; the images
+Draws the example figures of the documentation from sample_data (real
+data of four mice, see scripts/make_sample_data.py), so that they always
+show what the current code draws. Run by conf.py at the start of every build; the images
 go to source/_static/examples/ (not tracked by git).
 """
 
@@ -19,6 +19,25 @@ REPO = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "_static" / "examples"
 sys.path.insert(0, str(REPO))
 
+# the sample data: a project with four mice; the figures of one mouse show MOUSE
+SAMPLE_DATA = REPO / "sample_data"
+PROJECT = "COT_cannula_data"
+MICE = ["NUO001", "NUO002", "NUO003", "NUO009"]
+MOUSE = "NUO003"
+
+
+def load_inputs() -> dict:
+    """The inputs of the examples (see gallery_examples.py)."""
+    import gallery_examples
+
+    from lecilab_behavior_analysis.io.loading import load_project_logs, load_project_trials
+
+    cohort = load_project_trials(PROJECT, MICE, root=SAMPLE_DATA)
+    trials = cohort[cohort["subject"] == MOUSE].copy()
+    events, summary, _ = load_project_logs(PROJECT, root=SAMPLE_DATA)
+    day = trials[trials["year_month_day"] == gallery_examples.TRAINING_DAY]
+    return {"trials": trials, "day": day, "summary": summary, "events": events, "cohort": cohort}
+
 
 def main() -> None:
     from lecilab_behavior_analysis.figures import (
@@ -32,26 +51,23 @@ def main() -> None:
         subject_progress,
     )
     from lecilab_behavior_analysis.figures import panels as p
-    from lecilab_behavior_analysis.metrics.performance import get_performance_through_trials
-    from lecilab_behavior_analysis.preprocessing import prepare
     from lecilab_behavior_analysis.reports import overview
 
     logging.getLogger("lecilab_behavior_analysis").setLevel(logging.ERROR)
     OUT.mkdir(parents=True, exist_ok=True)
-    df = pd.read_csv(REPO / "tests" / "data" / "NUO003_excerpt.csv.gz", sep=";", low_memory=False)
-    df["date"] = pd.to_datetime(df["date"])
-    df = prepare(get_performance_through_trials(df, window=50))
+    inputs = load_inputs()
+    df = inputs["trials"]
 
     def save(fig, name):
         fig.savefig(OUT / f"{name}.png", dpi=80)
         matplotlib.pyplot.close(fig)
 
-    fig, _ = subject_progress(df, perf_window=100)
+    fig, _ = subject_progress(df, perf_window=100, events_df=inputs["events"])
     save(fig, "subject_progress")
-    fig, _ = session_summary(df[df["year_month_day"] == "2026-01-05"], perf_window=50)
+    fig, _ = session_summary(inputs["day"], perf_window=50)
     save(fig, "session_summary")
-    save(overview.cohort_trials_and_performance_figure(df), "cohort")
-    save(overview.box_occupancy_figure(df), "box_occupancy")
+    save(overview.cohort_trials_and_performance_figure(inputs["cohort"]), "cohort")
+    save(overview.box_occupancy_figure(inputs["cohort"]), "box_occupancy")
 
     # the example of figures.md: a new panel, a panel that fails, and one with nothing to show
     @panel("trials per day", needs={"year_month_day"})
@@ -80,7 +96,7 @@ def main() -> None:
     fig, problems = render(layout, FigureData(df, perf_window=100))
     save(fig, "custom_layout")
 
-    make_gallery(df)
+    make_gallery(inputs)
     export_tutorial()
 
 
@@ -96,26 +112,31 @@ content_max_width: 1240px
 
 Every plot of the package. Hover over a figure to see what it shows, and
 click it to see the code that draws it (the names in the code link to their
-documentation). The figures are drawn from the example data in `tests/data`
-(one mouse, NUO003) by the current code each time this documentation is
+documentation). The figures are drawn from the sample data of the
+repository (`sample_data`: four mice of one project, their first three
+months of training) by the current code each time this documentation is
 built.
 """
 GALLERY_INPUTS = """## The inputs of the examples
 
-Every example draws from three inputs. With your data:
+Every example draws from some of these inputs. With your data:
 
 ```python
 import pandas as pd
 
 from lecilab_behavior_analysis.io.loading import load_project_logs, load_project_trials
 
-# the trials of a mouse, prepared for analysis (and its performance through trials)
-trials = load_project_trials("COT_cannula_data", ["NUO003"])
-# its trials of one day
-day = trials[trials["year_month_day"] == "2025-10-15"]
-# the sessions summaries of the project's setups (with the settings of each session)
-_, summary, _ = load_project_logs("COT_cannula_data")
+# the trials of several mice, prepared for analysis (and their performance through trials)
+cohort = load_project_trials("COT_cannula_data", ["NUO001", "NUO002", "NUO003", "NUO009"])
+# the trials of one mouse, and of one of its days
+trials = cohort[cohort["subject"] == "NUO003"]
+day = trials[trials["year_month_day"] == "2025-11-08"]
+# the events and the sessions summaries of the project's setups (with the settings of each session)
+events, summary, _ = load_project_logs("COT_cannula_data")
 ```
+
+To draw them from the sample data of the repository, add
+`root="sample_data"` to both functions.
 
 The [tutorial](tutorial.md) goes through these step by step.
 """
@@ -164,7 +185,7 @@ def size_class(section: str, image: Path) -> str:
     return "wide" if width / height >= 1.8 else ""
 
 
-def make_gallery(trials: pd.DataFrame) -> None:
+def make_gallery(inputs: dict) -> None:
     """
     Runs every example of gallery_examples.py and writes the gallery: a grid
     of their images (gallery.md) and a page per example with its code
@@ -176,8 +197,6 @@ def make_gallery(trials: pd.DataFrame) -> None:
     import gallery_examples
     import matplotlib.pyplot as plt
 
-    summary = pd.read_csv(REPO / "tests" / "data" / "NUO003_sessions_summary.csv", sep=";")
-    day = trials[trials["year_month_day"] == gallery_examples.TRAINING_DAY]
     shutil.rmtree(GALLERY_FOLDER, ignore_errors=True)
     GALLERY_FOLDER.mkdir()
     cards = []
@@ -186,7 +205,7 @@ def make_gallery(trials: pd.DataFrame) -> None:
         image = OUT / f"{name}.png"
         failure = None
         try:
-            fig = item.function(trials, day, summary)
+            fig = gallery_examples.run(item, **inputs)
             if item.interactive:
                 fig.write_html(OUT / f"{name}.html", include_plotlyjs="cdn", full_html=True)
                 plotly_preview(fig, image)
@@ -225,7 +244,8 @@ def make_gallery(trials: pd.DataFrame) -> None:
             "---\norphan: true\nlayout: simple\ncontent_max_width: 1100px\n---\n\n"
             f"# {item.title}\n\n{item.description}\n\n{figure}\n\n"
             f"```python\n{example_code(item.function)}\n```\n\n"
-            "`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). "
+            "`trials`, `day`, `summary`, `events` and `cohort` are "
+            "[the inputs of the examples](../gallery.md#the-inputs-of-the-examples). "
             "[Back to the gallery](../gallery.md)\n"
         )
 

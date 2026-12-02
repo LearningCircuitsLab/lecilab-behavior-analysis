@@ -98,3 +98,13 @@ def test_panels(prepared_trials):
         draw(FigureData(prepared_trials), ax)
         assert ax.get_title() == "Win-stay / lose-switch"
         plt.close(fig)
+
+
+def test_many_groups_go_from_dark_to_yellow():
+    days = pd.DataFrame(
+        {"day": [f"2025-10-{d:02d}" for d in range(1, 31)], "win_stay": 0.7, "lose_switch": np.linspace(0, 1, 30)}
+    )
+    fig, ax = plt.subplots()
+    win_stay_lose_switch_plot(days, hue="day", ax=ax)
+    assert [t.get_text() for t in ax.get_legend().get_texts()] == ["2025-10-01", "2025-10-30"]
+    plt.close(fig)

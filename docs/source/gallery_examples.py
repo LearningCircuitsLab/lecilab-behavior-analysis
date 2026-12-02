@@ -1,12 +1,15 @@
 """
 The examples of the gallery (gallery.md). Each example is a function that
-draws one figure from:
+draws one figure from some of these inputs (the names of its arguments):
 
 - trials: the prepared trials of one mouse (all its history),
 - day: its trials of one day,
 - summary: the sessions summary of its setup (with the settings of each session),
+- events: the events of its setup,
+- cohort: the prepared trials of several mice of the project,
 
-and returns the figure (matplotlib, or plotly for interactive ones).
+and returns the figure (matplotlib, or plotly for interactive ones). They
+are drawn from sample_data (see scripts/make_sample_data.py).
 make_examples.py runs every example when the documentation is built, saves
 its image, and writes gallery.md with the code of each function, so the code
 on the page is always the code that drew the image.
@@ -30,6 +33,14 @@ class Example(NamedTuple):
 EXAMPLES: List[Example] = []
 
 
+def run(item: Example, **inputs):
+    """Draws an example, giving it the inputs it asks for (the names of its arguments)."""
+    import inspect
+
+    wanted = inspect.signature(item.function).parameters
+    return item.function(**{name: value for name, value in inputs.items() if name in wanted})
+
+
 def example(section: str, title: str, description: str, interactive: bool = False) -> Callable:
     def register(function: Callable) -> Callable:
         EXAMPLES.append(Example(section, title, description, function, interactive))
@@ -38,18 +49,18 @@ def example(section: str, title: str, description: str, interactive: bool = Fals
     return register
 
 
-# the day of the example data given as "day" (visual hard and cloud of tones easy)
-TRAINING_DAY = "2025-10-15"
+# the day of the sample data given as "day" (cloud of tones, easy to hard, 4 sessions)
+TRAINING_DAY = "2025-11-08"
 
 
 # ---------------------------------------------------------------------------
 # Ready-made figures
 # ---------------------------------------------------------------------------
 @example("Ready-made figures", "Training history", "Everything about how a mouse trained, in one figure.")
-def subject_progress_example(trials, day, summary):
+def subject_progress_example(trials, events):
     from lecilab_behavior_analysis.figures import subject_progress
 
-    fig, problems = subject_progress(trials, perf_window=100)
+    fig, problems = subject_progress(trials, perf_window=100, events_df=events)
     return fig
 
 
@@ -203,7 +214,7 @@ def training_matrix_example(trials, day, summary):
         table, p_left.columns, ["current_training_stage", "punishment", "hard_trials_on", "reward_amount_ml"]
     )
     fig, ax = plt.subplots(figsize=(10, 4.5))
-    training_matrix_plot(p_left, sessions, settings, highlight_day="2025-10-15", ax=ax)
+    training_matrix_plot(p_left, sessions, settings, highlight_day="2025-11-08", ax=ax)
     return fig
 
 
@@ -309,13 +320,14 @@ def session_timing_example(trials, day, summary):
     "Psychometric curve: visual",
     "Left choices against the brightness ratio of the ports (positive: left brighter), with a lapse logistic fit.",
 )
-def psychometric_visual_example(trials, day, summary):
+def psychometric_visual_example(trials):
     from matplotlib import pyplot as plt
 
     from lecilab_behavior_analysis.metrics.choices import get_performance_by_difficulty_ratio
     from lecilab_behavior_analysis.plots import psychometric_plot
 
-    visual = day[(day["stimulus_modality"] == "visual") & (day["task"] != "Habituation")]
+    # the trials of the visual task with easy to hard stimuli
+    visual = trials[trials["current_training_stage"] == "TwoAFC_visual_hard"]
     df = get_performance_by_difficulty_ratio(visual)
     fig, ax = plt.subplots(figsize=(4, 3.5))
     psychometric_plot(df, x="visual_stimulus_ratio", y="first_choice_numeric", ax=ax, valueType="discrete")
@@ -327,14 +339,13 @@ def psychometric_visual_example(trials, day, summary):
     "Psychometric curve: cloud of tones",
     "Left choices against the evidence of the cloud of tones (6 bins), with a lapse logistic fit.",
 )
-def psychometric_cot_example(trials, day, summary):
+def psychometric_cot_example(day):
     from matplotlib import pyplot as plt
 
     from lecilab_behavior_analysis.metrics.choices import get_performance_by_difficulty_ratio
     from lecilab_behavior_analysis.plots import psychometric_plot
 
-    cot_day = trials[trials["year_month_day"] == "2025-11-11"]  # cloud of tones, easy to hard
-    cot = cot_day[cot_day["stimulus_modality"] == "auditory-cot"]
+    cot = day[day["stimulus_modality"] == "auditory-cot"]  # cloud of tones, easy to hard
     df = get_performance_by_difficulty_ratio(cot)
     fig, ax = plt.subplots(figsize=(4, 3.5))
     psychometric_plot(df, x="total_evidence_strength", y="first_choice_numeric", ax=ax, valueType="continue")
@@ -404,21 +415,22 @@ def win_stay_lose_switch_evolution_example(trials, day, summary):
 @example(
     "Choices and psychometric curves",
     "Win-stay / lose-switch by session, day or mouse",
-    "A point per session (or per day, or per mouse with by='subject' on the trials of several mice).",
+    "A point per session of one day, per day of training, or per mouse: the same function, split another way.",
 )
-def win_stay_lose_switch_points_example(trials, day, summary):
+def win_stay_lose_switch_points_example(trials, day, cohort):
     from matplotlib import pyplot as plt
 
     from lecilab_behavior_analysis.metrics.choices import get_win_stay_lose_switch_df
     from lecilab_behavior_analysis.plots import win_stay_lose_switch_plot
 
-    fig, (by_session, by_day) = plt.subplots(1, 2, figsize=(10, 4))
+    fig, (by_session, by_day, by_mouse) = plt.subplots(1, 3, figsize=(16, 4.2))
     win_stay_lose_switch_plot(get_win_stay_lose_switch_df(day, by="session"), hue="session", ax=by_session)
     by_session.set_title("Sessions of one day")
-    # with several mice: get_win_stay_lose_switch_df(trials, by="subject"), hue="subject"
     days = get_win_stay_lose_switch_df(trials, by="year_month_day")
-    win_stay_lose_switch_plot(days, hue="year_month_day", ax=by_day)
-    by_day.set_title("Days")
+    win_stay_lose_switch_plot(days, hue="year_month_day", ax=by_day)  # many days: from dark to yellow
+    by_day.set_title("Days of one mouse")
+    win_stay_lose_switch_plot(get_win_stay_lose_switch_df(cohort, by="subject"), hue="subject", ax=by_mouse)
+    by_mouse.set_title("Mice")
     fig.tight_layout()
     return fig
 
@@ -432,21 +444,21 @@ def win_stay_lose_switch_points_example(trials, day, summary):
     "Performance through trials of every mouse of a project (interactive; long histories are grouped).",
     interactive=True,
 )
-def performance_overview_example(trials, day, summary):
+def performance_overview_example(cohort):
     from lecilab_behavior_analysis.reports import overview
 
-    return overview.performance_over_trials_figure(trials, window=50, max_points=1000)
+    return overview.performance_over_trials_figure(cohort, window=50, max_points=1000)
 
 
 @example("Project overview", "Trials and performance per day", "Trials and performance of each mouse, day by day.")
-def cohort_example(trials, day, summary):
+def cohort_example(cohort):
     from lecilab_behavior_analysis.reports import overview
 
-    return overview.cohort_trials_and_performance_figure(trials)
+    return overview.cohort_trials_and_performance_figure(cohort)
 
 
 @example("Project overview", "Box occupancy", "When the box was used, day by day.")
-def box_occupancy_example(trials, day, summary):
+def box_occupancy_example(cohort):
     from lecilab_behavior_analysis.reports import overview
 
-    return overview.box_occupancy_figure(trials)
+    return overview.box_occupancy_figure(cohort)
