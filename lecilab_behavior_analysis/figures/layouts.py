@@ -6,7 +6,7 @@ panel, and return (figure, problems): problems lists the panels that could
 not be drawn, so that a report can show them instead of failing.
 """
 
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Union
 
 import pandas as pd
 from matplotlib.figure import Figure
@@ -14,6 +14,7 @@ from matplotlib.figure import Figure
 import lecilab_behavior_analysis.figures.panels as p
 from lecilab_behavior_analysis.figures.render import FigureData, Layout, PanelProblem, Row, render
 from lecilab_behavior_analysis.preprocessing import prepare
+from lecilab_behavior_analysis.style import Style
 
 SUBJECT_PROGRESS = Layout(
     rows=[
@@ -87,6 +88,7 @@ def subject_progress(
     summary_matrix_plot: bool = False,
     width: Optional[float] = None,
     height: Optional[float] = None,
+    style: Optional[Union[str, Style]] = None,
 ) -> Tuple[Figure, List[PanelProblem]]:
     """
     Training history of one subject. Returns (figure, panels that failed).
@@ -96,6 +98,8 @@ def subject_progress(
         perf_window: number of trials of the performance window.
         events_df: events of the setup, for the engagement panel (optional).
         summary_matrix_plot: add a row with the choices by difficulty per session.
+        style: "report", "publication", "full" or a Style (see style.py);
+            default: the active style.
     """
     if df.subject.nunique() > 1:
         raise ValueError(f"The dataframe contains more than one subject: {df.subject.unique()}.")
@@ -105,7 +109,7 @@ def subject_progress(
             rows=SUBJECT_PROGRESS.rows + [SUMMARY_MATRIX_ROW], width=layout.width, height=layout.height * 1.25
         )
     data = FigureData(prepare(df), perf_window=perf_window, events_df=events_df)
-    return render(layout, data, width=width, height=height)
+    return render(layout, data, width=width, height=height, style=style)
 
 
 def session_summary(
@@ -114,6 +118,7 @@ def session_summary(
     perf_hue: Optional[str] = None,
     width: Optional[float] = None,
     height: Optional[float] = None,
+    style: Optional[Union[str, Style]] = None,
 ) -> Tuple[Figure, List[PanelProblem]]:
     """
     Summary of some trials of one subject, usually one day. Returns
@@ -125,8 +130,10 @@ def session_summary(
         perf_window: number of trials of the performance window.
         perf_hue: column that colors the performance (default: training stage
             if there are several, otherwise stimulus modality).
+        style: "report", "publication", "full" or a Style (see style.py);
+            default: the active style.
     """
     prepared = prepare(df)
     data = FigureData(prepared, perf_window=perf_window, perf_hue=perf_hue)
     layout = session_summary_layout(session_modalities(prepared))
-    return render(layout, data, width=width, height=height)
+    return render(layout, data, width=width, height=height, style=style)

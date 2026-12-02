@@ -13,6 +13,8 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 
 from lecilab_behavior_analysis.common import column_checker, list_to_colors
 from lecilab_behavior_analysis.metrics.performance import get_text_from_subject_df, get_text_from_subset_df
+from lecilab_behavior_analysis.style import cmap as style_cmap
+from lecilab_behavior_analysis.style import color, stage_colors, title
 
 
 def training_calendar_plot(dates_df: pd.DataFrame) -> plt.Figure:
@@ -50,7 +52,10 @@ def trials_by_session_plot(dates_df: pd.DataFrame, ax: plt.Axes = None) -> plt.A
         hue = "current_training_stage"
     else:
         hue = None
-    sns.barplot(data=dates_df, x="date", y="trial", hue=hue, ax=ax)
+    palette = stage_colors(pd.unique(dates_df[hue])) if hue else None
+    sns.barplot(
+        data=dates_df, x="date", y="trial", hue=hue, palette=palette, ax=ax, color=None if hue else color("data")
+    )
     ax.legend(bbox_to_anchor=(0.5, 1.25), loc="upper center", ncol=3, borderaxespad=0.0)
     ax.get_legend().get_frame().set_linewidth(0.0)
     ax.set_ylabel("Number of trials")
@@ -63,9 +68,14 @@ def trials_by_session_plot(dates_df: pd.DataFrame, ax: plt.Axes = None) -> plt.A
     return ax
 
 
-def trials_by_day_plot(dates_df: pd.DataFrame, ax: plt.Axes = None, cmap: str = "tab10") -> plt.Axes:
+def trials_by_day_plot(dates_df: pd.DataFrame, ax: plt.Axes = None, cmap: Optional[str] = None) -> plt.Axes:
+    """Trials per day by training stage (stage colours of the style, or the colormap cmap)."""
     array_of_training_stages = np.array([x[1] for x in dates_df.columns])
-    color_list, color_dict = list_to_colors(ids=array_of_training_stages, cmap=cmap)
+    if cmap is not None:
+        color_list, color_dict = list_to_colors(ids=array_of_training_stages, cmap=cmap)
+    else:
+        color_dict = stage_colors(pd.unique(array_of_training_stages))
+        color_list = [color_dict[stage] for stage in array_of_training_stages]
     ax = dates_df.plot(kind="bar", stacked=True, edgecolor="black", color=color_list, ax=ax)
     ax.set_ylabel("Number of trials")
     ax.set_xlabel("")
@@ -86,7 +96,7 @@ def trials_by_day_plot(dates_df: pd.DataFrame, ax: plt.Axes = None, cmap: str = 
 
 def trials_by_session_hist(dates_df: pd.DataFrame, ax: plt.Axes = None, **kwargs) -> plt.Axes:
     column_checker(dates_df, required_columns={"trial"})
-    dates_df["trial"].hist(ax=ax, orientation="horizontal", bins=15, color="gray")
+    dates_df["trial"].hist(ax=ax, orientation="horizontal", bins=15, color=color("neutral"))
     if "ylim" in kwargs:
         ax.set_ylim(kwargs["ylim"])
     # remove the axis
@@ -110,7 +120,7 @@ def water_by_date_plot(water_df: pd.Series, ax: plt.Axes = None) -> plt.Axes:
         ax_to_use = ax
         add_stuff = True
 
-    water_df.plot(ax=ax_to_use, color="black")
+    water_df.plot(ax=ax_to_use, color=color("water"))
     ax_to_use.set_ylabel("Water consumed (μl)")
     ax_to_use.spines["top"].set_visible(False)
     if add_stuff:
@@ -166,7 +176,7 @@ def summary_matrix_plot(
         mat_df,
         linewidth=0.001,
         square=True,
-        cmap="coolwarm",
+        cmap=style_cmap("diverging"),
         cbar_kws={"shrink": 0.2, "label": "% Leftward choices"},
         ax=ax,
         vmin=0,
@@ -181,6 +191,7 @@ def summary_matrix_plot(
     evidence_levels = mat_df.index
     shift_up = 0.5
     training_stages_done = []
+    stage_palette = stage_colors(pd.unique(np.array(training_stages, dtype=object)))
     for tr_stg in training_stages:
         if tr_stg in training_stages_done:
             continue
@@ -195,6 +206,7 @@ def summary_matrix_plot(
             marker="o",
             s=[trials_list[x] / 5 for x in tr_stg_idx],
             label=label,
+            color=stage_palette[tr_stg],
         )
         training_stages_done.append(tr_stg)
     shift_up += 1
@@ -220,7 +232,7 @@ def summary_matrix_plot(
     ax.set_xlabel("Session")
     sp.set_yticklabels(sp.get_yticklabels(), rotation=0)
     sp.set_xticklabels(sp.get_xticklabels(), rotation=45, horizontalalignment="right")
-    sp.set_title(mouse_name + "\n\n", fontsize=20, fontweight=0)
+    title(sp, mouse_name + "\n\n", fontsize=20, fontweight=0)
 
     return ax
 
@@ -330,7 +342,12 @@ def training_matrix_plot(
         ax = plt.gca()
     n_sessions = p_left.shape[1]
     image = ax.imshow(
-        p_left.to_numpy(dtype=float), aspect="auto", cmap="coolwarm", vmin=0, vmax=1, interpolation="nearest"
+        p_left.to_numpy(dtype=float),
+        aspect="auto",
+        cmap=style_cmap("diverging"),
+        vmin=0,
+        vmax=1,
+        interpolation="nearest",
     )
     ax.set_yticks(range(len(p_left.index)), list(p_left.index))
     ax.set_ylabel("correct side, difficulty")
@@ -367,7 +384,7 @@ def training_matrix_plot(
     if highlight_day is not None and highlight_day in days:
         columns = [i for i, day in enumerate(days) if day == highlight_day]
         for a in axes:
-            a.axvspan(columns[0] - 0.5, columns[-1] + 0.5, fill=False, edgecolor="black", linewidth=1.5)
+            a.axvspan(columns[0] - 0.5, columns[-1] + 0.5, fill=False, edgecolor=color("highlight"), linewidth=1.5)
     ax.set_xlim(-0.5, n_sessions - 0.5)
     return ax
 
@@ -428,14 +445,16 @@ def format_date_axis(ax: plt.Axes) -> plt.Axes:
     return ax
 
 
-def calendar_plot(daily_trials: pd.Series, axes: List[plt.Axes], cmap: str = "viridis") -> List[plt.Axes]:
+def calendar_plot(daily_trials: pd.Series, axes: List[plt.Axes], cmap: Optional[str] = None) -> List[plt.Axes]:
     """
     Calendar of the number of trials per day, one row of axes per year
     (axes must have one axis per year in daily_trials).
 
     Args:
         daily_trials: number of trials, indexed by day (datetime).
+        cmap: colormap (default: the sequential colormap of the style).
     """
+    cmap = cmap or style_cmap("sequential")
     years = sorted(daily_trials.index.year.unique())
     if len(axes) != len(years):
         raise ValueError(f"calendar_plot needs one axis per year ({len(years)})")
@@ -458,11 +477,11 @@ def calendar_plot(daily_trials: pd.Series, axes: List[plt.Axes], cmap: str = "vi
 
 
 def trials_by_day_stacked_plot(
-    sessions: pd.DataFrame, ax: plt.Axes = None, cmap: str = "tab10", stage_order: Optional[List[str]] = None
+    sessions: pd.DataFrame, ax: plt.Axes = None, cmap: Optional[str] = None, stage_order: Optional[List[str]] = None
 ) -> plt.Axes:
     """
     Number of trials per day, one stacked bar segment per session, colored by
-    training stage.
+    training stage (the stage colours of the style, or the colormap cmap).
 
     Args:
         sessions: one row per session, with columns day (datetime),
@@ -473,8 +492,11 @@ def trials_by_day_stacked_plot(
         ax = plt.gca()
     sessions = sessions.sort_values("day", kind="stable")
     stages = stage_order or list(pd.unique(sessions["current_training_stage"]))
-    colormap = plt.get_cmap(cmap)
-    colors = {stage: colormap(i % colormap.N) for i, stage in enumerate(stages)}
+    if cmap is not None:
+        colormap = plt.get_cmap(cmap)
+        colors = {stage: colormap(i % colormap.N) for i, stage in enumerate(stages)}
+    else:
+        colors = stage_colors(stages)
     bottoms = sessions.groupby("day")["trials"].cumsum() - sessions["trials"]
     ax.bar(
         sessions["day"],
@@ -482,7 +504,7 @@ def trials_by_day_stacked_plot(
         bottom=bottoms,
         width=0.8,
         color=[colors[s] for s in sessions["current_training_stage"]],
-        edgecolor="black",
+        edgecolor=color("text"),
         linewidth=0.2,
     )
     handles = [plt.Rectangle((0, 0), 1, 1, color=colors[s]) for s in stages]
@@ -498,7 +520,7 @@ def water_by_day_plot(water: pd.Series, ax: plt.Axes) -> plt.Axes:
     # one value per calendar day, so that the line breaks where there is no data
     water = water.sort_index()
     water = water[~water.index.duplicated()].asfreq("D")
-    ax2.plot(water.index, water.values, color="black", linewidth=1)
+    ax2.plot(water.index, water.values, color=color("water"), linewidth=1)
     ax2.set_ylabel("Water consumed (μl)")
     ax2.set_ylim(bottom=0)
     ax2.spines["right"].set_visible(True)

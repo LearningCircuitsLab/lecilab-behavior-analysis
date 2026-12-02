@@ -13,7 +13,7 @@ Performance counts timeouts (correct = None) as errors, as in the figures
 
 import functools
 import logging
-from typing import Callable, Dict, List
+from typing import Callable, Dict, List, Optional, Union
 
 import numpy as np
 import pandas as pd
@@ -37,6 +37,7 @@ from lecilab_behavior_analysis.plots.occupancy import (
 )
 from lecilab_behavior_analysis.plots.training import format_date_axis, plot_table_from_df
 from lecilab_behavior_analysis.reports.tables import generate_tv_report
+from lecilab_behavior_analysis.style import Style, group_colors, stage_colors, title, use_style
 
 logger = logging.getLogger(__name__)
 
@@ -206,20 +207,30 @@ def performance_over_trials_figure(df: pd.DataFrame, window: int = 50, max_point
         )
     points = group_trials(df, "performance_w", max_points)
     points["performance_w"] = points["performance_w"].round(1)
-    fig = px.line(points, x="total_trial", y="performance_w", color="subject")
+    fig = px.line(
+        points,
+        x="total_trial",
+        y="performance_w",
+        color="subject",
+        color_discrete_sequence=group_colors(max(points["subject"].nunique(), 1)),
+    )
     fig.update_layout(xaxis_title="Trial", yaxis_title=f"Performance (%, window of {window} trials)")
     return fig
 
 
 @never_raises("Box occupancy and training times", "matplotlib")
-def box_occupancy_figure(df: pd.DataFrame) -> Figure:
-    """Percentage of each day the box was used, and the hours of the day it was used."""
+def box_occupancy_figure(df: pd.DataFrame, style: Optional[Union[str, Style]] = None) -> Figure:
+    """
+    Percentage of each day the box was used, and the hours of the day it was
+    used. style: see style.py (default: the active style).
+    """
     occupancy = get_start_and_end_of_sessions_df(df)
-    fig = plt.figure(figsize=(9, 4), layout="constrained")
-    ax_days = fig.add_subplot(1, 2, 1)
-    ax_clock = fig.add_subplot(1, 2, 2, projection="polar")
-    plot_percentage_of_occupancy_per_day(get_daily_occupancy_percentages(occupancy), ax=ax_days)
-    plot_training_times_clock_heatmap(get_occupancy_heatmap(occupancy, window_size=30), ax=ax_clock)
+    with use_style(style):
+        fig = plt.figure(figsize=(9, 4), layout="constrained")
+        ax_days = fig.add_subplot(1, 2, 1)
+        ax_clock = fig.add_subplot(1, 2, 2, projection="polar")
+        plot_percentage_of_occupancy_per_day(get_daily_occupancy_percentages(occupancy), ax=ax_days)
+        plot_training_times_clock_heatmap(get_occupancy_heatmap(occupancy, window_size=30), ax=ax_clock)
     return fig
 
 
@@ -242,14 +253,24 @@ def daily_trials_and_performance(df: pd.DataFrame) -> pd.DataFrame:
 
 
 @never_raises("Trials and performance of the cohort", "matplotlib")
-def cohort_trials_and_performance_figure(df: pd.DataFrame) -> Figure:
-    """Number of trials and performance per day of the whole cohort, by training stage."""
-    table = daily_trials_and_performance(df)
+def cohort_trials_and_performance_figure(df: pd.DataFrame, style: Optional[Union[str, Style]] = None) -> Figure:
+    """
+    Number of trials and performance per day of the whole cohort, by training
+    stage. style: see style.py (default: the active style).
+    """
+    with use_style(style):
+        return _cohort_trials_and_performance(daily_trials_and_performance(df))
+
+
+def _cohort_trials_and_performance(table: pd.DataFrame) -> Figure:
     fig, axs = plt.subplots(1, 2, figsize=(12, 3), layout="constrained")
-    sns.lineplot(data=table, x="day", y="trials", hue="current_training_stage", ax=axs[0])
-    axs[0].set_title("Number of trials per day")
-    sns.lineplot(data=table, x="day", y="correct", hue="current_training_stage", ax=axs[1], legend=False)
-    axs[1].set_title("Correct percentage per day")
+    palette = stage_colors(pd.unique(table["current_training_stage"]))
+    sns.lineplot(data=table, x="day", y="trials", hue="current_training_stage", palette=palette, ax=axs[0])
+    title(axs[0], "Number of trials per day")
+    sns.lineplot(
+        data=table, x="day", y="correct", hue="current_training_stage", palette=palette, ax=axs[1], legend=False
+    )
+    title(axs[1], "Correct percentage per day")
     for ax in axs:
         format_date_axis(ax)
         ax.spines[["top", "right"]].set_visible(False)

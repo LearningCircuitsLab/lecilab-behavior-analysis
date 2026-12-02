@@ -41,6 +41,9 @@ mouse = df[df.subject == "NUO057"]
 fig, problems = subject_progress(mouse, perf_window=100, events_df=events)
 fig, problems = session_summary(mouse[mouse.year_month_day == "2026-05-25"])
 # problems: the panels that could not be drawn (empty if all worked)
+
+# another style: "publication" (only the data, colour-blind safe, for papers) or "full" (with the numbers)
+fig, problems = session_summary(mouse[mouse.year_month_day == "2026-05-25"], style="publication")
 ```
 
 The data is read from the data folder of each computer (`io.server.get_outpath`),
@@ -59,6 +62,7 @@ file: `prepare(pd.read_csv("NUO003.csv", sep=";"))`.
 | `plots/` | Drawing functions: each one draws on the axes it is given. |
 | `figures/` | Figures made of panels: `render.py` (drawing a layout, error handling), `panels.py` (one function per plot), `layouts.py` (which panels make each figure). |
 | `reports/` | Tables and figures of the daily report; they never raise. |
+| `style` | How plots look: detail (`publication`, `standard`, `full`), colours by meaning (each training stage has the colour of its modality), matplotlib settings. `set_style("publication")`, `use_style("full")`, or `style=` in each figure. |
 | `utils`, `df_transforms`, `plots`, `figure_maker` | Old entry points, kept so that old code keeps working (`analyze_df` is `prepare`; `subject_progress_figure` and `session_summary_figure` put the failed panels in `fig.panel_problems`). |
 
 To add a plot to a figure, write a panel in `figures/panels.py` and add it to

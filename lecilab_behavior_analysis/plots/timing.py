@@ -8,6 +8,7 @@ import seaborn as sns
 from matplotlib import pyplot as plt
 
 from lecilab_behavior_analysis.common import column_checker
+from lecilab_behavior_analysis.style import color, group_colors
 
 
 def plot_time_between_trials_and_reaction_time(df_in: pd.DataFrame, **kwargs) -> plt.figure:
@@ -36,9 +37,9 @@ def plot_time_between_trials_and_reaction_time(df_in: pd.DataFrame, **kwargs) ->
     # Right plot for Reaction Time (RT) KDE plot
     ax_right = fig.add_subplot(grid[0, 2])
     if df["reaction_time"].nunique() > 1:
-        sns.kdeplot(y=df["reaction_time"], ax=ax_right, color="tab:orange", fill=True)
+        sns.kdeplot(y=df["reaction_time"], ax=ax_right, color=color("reaction_time"), fill=True)
     else:
-        sns.histplot(y=df["reaction_time"], ax=ax_right, color="tab:orange")
+        sns.histplot(y=df["reaction_time"], ax=ax_right, color=color("reaction_time"))
 
     ax_right.invert_xaxis()  # Flip the x-axis to make the plot point towards the main plot
     ax_right.set_xlabel("")
@@ -58,14 +59,16 @@ def plot_time_between_trials_and_reaction_time(df_in: pd.DataFrame, **kwargs) ->
     ax2_center = ax_center.twinx()
 
     # Plot Time Between Trials
-    ax_center.plot(df["total_trial"], df["time_between_trials"], color="tab:blue", label="Time Between Trials")
+    ax_center.plot(
+        df["total_trial"], df["time_between_trials"], color=color("time_between_trials"), label="Time Between Trials"
+    )
     ax_center.set_xlabel("Trial number", fontsize=28, labelpad=10)
     ax_center.tick_params(labelsize=28, width=2, length=10)
     for tt in tts:
-        ax_center.axvline(tt, linestyle="--", color="gray")
+        ax_center.axvline(tt, linestyle="--", color=color("reference"))
 
     # Plot Reaction Time
-    ax2_center.plot(df["total_trial"], df["reaction_time"], color="tab:orange", label="Reaction Time")
+    ax2_center.plot(df["total_trial"], df["reaction_time"], color=color("reaction_time"), label="Reaction Time")
     ax2_center.set_ylabel("")
     ax2_center.tick_params(
         left=False,
@@ -107,9 +110,9 @@ def plot_time_between_trials_and_reaction_time(df_in: pd.DataFrame, **kwargs) ->
     # Left plot for Time Between Trials (TBT) KDE plot
     ax_left = fig.add_subplot(grid[0, 0])
     if df["time_between_trials"].nunique() > 1:
-        sns.kdeplot(y=df["time_between_trials"], ax=ax_left, color="tab:blue", fill=True)
+        sns.kdeplot(y=df["time_between_trials"], ax=ax_left, color=color("time_between_trials"), fill=True)
     else:
-        sns.histplot(y=df["time_between_trials"], ax=ax_left, color="tab:blue")
+        sns.histplot(y=df["time_between_trials"], ax=ax_left, color=color("time_between_trials"))
 
     ax_left.set_xlabel("")
     ax_left.set_ylabel("Time between trials (s)", fontsize=28)
@@ -148,7 +151,7 @@ def plot_number_of_pokes_histogram(df: pd.DataFrame, port_number: int, ax: plt.A
     column_checker(df, required_columns={port_hold_column})
     # plot the histogram of the number of pokes
     npokes = df[port_hold_column].apply(lambda x: len(x))
-    sns.histplot(npokes, ax=ax, bins=np.nanmax(npokes) - np.nanmin(npokes), color="gray")
+    sns.histplot(npokes, ax=ax, bins=np.nanmax(npokes) - np.nanmin(npokes), color=color("neutral"))
     ax.set_xlabel(f"Number of pokes in Port{port_number}")
     ax.set_ylabel("Frequency")
     # remove the top and right spines
@@ -171,7 +174,7 @@ def plot_port_holding_time_histogram(df: pd.DataFrame, port_number: int, ax: plt
     else:
         bins = 100
 
-    sns.histplot(port_holds, ax=ax, bins=bins, color="gray", stat="probability", kde=True)
+    sns.histplot(port_holds, ax=ax, bins=bins, color=color("neutral"), stat="probability", kde=True)
     ax.set_xlabel(f"Port{port_number} holding time (s)")
     ax.set_ylabel("Frequency")
     # remove the top and right spines
@@ -204,10 +207,7 @@ def plot_mean_and_cis_by_date(
 
     # plot a thick line with the mean speed of holding time per trial
     # and a shaded area with the CIs
-    if "color" in kwargs:
-        color = kwargs["color"]
-    else:
-        color = "black"
+    line_color = kwargs.get("color", color("text"))
     if "ticksize" in kwargs:
         ticksize = kwargs["ticksize"]
     else:
@@ -225,9 +225,9 @@ def plot_mean_and_cis_by_date(
     else:
         ylim_top = None
 
-    sns.lineplot(data=df, x=group_trials_by, y=mean_col, ax=ax_to_use, color=color, linewidth=2)
-    ax_to_use.fill_between(df[group_trials_by], df[bot95_col], df[top95_col], color=color, alpha=0.2)
-    ax_to_use.set_ylabel(f"{item_to_show}", color=color)
+    sns.lineplot(data=df, x=group_trials_by, y=mean_col, ax=ax_to_use, color=line_color, linewidth=2)
+    ax_to_use.fill_between(df[group_trials_by], df[bot95_col], df[top95_col], color=line_color, alpha=0.2)
+    ax_to_use.set_ylabel(f"{item_to_show}", color=line_color)
     ax_to_use.spines["top"].set_visible(False)
 
     # increase the font size of the ticks
@@ -262,12 +262,12 @@ def plot_trial_time_of_start(df: pd.DataFrame, ax: plt.Axes = None, **kwargs) ->
     if ax is None:
         ax = plt.gca()
 
-    sns.scatterplot(data=df, x="time_from_start", y="trial", ax=ax, s=4)
+    sns.scatterplot(data=df, x="time_from_start", y="trial", ax=ax, s=4, color=color("data"), linewidth=0)
 
     if "session_changes" in kwargs and len(kwargs["session_changes"]) > 1:
         for sc in kwargs["session_changes"][1:]:
             tt = df.loc[sc]["time_from_start"]
-            ax.axvline(tt, linestyle="--", color="gray")
+            ax.axvline(tt, linestyle="--", color=color("reference"))
 
     ax.set_ylabel("Trial number")
     ax.set_xlabel("Trial start time (s)")
@@ -287,7 +287,15 @@ def plot_box_usage_by_date(df: pd.DataFrame, ax: plt.Axes = None, **kwargs) -> p
         ax = plt.gca()
 
     hue_order = ["engaged_time", "disengaged_time", "time_to_complete_first_trial", "time_to_exit_box"]
-    sns.lineplot(data=df, x="year_month_day", y="percentage_of_time", hue="time_type", ax=ax, hue_order=hue_order)
+    sns.lineplot(
+        data=df,
+        x="year_month_day",
+        y="percentage_of_time",
+        hue="time_type",
+        ax=ax,
+        hue_order=hue_order,
+        palette=dict(zip(hue_order, group_colors(len(hue_order)))),
+    )
     # despine
     ax.spines[["top", "right"]].set_visible(False)
     # legend to top in 2 columns
@@ -306,7 +314,12 @@ def plot_box_usage_by_date(df: pd.DataFrame, ax: plt.Axes = None, **kwargs) -> p
 # Plots used by the figures (figures/panels.py)
 # ---------------------------------------------------------------------------
 def mean_and_ci_by_day_plot(
-    daily: pd.DataFrame, item: str, ax: plt.Axes, color: str = "black", ylog: bool = False, label: Optional[str] = None
+    daily: pd.DataFrame,
+    item: str,
+    ax: plt.Axes,
+    color: Optional[str] = None,
+    ylog: bool = False,
+    label: Optional[str] = None,
 ) -> plt.Axes:
     """
     Mean (line) and 5-95 percentiles (shade) of item per day.
@@ -319,7 +332,13 @@ def mean_and_ci_by_day_plot(
     Args:
         daily: one row per day, with columns day (datetime), <item>_mean,
             <item>_bot95 and <item>_top95.
+        color: the colour of the line (default: the colour of item in the
+            style, e.g. reaction_time, or the text colour).
     """
+    from lecilab_behavior_analysis import style
+
+    if color is None:
+        color = style.current_style().palette.colors.get(item, style.color("text"))
     column_checker(daily, required_columns={"day", f"{item}_mean", f"{item}_bot95", f"{item}_top95"})
     daily = daily.sort_values("day")
     daily = daily[~daily["day"].duplicated()].dropna(subset=[f"{item}_mean"])
@@ -360,10 +379,12 @@ def time_between_trials_and_reaction_time_plot(
     top_rt = df["reaction_time"].quantile(0.97)
 
     ax_rt = ax_center.twinx()
-    ax_center.plot(df["total_trial"], df["time_between_trials"], color="tab:blue", linewidth=0.8, label="TBT")
-    ax_rt.plot(df["total_trial"], df["reaction_time"], color="tab:orange", linewidth=0.8, label="RT")
+    ax_center.plot(
+        df["total_trial"], df["time_between_trials"], color=color("time_between_trials"), linewidth=0.8, label="TBT"
+    )
+    ax_rt.plot(df["total_trial"], df["reaction_time"], color=color("reaction_time"), linewidth=0.8, label="RT")
     for x in lines:
-        ax_center.axvline(x, linestyle="--", color="gray")
+        ax_center.axvline(x, linestyle="--", color=color("reference"))
     ax_center.set_xlabel("Trial number")
     ax_center.set_ylim(0, top_tbt)
     ax_rt.set_ylim(0, top_rt)
@@ -375,23 +396,23 @@ def time_between_trials_and_reaction_time_plot(
         handles=ax_center.lines[:1] + ax_rt.lines[:1], loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2
     )
 
-    for ax, column, color, top in [
-        (ax_left, "time_between_trials", "tab:blue", top_tbt),
-        (ax_right, "reaction_time", "tab:orange", top_rt),
+    for ax, column, top in [
+        (ax_left, "time_between_trials", top_tbt),
+        (ax_right, "reaction_time", top_rt),
     ]:
         values = df[column]
         if values.nunique() > 1:
-            sns.kdeplot(y=values, ax=ax, color=color, fill=True, clip=(0, top))
+            sns.kdeplot(y=values, ax=ax, color=color(column), fill=True, clip=(0, top))
         else:
-            sns.histplot(y=values, ax=ax, color=color)
+            sns.histplot(y=values, ax=ax, color=color(column))
         ax.set_ylim(0, top)
         ax.set_xlabel("")
         ax.tick_params(bottom=False, labelbottom=False)
-    ax_left.set_ylabel("Time between trials (s)", color="tab:blue")
+    ax_left.set_ylabel("Time between trials (s)", color=color("time_between_trials"))
     ax_right.invert_xaxis()
     ax_right.yaxis.tick_right()
     ax_right.yaxis.set_label_position("right")
     ax_right.spines["left"].set_visible(False)
     ax_right.spines["right"].set_visible(True)
-    ax_right.set_ylabel("Reaction time (s)", color="tab:orange")
+    ax_right.set_ylabel("Reaction time (s)", color=color("reaction_time"))
     return [ax_left, ax_center, ax_right]

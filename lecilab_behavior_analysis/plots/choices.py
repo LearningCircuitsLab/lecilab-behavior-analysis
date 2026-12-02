@@ -8,6 +8,7 @@ from matplotlib.collections import LineCollection
 
 from lecilab_behavior_analysis.common import column_checker
 from lecilab_behavior_analysis.models.psychometric import fit_lapse_logistic_independent
+from lecilab_behavior_analysis.style import cmap, color, group_colors, shows
 
 
 def psychometric_plot(
@@ -17,7 +18,7 @@ def psychometric_plot(
         ax = plt.gca()
 
     default_point_kwargs = {
-        "color": "cornflowerblue",
+        "color": color("data"),
         "markers": "o",
         "errorbar": ("ci", 95),
         "label": "Observed Choices",
@@ -32,7 +33,7 @@ def psychometric_plot(
     point_kwargs = {**default_point_kwargs, **point_kwargs}
 
     default_line_kwargs = {
-        "color": "lightcoral",
+        "color": color("fit"),
         "label": "Lapse Logistic Fit (Independent)",
         "linestyle": "-",
         "alpha": 1.0,
@@ -61,16 +62,40 @@ def psychometric_plot(
         ax.set_xlabel(x + " (binned)")
     sns.pointplot(x=x + "_fit", y=y, data=df_copy, estimator=lambda x: np.mean(x), ax=ax, **point_kwargs)
     xs = np.linspace(df_copy[x + "_fit"].min(), df_copy[x + "_fit"].max(), 100).reshape(-1, 1)
-    p_left, _ = fit_lapse_logistic_independent(df_copy[x + "_fit"], df_copy[y])
+    p_left, (lapse_left, lapse_right, slope, bias) = fit_lapse_logistic_independent(df_copy[x + "_fit"], df_copy[y])
     ax.plot(xs, p_left, **line_kwargs)
     if y == "first_choice_numeric":
         ax.set_ylabel("P(Leftward Choices)")
     elif y == "correct_choice_numeric":
         ax.set_ylabel("P(Correct Choices)")
     ax.set_ylim(0, 1)
-    ax.legend()
-    # remove legend box
-    ax.get_legend().get_frame().set_linewidth(0.0)
+    if shows("full"):
+        # the number of trials of each point, and the parameters of the fit
+        points = df_copy.groupby(x + "_fit")[y].agg(["mean", "size"])
+        for value, row in points.iterrows():
+            ax.annotate(
+                f"{row['size']:.0f}",
+                (value, row["mean"]),
+                xytext=(0, 6),
+                textcoords="offset points",
+                ha="center",
+                fontsize="xx-small",
+                color=color("text"),
+            )
+        ax.text(
+            0.98,
+            0.02,
+            f"lapses {lapse_left:.2f} / {lapse_right:.2f}\nslope {slope:.2f}\nbias {bias:.2f}",
+            ha="right",
+            va="bottom",
+            fontsize="x-small",
+            color=color("text"),
+            transform=ax.transAxes,
+        )
+    if shows("standard"):
+        ax.legend()
+        # remove legend box
+        ax.get_legend().get_frame().set_linewidth(0.0)
     # despine
     ax.spines[["top", "right"]].set_visible(False)
     return ax
@@ -94,9 +119,22 @@ def choice_by_difficulty_plot(df: pd.DataFrame, ax: plt.Axes = None, **kwargs) -
         linestyles="",
         # do categorical
         native_scale=False,
-        **kwargs,
+        **{"color": color("data"), **kwargs},
     )
     ax.set_ylim(0, 1)
+    if shows("full"):
+        # the number of trials of each point (categorical axis: one position per level)
+        points = df.groupby("side_difficulty")["first_choice_numeric"].agg(["mean", "size"])
+        for position, (_, row) in enumerate(points.iterrows()):
+            ax.annotate(
+                f"{row['size']:.0f}",
+                (position, row["mean"]),
+                xytext=(0, 6),
+                textcoords="offset points",
+                ha="center",
+                fontsize="xx-small",
+                color=color("text"),
+            )
     ax.set_ylabel("Leftward Choices")
     ax.set_xlabel("Leftward Evidence Level")
     # despine
@@ -109,13 +147,13 @@ def bias_vs_trials_plot(df: pd.DataFrame, ax: plt.Axes = None) -> plt.Axes:
     if ax is None:
         ax = plt.gca()
     column_checker(df, required_columns={"total_trial", "bias"})
-    sns.lineplot(data=df, x="total_trial", y="bias", ax=ax)
+    sns.lineplot(data=df, x="total_trial", y="bias", ax=ax, color=color("data"))
     ax.set_xlabel("Trial number")
     ax.set_ylabel("Bias")
     # set y ticks label to be -1, 0, 1
     ax.set_yticks([-1, 0, 1])
     ax.set_yticklabels(["left", "alternate", "right"])
-    ax.axhline(0, linestyle="--", color="gray")
+    ax.axhline(0, linestyle="--", color=color("reference"))
     ax.spines[["top", "right"]].set_visible(False)
     return ax
 
@@ -125,7 +163,8 @@ def triangle_polar_plot(df_bias: pd.DataFrame, ax: plt.Axes = None) -> plt.Axes:
     if ax is None:
         ax = plt.subplot(111, polar=True)
     # Plot each subject in a polar plot
-    for subject in df_bias["subject"].unique():
+    subjects = df_bias["subject"].unique()
+    for subject, subject_color in zip(subjects, group_colors(len(subjects))):
         subject_data = df_bias[df_bias["subject"] == subject]
 
         # Extract the angles and distances
@@ -137,7 +176,7 @@ def triangle_polar_plot(df_bias: pd.DataFrame, ax: plt.Axes = None) -> plt.Axes:
         percentages = np.append(percentages, percentages[0])
 
         # Plot the triangle
-        ax.plot(angles, percentages, marker="o", linestyle="-", label=subject)
+        ax.plot(angles, percentages, marker="o", linestyle="-", label=subject, color=subject_color)
 
     # Set title and formatting
     # ax.set_title(f"Animal biases", va='bottom', fontsize=16)
@@ -145,7 +184,7 @@ def triangle_polar_plot(df_bias: pd.DataFrame, ax: plt.Axes = None) -> plt.Axes:
     ax.grid(True)
 
     # make the circular 0.33 grid thicker
-    ax.yaxis.grid(True, color="gray", linestyle="--", linewidth=0.5)
+    ax.yaxis.grid(True, color=color("reference"), linestyle="--", linewidth=0.5)
     # plot the 0.33 grid
     ax.set_yticks([0.25, 0.5])
 
@@ -167,7 +206,7 @@ def plot_decision_evolution_triangle(df: pd.DataFrame, hue: str, ax: plt.Axes = 
     if "palette" in kwargs:
         palette = kwargs["palette"]
     else:
-        palette = sns.color_palette("viridis", as_cmap=True)
+        palette = sns.color_palette(cmap("sequential"), as_cmap=True)
     # plot the trajectory of the left_right_bias and alternating_bias through the sessions,
     # without averaging the same values
     sns.lineplot(
@@ -186,9 +225,9 @@ def plot_decision_evolution_triangle(df: pd.DataFrame, hue: str, ax: plt.Axes = 
 
     # plot a triangle between -1 and 1 in the x axis and 0 and 1 in the y axis
     triangle = np.array([[0, 1], [1, 0], [-1, 0], [0, 1]])
-    ax.plot(triangle[:, 0], triangle[:, 1], color="black", linestyle="--")
+    ax.plot(triangle[:, 0], triangle[:, 1], color=color("highlight"), linestyle="--")
     # draw a dashed circle in 0, 0.5 of radius 0.1, no linestyle, fill it with black and alpha 0.1
-    circle = plt.Circle((0, 0.5), 0.1, color="black", fill=True, alpha=0.1)
+    circle = plt.Circle((0, 0.5), 0.1, color=color("highlight"), fill=True, alpha=0.1)
     ax.add_artist(circle)
     # label the triangle vertices
     ax.text(0, 1.05, "Alternating", ha="center", va="center")
@@ -219,7 +258,7 @@ def plot_filter_model_variables(corr_mat_list: list, norm_contribution_df: pd.Da
     corr_mat_mean = np.mean(np.stack(corr_mat_list), axis=0)
     # # Create a mask for the upper triangle
     # mask = np.triu(np.ones_like(corr_mat_mean, dtype=bool), k=1)
-    sns.heatmap(corr_mat_mean, ax=ax[0], cmap="coolwarm", annot=True, fmt=".2f")
+    sns.heatmap(corr_mat_mean, ax=ax[0], cmap=cmap("diverging"), annot=True, fmt=".2f")
     ax[0].set_xticklabels(X, rotation=16, ha="right", rotation_mode="anchor")
     ax[0].set_yticklabels(X, rotation=8, ha="right", rotation_mode="anchor")
     ax[0].set_title("Mean Correlation Matrix")
@@ -256,7 +295,7 @@ def pointplot_stimulus_dual_dependence(
         dodge=True,
         markers="o",
         linestyles="-",
-        palette="coolwarm",
+        palette=cmap("diverging"),
         native_scale=True,
         ax=ax,
         estimator=estimator,
@@ -309,8 +348,9 @@ def win_stay_lose_switch_plot(
             and the legend shows the first and the last. None: one color.
         trajectory: join the points in the order of hue (e.g. "trial_group",
             through training), from dark (start) to yellow (end), as one line.
-        palette: colors of the points (default: tab10), or the colormap of the
-            trajectory (default: viridis).
+        palette: colors of the points, or the colormap of the trajectory
+            (default: the group colours and the sequential colormap of the
+            style, see style.py).
         legend: show the legend of hue.
         corners: write the strategy of each corner.
     """
@@ -321,9 +361,9 @@ def win_stay_lose_switch_plot(
     if hue is not None:
         points = points.sort_values(hue)
 
-    ax.axhline(0.5, color="gray", linestyle="--", linewidth=0.8, zorder=0)
-    ax.axvline(0.5, color="gray", linestyle="--", linewidth=0.8, zorder=0)
-    if corners:
+    ax.axhline(0.5, color=color("reference"), linestyle="--", linewidth=0.8, zorder=0)
+    ax.axvline(0.5, color=color("reference"), linestyle="--", linewidth=0.8, zorder=0)
+    if corners and shows("standard"):
         for (x, y), name in WSLS_CORNERS.items():
             ax.text(
                 0.03 if x == 0 else 0.97,
@@ -331,37 +371,37 @@ def win_stay_lose_switch_plot(
                 name,
                 ha="left" if x == 0 else "right",
                 va="bottom" if y == 0 else "top",
-                color="gray",
+                color=color("reference"),
                 fontsize="x-small",
                 transform=ax.transAxes,
             )
 
     if trajectory and len(points) > 1:
-        cmap = plt.get_cmap(palette or "viridis")
+        colormap = plt.get_cmap(palette or cmap("sequential"))
         xy = points[["lose_switch", "win_stay"]].to_numpy()
-        colors = cmap(np.linspace(0, 1, len(xy)))
+        colors = colormap(np.linspace(0, 1, len(xy)))
         segments = np.stack([xy[:-1], xy[1:]], axis=1)
         ax.add_collection(LineCollection(segments, colors=colors[1:], linewidths=2.5, alpha=0.8))
         ax.scatter(xy[:, 0], xy[:, 1], c=colors, s=12, zorder=3)
         ax.scatter(*xy[0], s=50, facecolor="white", edgecolor=colors[0], linewidth=1.5, zorder=4, label="start")
-        ax.scatter(*xy[-1], s=50, color=colors[-1], edgecolor="black", linewidth=0.8, zorder=4, label="end")
+        ax.scatter(*xy[-1], s=50, color=colors[-1], edgecolor=color("highlight"), linewidth=0.8, zorder=4, label="end")
         if legend:
             ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize="x-small")
     elif hue is None:
-        ax.scatter(points["lose_switch"], points["win_stay"], s=50, color="tab:blue", edgecolor="white", zorder=3)
+        ax.scatter(points["lose_switch"], points["win_stay"], s=50, color=color("data"), edgecolor="white", zorder=3)
     else:
         values = list(dict.fromkeys(points[hue]))
         # up to 10 groups, a color each; more (e.g. days), from dark to yellow, with the first and last in the legend
         many = len(values) > MAX_LEGEND_ITEMS
-        colors = sns.color_palette(palette or ("viridis" if many else "tab10"), len(values))
-        for index, (value, color) in enumerate(zip(values, colors)):
+        colors = sns.color_palette(palette, len(values)) if palette else group_colors(len(values), ordered=many)
+        for index, (value, point_color) in enumerate(zip(values, colors)):
             group = points[points[hue] == value]
             labelled = not many or index in (0, len(values) - 1)
             ax.scatter(
                 group["lose_switch"],
                 group["win_stay"],
                 s=30 if many else 50,
-                color=color,
+                color=point_color,
                 edgecolor="white",
                 zorder=3,
                 label=value if labelled else None,
@@ -369,6 +409,17 @@ def win_stay_lose_switch_plot(
         if legend and values:
             ax.legend(title=hue, loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize="x-small")
 
+    if shows("full") and "n_trials" in points.columns:
+        # the number of trials of each point
+        for _, row in points.iterrows():
+            ax.annotate(
+                f"{row['n_trials']:.0f}",
+                (row["lose_switch"], row["win_stay"]),
+                xytext=(4, 4),
+                textcoords="offset points",
+                fontsize="xx-small",
+                color=color("text"),
+            )
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_aspect("equal")

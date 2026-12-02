@@ -8,11 +8,27 @@ from matplotlib.patches import Patch
 
 import lecilab_behavior_analysis.data_format_changes as dfc
 from lecilab_behavior_analysis.common import column_checker
+from lecilab_behavior_analysis.style import color, group_colors, modality_color, shows, stage_colors
+
+
+def hue_colors(values, hue: str) -> dict:
+    """
+    A colour per value of hue, from the active style: training stages and
+    modalities have their own colours; other columns get the group colours.
+    """
+    values = list(dict.fromkeys(values))
+    if hue == "current_training_stage":
+        return stage_colors(values)
+    if hue == "stimulus_modality":
+        return {v: modality_color(v) for v in values}
+    return dict(zip(values, group_colors(len(values))))
 
 
 def performance_vs_trials_plot(df: pd.DataFrame, ax: plt.Axes = None, **kwargs) -> plt.Axes:
     """
-    Plot the performance vs the number of trials
+    Plot the performance vs the number of trials, coloured by hue (default:
+    training stage, with the colours of the style; palette: a list or a dict
+    of colours instead).
     """
     # check if the dataframe has the necessary columns
     column_checker(df, required_columns={"total_trial", "performance_w"})
@@ -28,11 +44,12 @@ def performance_vs_trials_plot(df: pd.DataFrame, ax: plt.Axes = None, **kwargs) 
         hue = kwargs["hue"]
     else:
         hue = "current_training_stage"
-    if "palette" in kwargs:
+    if "palette" in kwargs and isinstance(kwargs["palette"], dict):
         palette = kwargs["palette"]
+    elif "palette" in kwargs:
+        palette = dict(zip(pd.unique(df[hue]), kwargs["palette"]))
     else:
-        # standard palette
-        palette = sns.color_palette("tab10", n_colors=df[hue].nunique())
+        palette = hue_colors(pd.unique(df[hue]), hue)
 
     # Sort data by trial number to ensure proper line plotting
     df_sorted = df.sort_values("total_trial").reset_index(drop=True)
@@ -57,7 +74,6 @@ def performance_vs_trials_plot(df: pd.DataFrame, ax: plt.Axes = None, **kwargs) 
 
         if len(segment) > 0:
             hue_value = segment[hue].iloc[0]
-            color_idx = list(df_sorted[hue].unique()).index(hue_value)
 
             # Only label the first occurrence of each hue value
             label = hue_value if hue_value not in labeled_hues else ""
@@ -65,21 +81,21 @@ def performance_vs_trials_plot(df: pd.DataFrame, ax: plt.Axes = None, **kwargs) 
                 labeled_hues.add(hue_value)
 
             if len(segment) > 1:
-                ax.plot(segment["total_trial"], segment["performance_w"], color=palette[color_idx], label=label)
+                ax.plot(segment["total_trial"], segment["performance_w"], color=palette[hue_value], label=label)
             else:
                 # Single point - plot as scatter
-                ax.scatter(segment["total_trial"], segment["performance_w"], color=palette[color_idx], label=label)
+                ax.scatter(segment["total_trial"], segment["performance_w"], color=palette[hue_value], label=label)
     if "session_changes" in kwargs and len(kwargs["session_changes"]) > 1:
         for sc in kwargs["session_changes"][1:]:
             tt = df.loc[sc]["total_trial"]
-            ax.axvline(tt, linestyle="--", color="gray")
+            ax.axvline(tt, linestyle="--", color=color("reference"))
     # ax.set_xlim(left=0)
     if "ylim" in kwargs:
         ax.set_ylim(kwargs["ylim"])
     ax.set_xlabel("Trial number")
     ax.set_ylabel("Performance")
     # horizontal line at 50%
-    ax.axhline(50, linestyle="--", color="gray")
+    ax.axhline(50, linestyle="--", color=color("reference"))
     # remove box
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -142,9 +158,11 @@ def correct_left_and_right_plot(df: pd.DataFrame, ax: plt.Axes = None) -> plt.Ax
         ax = plt.gca()
     column_checker(df, required_columns={"correct_side", "correct"})
     df = _correct_as_bool(df)
-    # Define colors
-    colors = {True: "forestgreen", False: "firebrick"}
+    colors = {True: color("correct"), False: color("incorrect")}
     sns.countplot(data=df, x="correct_side", hue="correct", ax=ax, hue_order=[False, True], palette=colors)
+    if shows("full"):
+        for bars in ax.containers:
+            ax.bar_label(bars, fontsize="x-small")
     ax.set_xlabel("Correct side")
     ax.set_ylabel("Number of trials")
     ax.set_ylim(top=ax.get_ylim()[1] * 1.1)
@@ -160,8 +178,7 @@ def partially_stacked_barplot(grouped: pd.DataFrame, ax: plt.Axes = None) -> plt
     if ax is None:
         ax = plt.gca()
 
-    # Define colors
-    colors = {True: "forestgreen", False: "firebrick"}
+    colors = {True: color("correct"), False: color("incorrect")}
 
     # Plot bars (a side with no correct, or no incorrect, trials gets an empty bar)
     sides = grouped.index.get_level_values("correct_side").unique()
@@ -193,12 +210,17 @@ def partially_stacked_barplot(grouped: pd.DataFrame, ax: plt.Axes = None) -> plt
 
     # Adjust xlim to ensure bars are centered properly
     ax.set_xlim(-0.5, len(grouped.index.get_level_values("correct_side").unique()) - 0.5)
+    if shows("full"):
+        # the number of trials of each bar (filled: held the center port; empty: early withdrawal)
+        for container in ax.containers:
+            labels = [f"{bar.get_height():.0f}" if bar.get_height() > 0 else "" for bar in container]
+            ax.bar_label(container, labels=labels, label_type="center", fontsize="xx-small")
 
     # Add legend
     legend_elements = [
-        Line2D([0], [0], marker="o", color="forestgreen", markersize=10, label="Correct"),
-        Line2D([0], [0], marker="o", color="firebrick", markersize=10, label="Incorrect"),
-        Patch(facecolor="gray", edgecolor="gray", label="Successful center hold"),
+        Line2D([0], [0], marker="o", color=colors[True], markersize=10, label="Correct"),
+        Line2D([0], [0], marker="o", color=colors[False], markersize=10, label="Incorrect"),
+        Patch(facecolor=color("neutral"), edgecolor=color("neutral"), label="Successful center hold"),
     ]
     ax.legend(handles=legend_elements, bbox_to_anchor=(0.5, 1), loc="lower center", ncol=2, frameon=False)
 
@@ -219,18 +241,19 @@ def repeat_or_alternate_performance_plot(df: pd.DataFrame, ax: plt.Axes = None, 
     if "session_changes" in kwargs and len(kwargs["session_changes"]) > 1:
         for sc in kwargs["session_changes"][1:]:
             tt = df.loc[sc]["total_trial"]
-            ax.axvline(tt, linestyle="--", color="gray")
+            ax.axvline(tt, linestyle="--", color=color("reference"))
     sns.lineplot(
         data=df,
         x="total_trial",
         y="repeat_or_alternate_performance",
         hue="repeat_or_alternate",
         hue_order=["repeat", "alternate"],
+        palette={"repeat": color("repeat"), "alternate": color("alternate")},
         ax=ax,
     )
     ax.set_xlabel("Trial number")
     ax.set_ylabel("Performance")
-    ax.axhline(50, linestyle="--", color="gray")
+    ax.axhline(50, linestyle="--", color=color("reference"))
     ax.spines[["top", "right"]].set_visible(False)
     # x axis always starts at 0
     # ax.set_xlim(left=0)
@@ -251,13 +274,20 @@ def side_correct_performance_plot(df: pd.DataFrame, ax: plt.Axes, trials_to_show
     ax.clear()
     # select only the last X trials
     df = _correct_as_bool(df.tail(trials_to_show))
-    sns.scatterplot(data=df, x="trial", y="correct_side", hue="correct", ax=ax)
+    sns.scatterplot(
+        data=df,
+        x="trial",
+        y="correct_side",
+        hue="correct",
+        ax=ax,
+        palette={True: color("correct"), False: color("incorrect")},
+    )
     # make sure the y axis ticks are ascending, inverting the y axis
     ax.invert_yaxis()
     # plot the mean of the last 10 trials
-    ax.plot(pd.Series([int(x) for x in df.correct]).rolling(10).mean(), "r")
+    ax.plot(pd.Series([int(x) for x in df.correct]).rolling(10).mean(), color=color("fit"))
     # add a horizontal line at 50%
-    ax.axhline(0.5, linestyle="--", color="gray")
+    ax.axhline(0.5, linestyle="--", color=color("reference"))
     # make the x axis to be at least 100 trials
     ax.set_xlim(left=max(0, df.trial.min() - 1), right=max(trials_to_show, df.trial.max() + 1))
 
@@ -269,7 +299,14 @@ def performance_by_decision_plot(df: pd.DataFrame, ax: plt.Axes = None, **kwargs
         ax = plt.gca()
     column_checker(df, required_columns={"correct", "correct_side_repeat_or_alternate", "trial_group"})
     sns.lineplot(
-        data=df, x="trial_group", y="correct", hue="correct_side", style="repeat_or_alternate", errorbar=None, ax=ax
+        data=df,
+        x="trial_group",
+        y="correct",
+        hue="correct_side",
+        palette={side: color(side) for side in ("left", "right")},
+        style="repeat_or_alternate",
+        errorbar=None,
+        ax=ax,
     )
     # rotate the x-axis labels and align them to the end
     # for label in ax.get_xticklabels():

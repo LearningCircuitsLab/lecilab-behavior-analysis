@@ -44,6 +44,7 @@ from lecilab_behavior_analysis.metrics.trial_events import (
     side_and_difficulty_to_numeric,
     transform_side_choice_to_numeric,
 )
+from lecilab_behavior_analysis.style import color, group_colors, title
 
 
 # ---------------------------------------------------------------------------
@@ -115,7 +116,7 @@ def training_calendar(data: FigureData, ax) -> None:
     years = sorted(daily.index.year.unique())
     axes = split_cell(ax, nrows=len(years), ncols=1)
     plots.calendar_plot(daily, axes)
-    axes[0].set_title("Trials per day")
+    title(axes[0], "Trials per day")
 
 
 @panel("training time plot", needs={"subject", "session", "trial", "TRIAL_START", "TRIAL_END"}, projection="polar")
@@ -145,7 +146,7 @@ def trials_and_water(data: FigureData, ax) -> None:
 def subject_performance(data: FigureData, ax) -> None:
     df = performance_df(data)
     plots.performance_vs_trials_plot(df, ax=ax, legend=False)
-    ax.set_title(f"Performance (window of {data.option('perf_window', 50)} trials)")
+    title(ax, f"Performance (window of {data.option('perf_window', 50)} trials)")
 
 
 @panel("performance-by-decision plot", needs={"correct_side", "correct", "total_trial", "subject"})
@@ -155,7 +156,7 @@ def performance_by_decision(data: FigureData, ax) -> None:
     df = get_repeat_or_alternate_performance(df)
     df = get_performance_by_decision_df(df)
     plots.performance_by_decision_plot(df, ax=ax)
-    ax.set_title("Performance by trial type")
+    title(ax, "Performance by trial type")
 
 
 @panel("bias evolution plot", needs={"roa_choice_numeric", "total_trial", "subject"})
@@ -168,7 +169,7 @@ def bias_evolution(data: FigureData, ax) -> None:
     evolution = get_bias_evolution_df(df, groupby="trial_group")
     evolution = points_to_lines_for_bias_evolution(evolution, groupby="trial_group")
     plots.plot_decision_evolution_triangle(evolution, ax=ax, hue="trial_group")
-    ax.set_title("Bias evolution")
+    title(ax, "Bias evolution")
 
 
 WSLS_NEEDS = {"subject", "session", "first_choice", "correct", "total_trial"}
@@ -181,31 +182,40 @@ def win_stay_lose_switch_evolution(data: FigureData, ax) -> None:
     if groups[["win_stay", "lose_switch"]].dropna().empty:
         raise NotApplicable("Not enough correct and error trials")
     plots.win_stay_lose_switch_plot(groups, hue="trial_group", trajectory=True, ax=ax)
-    ax.set_title("Win-stay / lose-switch")
+    title(ax, "Win-stay / lose-switch")
 
 
 @panel("center hold plot", needs={"year_month_day", "port2_holds"})
 def center_holds(data: FigureData, ax) -> None:
     daily = by_day(get_center_hold_df(data.df))
-    plots.mean_and_ci_by_day_plot(daily, "number_of_pokes", ax=ax, color="tab:green", label="center pokes per trial")
+    plots.mean_and_ci_by_day_plot(
+        daily, "number_of_pokes", ax=ax, color=color("center_pokes"), label="center pokes per trial"
+    )
     ax2 = ax.twinx()
     ax2.spines["right"].set_visible(True)
-    plots.mean_and_ci_by_day_plot(daily, "hold_time", ax=ax2, color="tab:red", label="center hold time (s)")
+    plots.mean_and_ci_by_day_plot(daily, "hold_time", ax=ax2, color=color("center_hold"), label="center hold time (s)")
     _date_axis(data, ax)
-    ax.set_title("Center port")
+    title(ax, "Center port")
 
 
 @panel("reaction time plot", needs={"year_month_day", "reaction_time", "time_between_trials"})
 def reaction_times_by_day(data: FigureData, ax) -> None:
     daily = by_day(get_reaction_times_by_date_df(data.df))
-    plots.mean_and_ci_by_day_plot(daily, "reaction_time", ax=ax, color="tab:blue", ylog=True, label="reaction time (s)")
+    plots.mean_and_ci_by_day_plot(
+        daily, "reaction_time", ax=ax, color=color("reaction_time"), ylog=True, label="reaction time (s)"
+    )
     ax2 = ax.twinx()
     ax2.spines["right"].set_visible(True)
     plots.mean_and_ci_by_day_plot(
-        daily, "time_between_trials", ax=ax2, color="tab:orange", ylog=True, label="time between trials (s)"
+        daily,
+        "time_between_trials",
+        ax=ax2,
+        color=color("time_between_trials"),
+        ylog=True,
+        label="time between trials (s)",
     )
     _date_axis(data, ax)
-    ax.set_title("Reaction time and time between trials")
+    title(ax, "Reaction time and time between trials")
 
 
 @panel("engagement plot", needs={"date", "subject", "trial_duration", "TRIAL_START", "TRIAL_END", "correct"})
@@ -219,10 +229,10 @@ def engagement(data: FigureData, ax) -> None:
         raise NotApplicable("No session ends found in the events")
     usage["day"] = pd.to_datetime(pd.to_datetime(usage["date"]).dt.strftime("%Y-%m-%d"))
     hue_order = ["engaged_time", "disengaged_time", "time_to_complete_first_trial", "time_to_exit_box"]
-    for time_type in hue_order:
+    for time_type, line_color in zip(hue_order, group_colors(len(hue_order))):
         rows = usage[usage["time_type"] == time_type].groupby("day")["percentage_of_time"].mean()
         rows = rows.asfreq("D") if len(rows) else rows  # break the line over days without data
-        ax.plot(rows.index, rows.values, label=time_type.replace("_", " "))
+        ax.plot(rows.index, rows.values, label=time_type.replace("_", " "), color=line_color)
     ax.set_ylabel("Percentage of time (%)")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
     _date_axis(data, ax)
@@ -257,7 +267,7 @@ def session_performance(data: FigureData, ax) -> None:
     plots.performance_vs_trials_plot(
         performance_df(data), ax, legend=True, session_changes=session_changes(data), hue=_performance_hue(data)
     )
-    ax.set_title(f"Performance (window of {data.option('perf_window', 50)} trials)")
+    title(ax, f"Performance (window of {data.option('perf_window', 50)} trials)")
 
 
 @panel("correct responses plot", needs={"correct_side", "correct"})
@@ -281,7 +291,7 @@ def win_stay_lose_switch_by_session(data: FigureData, ax) -> None:
     if sessions[["win_stay", "lose_switch"]].dropna().empty:
         raise NotApplicable("Not enough correct and error trials")
     plots.win_stay_lose_switch_plot(sessions, hue="session", ax=ax, legend=len(sessions) > 1)
-    ax.set_title("Win-stay / lose-switch")
+    title(ax, "Win-stay / lose-switch")
 
 
 def psychometric(modality: str):
@@ -330,7 +340,7 @@ def psychometric(modality: str):
             # only easy trials, or no stimulus value: choices by side and difficulty
             df["side_difficulty"] = df.apply(side_and_difficulty_to_numeric, axis=1)
             plots.choice_by_difficulty_plot(df, ax=ax)
-        ax.set_title(f"choices on {modality} trials")
+        title(ax, f"choices on {modality} trials")
         if ax.get_legend() is not None:
             ax.get_legend().remove()
 

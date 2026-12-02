@@ -96,8 +96,25 @@ def main() -> None:
     fig, problems = render(layout, FigureData(df, perf_window=100))
     save(fig, "custom_layout")
 
+    make_style_examples(inputs)
     make_gallery(inputs)
     export_tutorial()
+
+
+def make_style_examples(inputs: dict) -> None:
+    """The figures of styles.md: one day in each style, the cohort in each palette."""
+    from lecilab_behavior_analysis.figures import session_summary
+    from lecilab_behavior_analysis.reports import overview
+    from lecilab_behavior_analysis.style import PALETTES, STYLES, get_style
+
+    for name in STYLES:
+        fig, _ = session_summary(inputs["day"], perf_window=50, style=name)
+        fig.savefig(OUT / f"style_{name}.png", dpi=80)
+        matplotlib.pyplot.close(fig)
+    for name in PALETTES:
+        fig = overview.cohort_trials_and_performance_figure(inputs["cohort"], style=get_style("report", palette=name))
+        fig.savefig(OUT / f"palette_{name}.png", dpi=80)
+        matplotlib.pyplot.close(fig)
 
 
 SOURCE = Path(__file__).resolve().parent

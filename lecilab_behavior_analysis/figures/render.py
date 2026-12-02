@@ -25,28 +25,19 @@ Example::
 import logging
 import warnings
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
 import pandas as pd
 from matplotlib import pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
+from lecilab_behavior_analysis.style import REPORT_RC, Style, use_style
+
 logger = logging.getLogger(__name__)
 
-# style shared by every figure made with render()
-STYLE = {
-    "font.size": 8,
-    "axes.titlesize": 9,
-    "axes.labelsize": 8,
-    "xtick.labelsize": 7,
-    "ytick.labelsize": 7,
-    "legend.fontsize": 7,
-    "legend.title_fontsize": 7,
-    "legend.frameon": False,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-}
+# matplotlib settings of the report style (the styles are in style.py)
+STYLE = REPORT_RC
 
 ERROR_COLOR = "firebrick"
 MESSAGE_COLOR = "gray"
@@ -198,13 +189,17 @@ def render(
     width: Optional[float] = None,
     height: Optional[float] = None,
     title: Optional[str] = None,
+    style: Optional[Union[str, Style]] = None,
 ) -> Tuple[Figure, List[PanelProblem]]:
     """
     Draws every panel of the layout. Returns the figure and the panels that
     failed (empty list if all worked). Does not raise because of the data.
+
+    style: "report", "publication", "full" or a Style (see style.py);
+    default: the active style.
     """
     problems: List[PanelProblem] = []
-    with plt.rc_context(STYLE):
+    with use_style(style):
         fig = plt.figure(figsize=(width or layout.width, height or layout.height), layout="constrained")
         outer = fig.add_gridspec(len(layout.rows), 1, height_ratios=[r.height for r in layout.rows])
         for i, row in enumerate(layout.rows):

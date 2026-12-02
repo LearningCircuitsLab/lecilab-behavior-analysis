@@ -25,7 +25,8 @@ def _(mo):
     4. psychometric curves and their fit,
     5. win-stay / lose-switch, by session, through training and by mouse,
     6. the settings of each session, and how they changed through training,
-    7. your own figure, made of panels.
+    7. your own figure, made of panels,
+    8. styles: for a paper, or with every number.
 
     It runs on the sample data of the package (`sample_data`: four mice of
     the project COT_cannula_data, their first three months of training,
@@ -353,11 +354,36 @@ def _(pd, trials):
 
 @app.cell
 def _(mo):
+    mo.md(r"""
+    ## 8. Styles
+
+    Every figure can be drawn in another style: `"report"` (the default),
+    `"publication"` (only the data, colour-blind-safe colours, fonts for a
+    paper) or `"full"` (also the number of trials of each point and the
+    fitted parameters), with any palette (`"default"`, `"colorblind"`,
+    `"grayscale"`). Each training stage has the colour of its modality.
+    `set_style` changes the style of everything after it.
+    """)
+    return
+
+
+@app.cell
+def _(day, session_summary):
+    from lecilab_behavior_analysis.style import get_style
+
+    _figure, _ = session_summary(day, perf_window=50, style=get_style("full", palette="colorblind"))
+    _figure
+    return
+
+
+@app.cell
+def _(mo):
     DOCS = "https://learningcircuitslab.github.io/lecilab-behavior-analysis"
     mo.md(rf"""
     ## Where next
 
     - The [gallery]({DOCS}/gallery.html): every plot, with its code.
+    - [Styles]({DOCS}/styles.html): the styles and palettes, and how to use them in your plots.
     - The [API]({DOCS}/api_index.html): every function, by topic
       (`io`, `preprocessing`, `metrics`, `models`, `plots`, `figures`, `reports`).
     - `data_format_changes.py`: how old and new data formats are read.

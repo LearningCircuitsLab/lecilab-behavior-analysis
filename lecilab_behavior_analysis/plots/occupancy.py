@@ -1,12 +1,13 @@
 """Plots of when the box was used, and transitions between events."""
 
-import matplotlib.cm as cm
 import matplotlib.colors as mcolors
 import networkx as nx
 import numpy as np
 import pandas as pd
 import seaborn as sns
 from matplotlib import pyplot as plt
+
+from lecilab_behavior_analysis.style import cmap, title
 
 
 def plot_percentage_of_occupancy_per_day(daily_percentages: pd.Series, ax: plt.Axes = None) -> plt.Axes:
@@ -16,7 +17,7 @@ def plot_percentage_of_occupancy_per_day(daily_percentages: pd.Series, ax: plt.A
     daily_percentages.plot(kind="line", ax=ax)
     ax.set_xlabel("Date")
     ax.set_ylabel("Percentage of time (%)")
-    ax.set_title("Percentage of time that task is running per day")
+    title(ax, "Percentage of time that task is running per day")
     ax.tick_params(axis="x", rotation=45)
     ax.set_ylim(0, 100)
     ax.grid(True)
@@ -29,7 +30,7 @@ def plot_training_times_heatmap(heatmap_vector: np.ndarray, ax: plt.Axes = None)
     # Plot the heatmap vector
     sns.heatmap(
         heatmap_vector.reshape(1, -1),
-        cmap="YlGnBu",
+        cmap=cmap("intensity"),
         cbar=True,
         xticklabels=60,
         vmin=0,
@@ -38,7 +39,7 @@ def plot_training_times_heatmap(heatmap_vector: np.ndarray, ax: plt.Axes = None)
     )
     ax.set_xlabel("Hour of the Day")
     ax.set_ylabel("Event Occurrences")
-    ax.set_title("Training times")
+    title(ax, "Training times")
     # Set the x-ticks to show every hour
     ax.set_xticks(np.arange(0, 1440, 60))
     ax.set_xticklabels([f"{i//60:02d}:00" for i in range(0, 1440, 60)], rotation=45)
@@ -61,7 +62,7 @@ def plot_training_times_clock_heatmap(heatmap_vector: np.ndarray, ax: plt.Axes =
         theta,
         heatmap_vector,
         width=2 * np.pi / 1440,
-        color=plt.cm.YlGnBu(heatmap_vector / np.max(heatmap_vector)),
+        color=plt.get_cmap(cmap("intensity"))(heatmap_vector / np.max(heatmap_vector)),
         edgecolor="none",
     )
 
@@ -92,7 +93,7 @@ def plot_training_times_clock_heatmap(heatmap_vector: np.ndarray, ax: plt.Axes =
     ax.set_xticks(np.linspace(0, 2 * np.pi, 12, endpoint=False))  # Hourly ticks
     ax.set_xticklabels([f"{i}:00" for i in range(0, 24, 2)])  # Label every 2 hours
     ax.set_yticks([])  # Remove radial ticks
-    ax.set_title("Training Times", pad=25)
+    title(ax, "Training Times", pad=25)
 
     return ax
 
@@ -107,7 +108,7 @@ def plot_transition_matrix(transition_matrix: pd.DataFrame, figsize: tuple = (5,
         transition_matrix,
         annot=True,
         fmt="d",
-        cmap="YlGnBu",
+        cmap=cmap("intensity"),
         cbar=True,
         xticklabels=transition_matrix.columns,
         yticklabels=transition_matrix.index,
@@ -118,7 +119,7 @@ def plot_transition_matrix(transition_matrix: pd.DataFrame, figsize: tuple = (5,
     # get the axis of the clustermap
     ax = fig.ax_heatmap
     # set the title and labels
-    ax.set_title("Transition Matrix Heatmap", fontsize=16)
+    title(ax, "Transition Matrix Heatmap", fontsize=16)
     ax.set_xlabel("To Item")
     ax.set_ylabel("From Item")
 
@@ -151,7 +152,7 @@ def plot_transition_network_with_curved_edges(
 
     # Apply a colormap to the edges based on normalized weights
     norm = mcolors.Normalize(vmin=min(edge_weights, default=0), vmax=max_weight)
-    edge_colors = [cm.YlGnBu(norm(G[u][v]["weight"])) for u, v in filtered_edges]
+    edge_colors = [plt.get_cmap(cmap("intensity"))(norm(G[u][v]["weight"])) for u, v in filtered_edges]
 
     # Create a figure
     plt.figure(figsize=figsize)
@@ -186,7 +187,7 @@ def plot_transition_network_with_curved_edges(
     nx.draw_networkx_labels(G, pos, font_size=10, font_weight="bold")
 
     # Add a colorbar
-    sm = plt.cm.ScalarMappable(cmap="YlGnBu", norm=norm)
+    sm = plt.cm.ScalarMappable(cmap=cmap("intensity"), norm=norm)
     sm.set_array([])
     cbar = plt.colorbar(sm, ax=plt.gca(), orientation="vertical", fraction=0.046, pad=0.04)
     cbar.set_label("Transition Frequency", fontsize=12)
