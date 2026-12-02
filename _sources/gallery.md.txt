@@ -7,8 +7,9 @@ content_max_width: 1240px
 
 Every plot of the package. Hover over a figure to see what it shows, and
 click it to see the code that draws it (the names in the code link to their
-documentation). The figures are drawn from the example data in `tests/data`
-(one mouse, NUO003) by the current code each time this documentation is
+documentation). The figures are drawn from the sample data of the
+repository (`sample_data`: four mice of one project, their first three
+months of training) by the current code each time this documentation is
 built.
 
 <div class="gallery-grid">
@@ -33,7 +34,7 @@ built.
 <a class="gallery-item " href="gallery/choice_by_difficulty.html"><img src="_static/examples/choice_by_difficulty.png" alt="Choices by side and difficulty" loading="lazy"><div class="gallery-overlay"><strong>Choices by side and difficulty</strong><span>Left choices for each correct side and difficulty (when there is no stimulus value to plot against).</span><em>Click to see the code</em></div></a>
 <a class="gallery-item " href="gallery/bias_evolution.html"><img src="_static/examples/bias_evolution.png" alt="Bias evolution" loading="lazy"><div class="gallery-overlay"><strong>Bias evolution</strong><span>Repeat / alternate and left / right bias through training.</span><em>Click to see the code</em></div></a>
 <a class="gallery-item " href="gallery/win_stay_lose_switch_evolution.html"><img src="_static/examples/win_stay_lose_switch_evolution.png" alt="Win-stay / lose-switch through training" loading="lazy"><div class="gallery-overlay"><strong>Win-stay / lose-switch through training</strong><span>After a correct trial, does the mouse stay? After an error, does it switch? Through training, dark to yellow.</span><em>Click to see the code</em></div></a>
-<a class="gallery-item wide" href="gallery/win_stay_lose_switch_points.html"><img src="_static/examples/win_stay_lose_switch_points.png" alt="Win-stay / lose-switch by session, day or mouse" loading="lazy"><div class="gallery-overlay"><strong>Win-stay / lose-switch by session, day or mouse</strong><span>A point per session (or per day, or per mouse with by=&#x27;subject&#x27; on the trials of several mice).</span><em>Click to see the code</em></div></a>
+<a class="gallery-item wide" href="gallery/win_stay_lose_switch_points.html"><img src="_static/examples/win_stay_lose_switch_points.png" alt="Win-stay / lose-switch by session, day or mouse" loading="lazy"><div class="gallery-overlay"><strong>Win-stay / lose-switch by session, day or mouse</strong><span>A point per session of one day, per day of training, or per mouse: the same function, split another way.</span><em>Click to see the code</em></div></a>
 <a class="gallery-item wide" href="gallery/performance_overview.html"><img src="_static/examples/performance_overview.png" alt="Performance of every mouse" loading="lazy"><span class="gallery-badge">interactive</span><div class="gallery-overlay"><strong>Performance of every mouse</strong><span>Performance through trials of every mouse of a project (interactive; long histories are grouped).</span><em>Click to see the code</em></div></a>
 <a class="gallery-item wide" href="gallery/cohort.html"><img src="_static/examples/cohort.png" alt="Trials and performance per day" loading="lazy"><div class="gallery-overlay"><strong>Trials and performance per day</strong><span>Trials and performance of each mouse, day by day.</span><em>Click to see the code</em></div></a>
 <a class="gallery-item wide" href="gallery/box_occupancy.html"><img src="_static/examples/box_occupancy.png" alt="Box occupancy" loading="lazy"><div class="gallery-overlay"><strong>Box occupancy</strong><span>When the box was used, day by day.</span><em>Click to see the code</em></div></a>
@@ -41,19 +42,23 @@ built.
 
 ## The inputs of the examples
 
-Every example draws from three inputs. With your data:
+Every example draws from some of these inputs. With your data:
 
 ```python
 import pandas as pd
 
 from lecilab_behavior_analysis.io.loading import load_project_logs, load_project_trials
 
-# the trials of a mouse, prepared for analysis (and its performance through trials)
-trials = load_project_trials("COT_cannula_data", ["NUO003"])
-# its trials of one day
-day = trials[trials["year_month_day"] == "2025-10-15"]
-# the sessions summaries of the project's setups (with the settings of each session)
-_, summary, _ = load_project_logs("COT_cannula_data")
+# the trials of several mice, prepared for analysis (and their performance through trials)
+cohort = load_project_trials("COT_cannula_data", ["NUO001", "NUO002", "NUO003", "NUO009"])
+# the trials of one mouse, and of one of its days
+trials = cohort[cohort["subject"] == "NUO003"]
+day = trials[trials["year_month_day"] == "2025-11-08"]
+# the events and the sessions summaries of the project's setups (with the settings of each session)
+events, summary, _ = load_project_logs("COT_cannula_data")
 ```
+
+To draw them from the sample data of the repository, add
+`root="sample_data"` to both functions.
 
 The [tutorial](tutorial.md) goes through these step by step.

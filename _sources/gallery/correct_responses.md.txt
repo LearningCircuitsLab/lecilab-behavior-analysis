@@ -19,4 +19,4 @@ fig, ax = plt.subplots(figsize=(3, 3))
 number_of_correct_responses_plot(day, ax)
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

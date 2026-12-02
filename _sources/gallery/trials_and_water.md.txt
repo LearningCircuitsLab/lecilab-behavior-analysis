@@ -28,4 +28,4 @@ trials_by_day_stacked_plot(sessions, ax=ax)
 water_by_day_plot(water.sort_index(), ax)
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

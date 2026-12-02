@@ -75,8 +75,9 @@ data-aria-dark="Switch to auto color mode">
 <h1>Gallery<a class="headerlink" href="#gallery" title="Link to this heading">#</a></h1>
 <p>Every plot of the package. Hover over a figure to see what it shows, and
 click it to see the code that draws it (the names in the code link to their
-documentation). The figures are drawn from the example data in <code class="docutils literal notranslate"><span class="pre">tests/data</span></code>
-(one mouse, NUO003) by the current code each time this documentation is
+documentation). The figures are drawn from the sample data of the
+repository (<code class="docutils literal notranslate"><span class="pre">sample_data</span></code>: four mice of one project, their first three
+months of training) by the current code each time this documentation is
 built.</p>
 <div class="gallery-grid">
 <a class="gallery-item large" href="gallery/subject_progress.html"><img alt="Training history" loading="lazy" src="_static/examples/subject_progress.png"/><div class="gallery-overlay"><strong>Training history</strong><span>Everything about how a mouse trained, in one figure.</span><em>Click to see the code</em></div></a>
@@ -100,26 +101,29 @@ built.</p>
 <a class="gallery-item" href="gallery/choice_by_difficulty.html"><img alt="Choices by side and difficulty" loading="lazy" src="_static/examples/choice_by_difficulty.png"/><div class="gallery-overlay"><strong>Choices by side and difficulty</strong><span>Left choices for each correct side and difficulty (when there is no stimulus value to plot against).</span><em>Click to see the code</em></div></a>
 <a class="gallery-item" href="gallery/bias_evolution.html"><img alt="Bias evolution" loading="lazy" src="_static/examples/bias_evolution.png"/><div class="gallery-overlay"><strong>Bias evolution</strong><span>Repeat / alternate and left / right bias through training.</span><em>Click to see the code</em></div></a>
 <a class="gallery-item" href="gallery/win_stay_lose_switch_evolution.html"><img alt="Win-stay / lose-switch through training" loading="lazy" src="_static/examples/win_stay_lose_switch_evolution.png"/><div class="gallery-overlay"><strong>Win-stay / lose-switch through training</strong><span>After a correct trial, does the mouse stay? After an error, does it switch? Through training, dark to yellow.</span><em>Click to see the code</em></div></a>
-<a class="gallery-item wide" href="gallery/win_stay_lose_switch_points.html"><img alt="Win-stay / lose-switch by session, day or mouse" loading="lazy" src="_static/examples/win_stay_lose_switch_points.png"/><div class="gallery-overlay"><strong>Win-stay / lose-switch by session, day or mouse</strong><span>A point per session (or per day, or per mouse with by='subject' on the trials of several mice).</span><em>Click to see the code</em></div></a>
+<a class="gallery-item wide" href="gallery/win_stay_lose_switch_points.html"><img alt="Win-stay / lose-switch by session, day or mouse" loading="lazy" src="_static/examples/win_stay_lose_switch_points.png"/><div class="gallery-overlay"><strong>Win-stay / lose-switch by session, day or mouse</strong><span>A point per session of one day, per day of training, or per mouse: the same function, split another way.</span><em>Click to see the code</em></div></a>
 <a class="gallery-item wide" href="gallery/performance_overview.html"><img alt="Performance of every mouse" loading="lazy" src="_static/examples/performance_overview.png"/><span class="gallery-badge">interactive</span><div class="gallery-overlay"><strong>Performance of every mouse</strong><span>Performance through trials of every mouse of a project (interactive; long histories are grouped).</span><em>Click to see the code</em></div></a>
 <a class="gallery-item wide" href="gallery/cohort.html"><img alt="Trials and performance per day" loading="lazy" src="_static/examples/cohort.png"/><div class="gallery-overlay"><strong>Trials and performance per day</strong><span>Trials and performance of each mouse, day by day.</span><em>Click to see the code</em></div></a>
 <a class="gallery-item wide" href="gallery/box_occupancy.html"><img alt="Box occupancy" loading="lazy" src="_static/examples/box_occupancy.png"/><div class="gallery-overlay"><strong>Box occupancy</strong><span>When the box was used, day by day.</span><em>Click to see the code</em></div></a>
 </div>
 <section id="the-inputs-of-the-examples">
 <h2>The inputs of the examples<a class="headerlink" href="#the-inputs-of-the-examples" title="Link to this heading">#</a></h2>
-<p>Every example draws from three inputs. With your data:</p>
+<p>Every example draws from some of these inputs. With your data:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.html#module-lecilab_behavior_analysis.io.loading"><span class="nn">lecilab_behavior_analysis.io.loading</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.load_project_logs.html#lecilab_behavior_analysis.io.loading.load_project_logs" title="lecilab_behavior_analysis.io.loading.load_project_logs"><span class="n">load_project_logs</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.load_project_trials.html#lecilab_behavior_analysis.io.loading.load_project_trials" title="lecilab_behavior_analysis.io.loading.load_project_trials"><span class="n">load_project_trials</span></a>
 </span><span data-line="4">
-</span><span data-line="5"><span class="c1"># the trials of a mouse, prepared for analysis (and its performance through trials)</span>
-</span><span data-line="6"><span class="n">trials</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.load_project_trials.html#lecilab_behavior_analysis.io.loading.load_project_trials" title="lecilab_behavior_analysis.io.loading.load_project_trials"><span class="n">load_project_trials</span></a><span class="p">(</span><span class="s2">"COT_cannula_data"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"NUO003"</span><span class="p">])</span>
-</span><span data-line="7"><span class="c1"># its trials of one day</span>
-</span><span data-line="8"><span class="n">day</span> <span class="o">=</span> <span class="n">trials</span><span class="p">[</span><span class="n">trials</span><span class="p">[</span><span class="s2">"year_month_day"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"2025-10-15"</span><span class="p">]</span>
-</span><span data-line="9"><span class="c1"># the sessions summaries of the project's setups (with the settings of each session)</span>
-</span><span data-line="10"><span class="n">_</span><span class="p">,</span> <span class="n">summary</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.load_project_logs.html#lecilab_behavior_analysis.io.loading.load_project_logs" title="lecilab_behavior_analysis.io.loading.load_project_logs"><span class="n">load_project_logs</span></a><span class="p">(</span><span class="s2">"COT_cannula_data"</span><span class="p">)</span>
+</span><span data-line="5"><span class="c1"># the trials of several mice, prepared for analysis (and their performance through trials)</span>
+</span><span data-line="6"><span class="n">cohort</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.load_project_trials.html#lecilab_behavior_analysis.io.loading.load_project_trials" title="lecilab_behavior_analysis.io.loading.load_project_trials"><span class="n">load_project_trials</span></a><span class="p">(</span><span class="s2">"COT_cannula_data"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"NUO001"</span><span class="p">,</span> <span class="s2">"NUO002"</span><span class="p">,</span> <span class="s2">"NUO003"</span><span class="p">,</span> <span class="s2">"NUO009"</span><span class="p">])</span>
+</span><span data-line="7"><span class="c1"># the trials of one mouse, and of one of its days</span>
+</span><span data-line="8"><span class="n">trials</span> <span class="o">=</span> <span class="n">cohort</span><span class="p">[</span><span class="n">cohort</span><span class="p">[</span><span class="s2">"subject"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"NUO003"</span><span class="p">]</span>
+</span><span data-line="9"><span class="n">day</span> <span class="o">=</span> <span class="n">trials</span><span class="p">[</span><span class="n">trials</span><span class="p">[</span><span class="s2">"year_month_day"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"2025-11-08"</span><span class="p">]</span>
+</span><span data-line="10"><span class="c1"># the events and the sessions summaries of the project's setups (with the settings of each session)</span>
+</span><span data-line="11"><span class="n">events</span><span class="p">,</span> <span class="n">summary</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.load_project_logs.html#lecilab_behavior_analysis.io.loading.load_project_logs" title="lecilab_behavior_analysis.io.loading.load_project_logs"><span class="n">load_project_logs</span></a><span class="p">(</span><span class="s2">"COT_cannula_data"</span><span class="p">)</span>
 </span></pre></div>
 </div>
+<p>To draw them from the sample data of the repository, add
+<code class="docutils literal notranslate"><span class="pre">root="sample_data"</span></code> to both functions.</p>
 <p>The <a class="reference internal" href="tutorial.html"><span class="std std-doc">tutorial</span></a> goes through these step by step.</p>
 </section>
 </section>
@@ -155,7 +159,7 @@ built.</p>
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=efb830e0"></script>
+      <script src="_static/documentation_options.js?v=74ee72c9"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/shibuya.js?v=50760d75"></script></body>

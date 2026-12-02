@@ -1,7 +1,7 @@
 # Figures
 
-The images on this page are drawn from `tests/data` by the current code every
-time the documentation is built.
+The images on this page are drawn from the sample data of the repository
+(`sample_data`) by the current code every time the documentation is built.
 
 ## Training history of a subject
 

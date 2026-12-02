@@ -477,20 +477,22 @@ to 1: a point per row of df (from metrics.choices.get_win_stay_lose_switch_df),
 e.g. one per session, per mouse or per group of trials. Chance (0.5) is
 marked with dashed lines; a mouse that follows the win-stay / lose-switch
 strategy is on the top right.</p>
-<p>Arguments:
-df: win_stay and lose_switch of each group (rows with NaN are left out).
-hue: the column that colors the points (“session”, “subject”…), with a</p>
-<blockquote>
-<div><p>legend. None: one color.</p>
-</div></blockquote>
-<dl class="simple">
-<dt>trajectory: join the points in the order of hue (e.g. “trial_group”,</dt><dd><p>through training), from dark (start) to yellow (end), as one line.</p>
-</dd>
-<dt>palette: colors of the points (default: tab10), or the colormap of the</dt><dd><p>trajectory (default: viridis).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>df</strong> – win_stay and lose_switch of each group (rows with NaN are left out).</p></li>
+<li><p><strong>hue</strong> – the column that colors the points (“session”, “subject”…), with
+a legend. More than 10 groups (e.g. days) go from dark to yellow,
+and the legend shows the first and the last. None: one color.</p></li>
+<li><p><strong>trajectory</strong> – join the points in the order of hue (e.g. “trial_group”,
+through training), from dark (start) to yellow (end), as one line.</p></li>
+<li><p><strong>palette</strong> – colors of the points (default: tab10), or the colormap of the
+trajectory (default: viridis).</p></li>
+<li><p><strong>legend</strong> – show the legend of hue.</p></li>
+<li><p><strong>corners</strong> – write the strategy of each corner.</p></li>
+</ul>
 </dd>
 </dl>
-<p>legend: show the legend of hue.
-corners: write the strategy of each corner.</p>
 </dd></dl>
 
 </section>
@@ -538,7 +540,7 @@ corners: write the strategy of each corner.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=efb830e0"></script>
+      <script src="../_static/documentation_options.js?v=74ee72c9"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>

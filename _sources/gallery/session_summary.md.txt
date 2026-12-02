@@ -16,4 +16,4 @@ from lecilab_behavior_analysis.figures import session_summary
 fig, problems = session_summary(day, perf_window=50)
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

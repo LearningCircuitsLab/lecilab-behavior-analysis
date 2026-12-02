@@ -16,10 +16,11 @@ from matplotlib import pyplot as plt
 from lecilab_behavior_analysis.metrics.choices import get_performance_by_difficulty_ratio
 from lecilab_behavior_analysis.plots import psychometric_plot
 
-visual = day[(day["stimulus_modality"] == "visual") & (day["task"] != "Habituation")]
+# the trials of the visual task with easy to hard stimuli
+visual = trials[trials["current_training_stage"] == "TwoAFC_visual_hard"]
 df = get_performance_by_difficulty_ratio(visual)
 fig, ax = plt.subplots(figsize=(4, 3.5))
 psychometric_plot(df, x="visual_stimulus_ratio", y="first_choice_numeric", ax=ax, valueType="discrete")
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

@@ -29,4 +29,4 @@ fig, ax = plt.subplots(figsize=(8, 3))
 repeat_or_alternate_performance_plot(df, ax)
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

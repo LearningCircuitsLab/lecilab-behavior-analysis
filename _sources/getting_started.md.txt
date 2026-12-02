@@ -75,3 +75,20 @@ python -m pytest tests -o addopts=""
 `tests/data/NUO003_excerpt.csv.gz` holds 8 real days of one mouse, covering
 every training stage. The tests draw every figure on each of them and fail if
 any panel cannot be drawn.
+
+## Sample data
+
+The repository includes a project to try the package on: `sample_data/`,
+four mice of the project COT_cannula_data, their first three months of
+training (from habituation to the multisensory task), saved as the village
+saves it. Load it as any project, with `root="sample_data"` (from the root of
+the repository):
+
+```python
+from lecilab_behavior_analysis.io.loading import load_project_logs, load_project_trials
+
+cohort = load_project_trials("COT_cannula_data", ["NUO001", "NUO002", "NUO003", "NUO009"], root="sample_data")
+events, summary, _ = load_project_logs("COT_cannula_data", root="sample_data")
+```
+
+The [gallery](gallery.md) and the [tutorial](tutorial.md) are drawn from it.

@@ -28,4 +28,4 @@ fig, ax = plt.subplots(figsize=(6, 3))
 performance_by_decision_plot(df, ax=ax)
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

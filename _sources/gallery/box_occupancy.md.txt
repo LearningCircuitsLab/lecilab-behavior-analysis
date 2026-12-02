@@ -13,7 +13,7 @@ When the box was used, day by day.
 ```python
 from lecilab_behavior_analysis.reports import overview
 
-fig = overview.box_occupancy_figure(trials)
+fig = overview.box_occupancy_figure(cohort)
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

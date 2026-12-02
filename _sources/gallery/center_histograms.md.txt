@@ -20,4 +20,4 @@ plot_number_of_pokes_histogram(day, port_number=2, ax=left)
 plot_port_holding_time_histogram(day, port_number=2, ax=right)
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

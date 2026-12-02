@@ -394,6 +394,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#a-first-figure">A first figure</a></li>
 <li><a class="reference internal" href="#old-code">Old code</a></li>
 <li><a class="reference internal" href="#tests">Tests</a></li>
+<li><a class="reference internal" href="#sample-data">Sample data</a></li>
 </ul>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
@@ -530,6 +531,21 @@ New code should import from the modules described in the
 every training stage. The tests draw every figure on each of them and fail if
 any panel cannot be drawn.</p>
 </section>
+<section id="sample-data">
+<h2>Sample data<a class="headerlink" href="#sample-data" title="Link to this heading">#</a></h2>
+<p>The repository includes a project to try the package on: <code class="docutils literal notranslate"><span class="pre">sample_data/</span></code>,
+four mice of the project COT_cannula_data, their first three months of
+training (from habituation to the multisensory task), saved as the village
+saves it. Load it as any project, with <code class="docutils literal notranslate"><span class="pre">root="sample_data"</span></code> (from the root of
+the repository):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.html#module-lecilab_behavior_analysis.io.loading"><span class="nn">lecilab_behavior_analysis.io.loading</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.load_project_logs.html#lecilab_behavior_analysis.io.loading.load_project_logs" title="lecilab_behavior_analysis.io.loading.load_project_logs"><span class="n">load_project_logs</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.load_project_trials.html#lecilab_behavior_analysis.io.loading.load_project_trials" title="lecilab_behavior_analysis.io.loading.load_project_trials"><span class="n">load_project_trials</span></a>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">cohort</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.load_project_trials.html#lecilab_behavior_analysis.io.loading.load_project_trials" title="lecilab_behavior_analysis.io.loading.load_project_trials"><span class="n">load_project_trials</span></a><span class="p">(</span><span class="s2">"COT_cannula_data"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"NUO001"</span><span class="p">,</span> <span class="s2">"NUO002"</span><span class="p">,</span> <span class="s2">"NUO003"</span><span class="p">,</span> <span class="s2">"NUO009"</span><span class="p">],</span> <span class="n">root</span><span class="o">=</span><span class="s2">"sample_data"</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">events</span><span class="p">,</span> <span class="n">summary</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.loading.load_project_logs.html#lecilab_behavior_analysis.io.loading.load_project_logs" title="lecilab_behavior_analysis.io.loading.load_project_logs"><span class="n">load_project_logs</span></a><span class="p">(</span><span class="s2">"COT_cannula_data"</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="s2">"sample_data"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>The <a class="reference internal" href="gallery.html"><span class="std std-doc">gallery</span></a> and the <a class="reference internal" href="tutorial.html"><span class="std std-doc">tutorial</span></a> are drawn from it.</p>
+</section>
 </section>
 
         </article><button class="back-to-top" type="button">
@@ -575,7 +591,7 @@ any panel cannot be drawn.</p>
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=efb830e0"></script>
+      <script src="_static/documentation_options.js?v=74ee72c9"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/shibuya.js?v=50760d75"></script></body>

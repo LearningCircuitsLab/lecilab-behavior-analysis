@@ -22,4 +22,4 @@ fig, axes = plt.subplots(years, 1, figsize=(10, 1.6 * years), squeeze=False)
 calendar_plot(daily, list(axes[:, 0]))  # one row per year
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

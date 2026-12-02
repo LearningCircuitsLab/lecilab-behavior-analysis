@@ -26,4 +26,4 @@ fig, ax = plt.subplots(figsize=(4, 3.5))
 choice_by_difficulty_plot(df, ax=ax)
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

@@ -13,7 +13,7 @@ Performance through trials of every mouse of a project (interactive; long histor
 ```python
 from lecilab_behavior_analysis.reports import overview
 
-fig = overview.performance_over_trials_figure(trials, window=50, max_points=1000)
+fig = overview.performance_over_trials_figure(cohort, window=50, max_points=1000)
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

@@ -473,22 +473,29 @@ data-aria-dark="Switch to auto color mode">
 <dt class="sig sig-object py" id="lecilab_behavior_analysis.metrics.choices.get_win_stay_lose_switch_df">
 <span class="sig-name descname"><span class="pre">get_win_stay_lose_switch_df</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'session'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_trials</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataFrame</span></span></span><a class="reference internal" href="../_modules/lecilab_behavior_analysis/metrics/choices.html#get_win_stay_lose_switch_df"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lecilab_behavior_analysis.metrics.choices.get_win_stay_lose_switch_df" title="Link to this definition">#</a></dt>
 <dd><p>Win-stay and lose-switch probabilities of each group of trials.</p>
-<p>Arguments:
-df: prepared trials, of one or several subjects (see preprocessing.prepare).</p>
-<blockquote>
-<div><p>Habituation trials are left out.</p>
-</div></blockquote>
-<dl class="simple">
-<dt>by: the column(s) that split the trials: “session” (a point per</dt><dd><p>session), “subject” (a point per mouse), “year_month_day” (per day),
-“trial_group” (through training, see add_trial_group_column)…
-“subject” is always added, so that the groups of two mice stay apart.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>df</strong> – prepared trials, of one or several subjects (see
+preprocessing.prepare). Habituation trials are left out.</p></li>
+<li><p><strong>by</strong> – the column(s) that split the trials: “session” (a point per
+session), “subject” (a point per mouse), “year_month_day” (per
+day), “trial_group” (through training, see
+add_trial_group_column)… “subject” is always added, so that the
+groups of two mice stay apart.</p></li>
+<li><p><strong>min_trials</strong> – groups with fewer wins (or losses) than this get NaN in
+win_stay (or lose_switch).</p></li>
+</ul>
 </dd>
-<dt>min_trials: groups with fewer wins (or losses) than this get NaN in</dt><dd><p>win_stay (or lose_switch).</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>win_stay (probability of choosing the same side
+after a correct trial), lose_switch (probability of choosing the other
+side after an error), n_wins, n_losses, n_trials, and the columns of by.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A row per group with</p>
 </dd>
 </dl>
-<p>Returns a row per group with: win_stay (probability of choosing the same
-side after a correct trial), lose_switch (probability of choosing the
-other side after an error), n_wins, n_losses, n_trials, and the columns of by.</p>
 </dd></dl>
 
 </section>
@@ -536,7 +543,7 @@ other side after an error), n_wins, n_losses, n_trials, and the columns of by.</
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=efb830e0"></script>
+      <script src="../_static/documentation_options.js?v=74ee72c9"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>

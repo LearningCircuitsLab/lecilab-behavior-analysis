@@ -22,4 +22,4 @@ win_stay_lose_switch_plot(groups, hue="trial_group", trajectory=True, ax=ax)
 fig.tight_layout()
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

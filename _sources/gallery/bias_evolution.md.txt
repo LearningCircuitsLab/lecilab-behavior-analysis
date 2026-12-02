@@ -26,4 +26,4 @@ fig, ax = plt.subplots(figsize=(4, 4))
 plot_decision_evolution_triangle(evolution, ax=ax, hue="trial_group")
 ```
 
-`trials`, `day` and `summary` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)
