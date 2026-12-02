@@ -33,6 +33,7 @@ tutorial
 gallery
 data
 figures
+styles
 reports
 api_index
 ```

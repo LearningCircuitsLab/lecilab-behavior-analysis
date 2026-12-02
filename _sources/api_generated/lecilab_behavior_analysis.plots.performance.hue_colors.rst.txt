@@ -1,0 +1,6 @@
+hue\_colors
+===========
+
+.. currentmodule:: lecilab_behavior_analysis.plots.performance
+
+.. autofunction:: hue_colors

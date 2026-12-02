@@ -17,6 +17,7 @@ performance
       :nosignatures:
    
       correct_left_and_right_plot
+      hue_colors
       number_of_correct_responses_plot
       partially_stacked_barplot
       performance_by_decision_plot
