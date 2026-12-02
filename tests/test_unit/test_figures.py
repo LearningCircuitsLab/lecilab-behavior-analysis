@@ -115,8 +115,8 @@ def test_empty_data_does_not_raise():
 
 
 def test_layouts_list_their_panels():
-    assert len(SUBJECT_PROGRESS.panels) == 10
-    assert len(SESSION_SUMMARY.panels) == 10
+    assert len(SUBJECT_PROGRESS.panels) == 11
+    assert len(SESSION_SUMMARY.panels) == 11
 
 
 # render ---------------------------------------------------------------------

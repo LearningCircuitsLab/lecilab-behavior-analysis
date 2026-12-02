@@ -383,6 +383,46 @@ def bias_evolution_example(trials, day, summary):
     return fig
 
 
+@example(
+    "Choices and psychometric curves",
+    "Win-stay / lose-switch through training",
+    "After a correct trial, does the mouse stay? After an error, does it switch? Through training, dark to yellow.",
+)
+def win_stay_lose_switch_evolution_example(trials, day, summary):
+    from matplotlib import pyplot as plt
+
+    from lecilab_behavior_analysis.metrics.choices import add_trial_group_column, get_win_stay_lose_switch_df
+    from lecilab_behavior_analysis.plots import win_stay_lose_switch_plot
+
+    groups = get_win_stay_lose_switch_df(add_trial_group_column(trials, n_groups=20), by="trial_group")
+    fig, ax = plt.subplots(figsize=(5, 4))
+    win_stay_lose_switch_plot(groups, hue="trial_group", trajectory=True, ax=ax)
+    fig.tight_layout()
+    return fig
+
+
+@example(
+    "Choices and psychometric curves",
+    "Win-stay / lose-switch by session, day or mouse",
+    "A point per session (or per day, or per mouse with by='subject' on the trials of several mice).",
+)
+def win_stay_lose_switch_points_example(trials, day, summary):
+    from matplotlib import pyplot as plt
+
+    from lecilab_behavior_analysis.metrics.choices import get_win_stay_lose_switch_df
+    from lecilab_behavior_analysis.plots import win_stay_lose_switch_plot
+
+    fig, (by_session, by_day) = plt.subplots(1, 2, figsize=(10, 4))
+    win_stay_lose_switch_plot(get_win_stay_lose_switch_df(day, by="session"), hue="session", ax=by_session)
+    by_session.set_title("Sessions of one day")
+    # with several mice: get_win_stay_lose_switch_df(trials, by="subject"), hue="subject"
+    days = get_win_stay_lose_switch_df(trials, by="year_month_day")
+    win_stay_lose_switch_plot(days, hue="year_month_day", ax=by_day)
+    by_day.set_title("Days")
+    fig.tight_layout()
+    return fig
+
+
 # ---------------------------------------------------------------------------
 # Project overview (daily report)
 # ---------------------------------------------------------------------------

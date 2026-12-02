@@ -1,9 +1,10 @@
-"""Plots of choices: psychometric curves, choices by difficulty, bias."""
+"""Plots of choices: psychometric curves, choices by difficulty, bias, win-stay / lose-switch."""
 
 import numpy as np
 import pandas as pd
 import seaborn as sns
 from matplotlib import pyplot as plt
+from matplotlib.collections import LineCollection
 
 from lecilab_behavior_analysis.common import column_checker
 from lecilab_behavior_analysis.models.psychometric import fit_lapse_logistic_independent
@@ -270,4 +271,96 @@ def pointplot_stimulus_dual_dependence(
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     # plt.tight_layout()
+    return ax
+
+
+# the strategy of each corner of the win-stay / lose-switch square
+WSLS_CORNERS = {
+    (1, 1): "win-stay\nlose-switch",
+    (0, 1): "always\nstay",
+    (1, 0): "always\nswitch",
+    (0, 0): "win-switch\nlose-stay",
+}
+
+
+def win_stay_lose_switch_plot(
+    df: pd.DataFrame,
+    hue: str = None,
+    ax: plt.Axes = None,
+    trajectory: bool = False,
+    palette=None,
+    legend: bool = True,
+    corners: bool = True,
+) -> plt.Axes:
+    """
+    Win-stay (y) against lose-switch (x) probabilities, in a square from 0
+    to 1: a point per row of df (from metrics.choices.get_win_stay_lose_switch_df),
+    e.g. one per session, per mouse or per group of trials. Chance (0.5) is
+    marked with dashed lines; a mouse that follows the win-stay / lose-switch
+    strategy is on the top right.
+
+    Arguments:
+    df: win_stay and lose_switch of each group (rows with NaN are left out).
+    hue: the column that colors the points ("session", "subject"...), with a
+        legend. None: one color.
+    trajectory: join the points in the order of hue (e.g. "trial_group",
+        through training), from dark (start) to yellow (end), as one line.
+    palette: colors of the points (default: tab10), or the colormap of the
+        trajectory (default: viridis).
+    legend: show the legend of hue.
+    corners: write the strategy of each corner.
+    """
+    column_checker(df, required_columns={"win_stay", "lose_switch"} | ({hue} if hue else set()))
+    if ax is None:
+        ax = plt.gca()
+    points = df.dropna(subset=["win_stay", "lose_switch"])
+    if hue is not None:
+        points = points.sort_values(hue)
+
+    ax.axhline(0.5, color="gray", linestyle="--", linewidth=0.8, zorder=0)
+    ax.axvline(0.5, color="gray", linestyle="--", linewidth=0.8, zorder=0)
+    if corners:
+        for (x, y), name in WSLS_CORNERS.items():
+            ax.text(
+                0.03 if x == 0 else 0.97,
+                0.03 if y == 0 else 0.97,
+                name,
+                ha="left" if x == 0 else "right",
+                va="bottom" if y == 0 else "top",
+                color="gray",
+                fontsize="x-small",
+                transform=ax.transAxes,
+            )
+
+    if trajectory and len(points) > 1:
+        cmap = plt.get_cmap(palette or "viridis")
+        xy = points[["lose_switch", "win_stay"]].to_numpy()
+        colors = cmap(np.linspace(0, 1, len(xy)))
+        segments = np.stack([xy[:-1], xy[1:]], axis=1)
+        ax.add_collection(LineCollection(segments, colors=colors[1:], linewidths=2.5, alpha=0.8))
+        ax.scatter(xy[:, 0], xy[:, 1], c=colors, s=12, zorder=3)
+        ax.scatter(*xy[0], s=50, facecolor="white", edgecolor=colors[0], linewidth=1.5, zorder=4, label="start")
+        ax.scatter(*xy[-1], s=50, color=colors[-1], edgecolor="black", linewidth=0.8, zorder=4, label="end")
+        if legend:
+            ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize="x-small")
+    elif hue is None:
+        ax.scatter(points["lose_switch"], points["win_stay"], s=50, color="tab:blue", edgecolor="white", zorder=3)
+    else:
+        values = list(dict.fromkeys(points[hue]))
+        colors = sns.color_palette(palette or "tab10", len(values))
+        for value, color in zip(values, colors):
+            group = points[points[hue] == value]
+            ax.scatter(
+                group["lose_switch"], group["win_stay"], s=50, color=color, edgecolor="white", zorder=3, label=value
+            )
+        if legend and values:
+            ax.legend(title=hue, loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize="x-small")
+
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.set_aspect("equal")
+    ax.set_xticks([0, 0.5, 1])
+    ax.set_yticks([0, 0.5, 1])
+    ax.set_xlabel("P(switch after error)\nlose-switch \u2192")
+    ax.set_ylabel("win-stay \u2192\nP(stay after correct)")
     return ax

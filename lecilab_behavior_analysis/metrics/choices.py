@@ -430,9 +430,9 @@ def parameters_for_fit(df):
             df_copy["low_tones_amplitude_sum"] / df_copy["number_of_tones_low"]
         )
         df_copy["left_tones_amplitude_sum"] = df_copy.apply(
-            lambda row: row["high_tones_amplitude_sum"]
-            if row["correct_side"] == "left"
-            else row["low_tones_amplitude_sum"],
+            lambda row: (
+                row["high_tones_amplitude_sum"] if row["correct_side"] == "left" else row["low_tones_amplitude_sum"]
+            ),
             axis=1,
         )
         df_copy["amplitude_strength_left_right"] = df_copy.apply(
@@ -634,3 +634,92 @@ def get_choices_by_difficulty_matrix(df: pd.DataFrame) -> tuple:
         }
     )
     return p_left, n_trials, sessions
+
+
+# ---------------------------------------------------------------------------
+# Win-stay / lose-switch
+# ---------------------------------------------------------------------------
+def add_win_stay_lose_switch_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Adds, to each trial, what happened in the trial before (of the same
+    subject and session) and whether the mouse chose the same side again:
+
+    - previous_outcome: "win" if the previous trial was correct, "loss" if
+      it was an error with a choice, None otherwise (first trial of the
+      session, or no choice: miss or timeout).
+    - stay: 1 if the first choice is the same side as the first choice of
+      the previous trial, 0 if it is the other side, NaN if one of them
+      made no choice.
+
+    Needs: subject, session, first_choice, correct (prepared data, see
+    preprocessing.prepare).
+    """
+    column_checker(df, required_columns={"subject", "session", "first_choice", "correct"})
+    df = df.copy()
+    groups = df.groupby(["subject", "session"], sort=False)
+    previous_choice = groups["first_choice"].shift(1)
+    previous_correct = groups["correct"].shift(1).apply(dfc.correct_as_number)
+    made_choices = df["first_choice"].notna() & previous_choice.notna()
+    df["previous_outcome"] = np.select(
+        [previous_choice.notna() & (previous_correct == 1), previous_choice.notna() & (previous_correct == 0)],
+        ["win", "loss"],
+        default=None,
+    )
+    df["stay"] = np.where(made_choices, (df["first_choice"] == previous_choice).astype(float), np.nan)
+    return df
+
+
+def add_trial_group_column(df: pd.DataFrame, n_groups: int = 20) -> pd.DataFrame:
+    """
+    Adds trial_group: the trials of each subject split, in order, into
+    n_groups groups with the same number of trials (the number of the first
+    trial of the group, from total_trial).
+    """
+    column_checker(df, required_columns={"subject", "total_trial"})
+    df = df.copy()
+    order = df.groupby("subject")["total_trial"].rank(method="first") - 1
+    size = df.groupby("subject")["total_trial"].transform("size")
+    group = (order * n_groups // size).astype(int)
+    df["trial_group"] = df.groupby(["subject", group])["total_trial"].transform("min")
+    return df
+
+
+def get_win_stay_lose_switch_df(
+    df: pd.DataFrame, by: Union[str, list[str]] = "session", min_trials: int = 10
+) -> pd.DataFrame:
+    """
+    Win-stay and lose-switch probabilities of each group of trials.
+
+    Arguments:
+    df: prepared trials, of one or several subjects (see preprocessing.prepare).
+        Habituation trials are left out.
+    by: the column(s) that split the trials: "session" (a point per
+        session), "subject" (a point per mouse), "year_month_day" (per day),
+        "trial_group" (through training, see add_trial_group_column)...
+        "subject" is always added, so that the groups of two mice stay apart.
+    min_trials: groups with fewer wins (or losses) than this get NaN in
+        win_stay (or lose_switch).
+
+    Returns a row per group with: win_stay (probability of choosing the same
+    side after a correct trial), lose_switch (probability of choosing the
+    other side after an error), n_wins, n_losses, n_trials, and the columns of by.
+    """
+    by = [by] if isinstance(by, str) else list(by)
+    if "subject" not in by:
+        by = ["subject"] + by
+    column_checker(df, required_columns=set(by) | {"session", "first_choice", "correct"})
+    trials = add_win_stay_lose_switch_columns(df)
+    if "task" in trials.columns:
+        trials = trials[trials["task"] != "Habituation"]
+    trials = trials[trials["stay"].notna() & trials["previous_outcome"].notna()]
+    wins = trials[trials["previous_outcome"] == "win"].groupby(by)["stay"].agg(["mean", "size"])
+    losses = trials[trials["previous_outcome"] == "loss"].groupby(by)["stay"].agg(["mean", "size"])
+    result = pd.DataFrame(index=trials.groupby(by).size().index)
+    result["n_trials"] = trials.groupby(by).size()
+    result["n_wins"] = wins["size"].reindex(result.index).fillna(0).astype(int)
+    result["n_losses"] = losses["size"].reindex(result.index).fillna(0).astype(int)
+    result["win_stay"] = wins["mean"].reindex(result.index)
+    result["lose_switch"] = 1 - losses["mean"].reindex(result.index)
+    result.loc[result["n_wins"] < min_trials, "win_stay"] = np.nan
+    result.loc[result["n_losses"] < min_trials, "lose_switch"] = np.nan
+    return result.reset_index()

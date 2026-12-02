@@ -19,7 +19,14 @@ SUBJECT_PROGRESS = Layout(
     rows=[
         Row([(p.subject_summary, 1), (p.training_calendar, 3), (p.training_times, 1)], height=0.8),
         Row([(p.subject_performance, 1.5), (p.trials_and_water, 3)]),
-        Row([(p.performance_by_decision, 1.5), (p.bias_evolution, 1), (p.center_holds, 2.5)]),
+        Row(
+            [
+                (p.performance_by_decision, 1.5),
+                (p.bias_evolution, 1),
+                (p.win_stay_lose_switch_evolution, 1.2),
+                (p.center_holds, 2),
+            ]
+        ),
         Row([(p.reaction_times_by_day, 1), (p.engagement, 1)]),
     ],
     width=15,
@@ -62,7 +69,7 @@ def session_summary_layout(modalities: List[str]) -> Layout:
                 + psychometrics
                 + [(p.center_pokes_histogram, 1), (p.center_hold_histogram, 1)]
             ),
-            Row([(p.trial_start_times, 1), (p.reaction_times_in_session, 1)]),
+            Row([(p.trial_start_times, 1), (p.reaction_times_in_session, 1), (p.win_stay_lose_switch_by_session, 0.5)]),
         ],
         width=15,
         height=10,

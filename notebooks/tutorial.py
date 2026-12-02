@@ -220,7 +220,40 @@ def _(day):
 @app.cell
 def _(mo):
     mo.md(r"""
-    ## 5. The settings of each session
+    ## 5. Win-stay / lose-switch
+
+    After a correct trial, does the mouse choose the same side again
+    (win-stay)? After an error, does it choose the other side
+    (lose-switch)? `get_win_stay_lose_switch_df` gives both probabilities
+    for each group of trials: `by="session"` (a point per session),
+    `by="subject"` (a point per mouse, with the trials of several mice),
+    `by="year_month_day"`, or `by="trial_group"` (through training, after
+    `add_trial_group_column`). `win_stay_lose_switch_plot` draws them in
+    the square: chance is 0.5, and the strategy is on the top right.
+    """)
+    return
+
+
+@app.cell
+def _(day, plt, trials):
+    from lecilab_behavior_analysis.metrics.choices import add_trial_group_column, get_win_stay_lose_switch_df
+    from lecilab_behavior_analysis.plots import win_stay_lose_switch_plot
+
+    _fig, (_by_session, _through_training) = plt.subplots(1, 2, figsize=(9, 4))
+    # a point per session of the day
+    win_stay_lose_switch_plot(get_win_stay_lose_switch_df(day, by="session"), hue="session", ax=_by_session)
+    # through training: 20 groups of trials, from dark to yellow
+    _groups = get_win_stay_lose_switch_df(add_trial_group_column(trials, n_groups=20), by="trial_group")
+    win_stay_lose_switch_plot(_groups, hue="trial_group", trajectory=True, ax=_through_training)
+    _fig.tight_layout()
+    _fig
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ## 6. The settings of each session
 
     The village saves the settings of every session (training stage,
     difficulties, punishment, reward...) in the `settings` column of the
@@ -289,7 +322,7 @@ def _(day_picker, plt, session_settings, setting_picker, settings_table, trials)
 @app.cell
 def _(mo):
     mo.md(r"""
-    ## 6. Your own figure, made of panels
+    ## 7. Your own figure, made of panels
 
     The ready-made figures are layouts of **panels**: small functions that
     draw one plot from the prepared trials (`data.df`). A panel lists the

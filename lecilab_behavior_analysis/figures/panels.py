@@ -18,8 +18,10 @@ import lecilab_behavior_analysis.plots as plots
 from lecilab_behavior_analysis.figures.render import FigureData, NotApplicable, panel, split_cell
 from lecilab_behavior_analysis.metrics.choices import (
     add_sound_location_level,
+    add_trial_group_column,
     get_bias_evolution_df,
     get_performance_by_difficulty_ratio,
+    get_win_stay_lose_switch_df,
     points_to_lines_for_bias_evolution,
     two_sided_bin_edges,
 )
@@ -169,6 +171,19 @@ def bias_evolution(data: FigureData, ax) -> None:
     ax.set_title("Bias evolution")
 
 
+WSLS_NEEDS = {"subject", "session", "first_choice", "correct", "total_trial"}
+
+
+@panel("win-stay lose-switch evolution", needs=WSLS_NEEDS)
+def win_stay_lose_switch_evolution(data: FigureData, ax) -> None:
+    """Win-stay / lose-switch through training (20 groups of trials), from dark to yellow."""
+    groups = get_win_stay_lose_switch_df(add_trial_group_column(data.df, n_groups=20), by="trial_group")
+    if groups[["win_stay", "lose_switch"]].dropna().empty:
+        raise NotApplicable("Not enough correct and error trials")
+    plots.win_stay_lose_switch_plot(groups, hue="trial_group", trajectory=True, ax=ax)
+    ax.set_title("Win-stay / lose-switch")
+
+
 @panel("center hold plot", needs={"year_month_day", "port2_holds"})
 def center_holds(data: FigureData, ax) -> None:
     daily = by_day(get_center_hold_df(data.df))
@@ -257,6 +272,16 @@ def repeat_or_alternate(data: FigureData, ax) -> None:
     df["repeat_or_alternate"] = get_repeat_or_alternate_series(df.correct_side)
     df = get_repeat_or_alternate_performance(df, window=data.option("perf_window", 50))
     plots.repeat_or_alternate_performance_plot(df, ax, session_changes=session_changes(data))
+
+
+@panel("win-stay lose-switch plot", needs=WSLS_NEEDS)
+def win_stay_lose_switch_by_session(data: FigureData, ax) -> None:
+    """A point per session, with its own color."""
+    sessions = get_win_stay_lose_switch_df(data.df, by="session")
+    if sessions[["win_stay", "lose_switch"]].dropna().empty:
+        raise NotApplicable("Not enough correct and error trials")
+    plots.win_stay_lose_switch_plot(sessions, hue="session", ax=ax, legend=len(sessions) > 1)
+    ax.set_title("Win-stay / lose-switch")
 
 
 def psychometric(modality: str):
