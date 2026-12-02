@@ -21,7 +21,9 @@ choices
       add_port_where_animal_comes_from
       add_repeat_or_alternate_numeric
       add_sound_location_level
+      add_trial_group_column
       add_visual_stimulus_difference
+      add_win_stay_lose_switch_columns
       create_transition_matrix
       get_bias_evolution_df
       get_choice_before
@@ -32,6 +34,7 @@ choices
       get_performance_by_difficulty_ratio
       get_time_kernel_impact
       get_triangle_polar_plot_df
+      get_win_stay_lose_switch_df
       matrix_row_label
       parameters_for_fit
       points_to_lines_for_bias_evolution

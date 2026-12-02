@@ -1,0 +1,6 @@
+add\_trial\_group\_column
+=========================
+
+.. currentmodule:: lecilab_behavior_analysis.metrics.choices
+
+.. autofunction:: add_trial_group_column

@@ -23,6 +23,7 @@ choices
       pointplot_stimulus_dual_dependence
       psychometric_plot
       triangle_polar_plot
+      win_stay_lose_switch_plot
    
 
    

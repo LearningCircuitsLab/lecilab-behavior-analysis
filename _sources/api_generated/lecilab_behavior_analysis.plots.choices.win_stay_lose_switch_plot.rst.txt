@@ -1,0 +1,6 @@
+win\_stay\_lose\_switch\_plot
+=============================
+
+.. currentmodule:: lecilab_behavior_analysis.plots.choices
+
+.. autofunction:: win_stay_lose_switch_plot
