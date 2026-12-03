@@ -1,0 +1,27 @@
+OnlineSessionFigure
+===================
+
+.. currentmodule:: lecilab_behavior_analysis.plots.online
+
+.. autoclass:: OnlineSessionFigure
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~OnlineSessionFigure.__init__
+      ~OnlineSessionFigure.add_trials
+      ~OnlineSessionFigure.update
+   
+   
+
+   
+   
+   

@@ -35,5 +35,6 @@ data
 figures
 styles
 reports
+online
 api_index
 ```

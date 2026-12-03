@@ -1,0 +1,6 @@
+online\_trials\_table
+=====================
+
+.. currentmodule:: lecilab_behavior_analysis.plots.online
+
+.. autofunction:: online_trials_table

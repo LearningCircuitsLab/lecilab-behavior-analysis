@@ -1,0 +1,6 @@
+trial\_row
+==========
+
+.. currentmodule:: lecilab_behavior_analysis.plots.online
+
+.. autofunction:: trial_row

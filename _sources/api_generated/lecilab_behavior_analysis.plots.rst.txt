@@ -37,6 +37,7 @@
 
    choices
    occupancy
+   online
    performance
    timing
    training

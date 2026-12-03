@@ -1,0 +1,41 @@
+online
+======
+
+.. automodule:: lecilab_behavior_analysis.plots.online
+
+   
+   
+   
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+      :template: custom_base_template.rst
+      :recursive:
+      :nosignatures:
+   
+      online_trials_table
+      trial_row
+      win_stay_lose_switch
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom_class_template.rst
+   
+      OnlineSessionFigure
+   
+   
+
+   
+   
+   
+
+
+
