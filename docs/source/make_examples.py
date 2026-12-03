@@ -69,6 +69,11 @@ def main() -> None:
     save(overview.cohort_trials_and_performance_figure(inputs["cohort"]), "cohort")
     save(overview.box_occupancy_figure(inputs["cohort"]), "box_occupancy")
     save(overview.strategies_figure(inputs["cohort"]), "strategies")
+    from lecilab_behavior_analysis.plots.online import OnlineSessionFigure
+
+    online = OnlineSessionFigure()
+    online.update(inputs["day"][inputs["day"]["session"] == inputs["day"]["session"].iloc[0]])
+    save(online.fig, "online")
     save(overview.stage_performance_figure(inputs["cohort"]), "stage_performance")
 
     # the example of figures.md: a new panel, a panel that fails, and one with nothing to show

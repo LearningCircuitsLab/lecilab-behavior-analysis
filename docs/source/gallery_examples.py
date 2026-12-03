@@ -72,6 +72,20 @@ def session_summary_example(trials, day, summary):
     return fig
 
 
+@example(
+    "Ready-made figures",
+    "Online plot (in the village)",
+    "What happens in a session while the mouse does the task, updated after each trial.",
+)
+def online_example(day):
+    from lecilab_behavior_analysis.plots.online import OnlineSessionFigure
+
+    session = day[day["session"] == day["session"].iloc[0]]
+    figure = OnlineSessionFigure()
+    figure.update(session)  # in the village: after every trial, with the trials so far
+    return figure.fig
+
+
 # ---------------------------------------------------------------------------
 # Training history
 # ---------------------------------------------------------------------------

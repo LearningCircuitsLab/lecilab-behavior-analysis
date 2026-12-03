@@ -3,7 +3,7 @@ Drawing functions. Each one draws on the axes it is given and does not
 change the data.
 
 Grouped by topic in plots.training, plots.performance, plots.choices,
-plots.timing and plots.occupancy. Everything is re-exported here, so
+plots.timing, plots.occupancy and plots.online (the online plot of the task). Everything is re-exported here, so
 ``import lecilab_behavior_analysis.plots as plots`` keeps working.
 """
 
@@ -19,6 +19,7 @@ from lecilab_behavior_analysis.plots.choices import (
     win_stay_lose_switch_plot,
     bias_triangle_plot,
 )
+from lecilab_behavior_analysis.plots.online import OnlineSessionFigure
 from lecilab_behavior_analysis.plots.occupancy import (
     plot_percentage_of_occupancy_per_day,
     plot_training_times_heatmap,

@@ -294,6 +294,27 @@ def _(cohort, overview):
 @app.cell
 def _(mo):
     mo.md(r"""
+    **The online plot.** While a mouse does the task, the village shows
+    `plots.online.OnlineSessionFigure`, updated after every trial with the
+    raw trials of the session so far. Here it is with one session of the
+    chosen day, as it looked at its last trial.
+    """)
+    return
+
+
+@app.cell
+def _(day):
+    from lecilab_behavior_analysis.plots.online import OnlineSessionFigure
+
+    _online = OnlineSessionFigure()
+    _online.update(day[day["session"] == day["session"].iloc[0]])
+    _online.fig
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
     ## 6. The settings of each session
 
     The village saves the settings of every session (training stage,
