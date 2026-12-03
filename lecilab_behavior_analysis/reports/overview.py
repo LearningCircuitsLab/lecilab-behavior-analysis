@@ -25,19 +25,26 @@ from matplotlib.figure import Figure
 
 import lecilab_behavior_analysis.data_format_changes as dfc
 from lecilab_behavior_analysis.figures.render import PanelProblem
+from lecilab_behavior_analysis.metrics.choices import get_bias_evolution_df, get_win_stay_lose_switch_df
 from lecilab_behavior_analysis.metrics.occupancy import (
     get_daily_occupancy_percentages,
+    get_followers_matrix,
     get_occupancy_heatmap,
     get_start_and_end_of_sessions_df,
 )
-from lecilab_behavior_analysis.metrics.performance import get_performance_through_trials
+from lecilab_behavior_analysis.metrics.performance import (
+    get_performance_by_trials_in_stage,
+    get_performance_through_trials,
+)
+from lecilab_behavior_analysis.plots.choices import bias_triangle_plot, win_stay_lose_switch_plot
 from lecilab_behavior_analysis.plots.occupancy import (
     plot_percentage_of_occupancy_per_day,
     plot_training_times_clock_heatmap,
+    plot_transition_network_with_curved_edges,
 )
 from lecilab_behavior_analysis.plots.training import format_date_axis, plot_table_from_df
 from lecilab_behavior_analysis.reports.tables import generate_tv_report
-from lecilab_behavior_analysis.style import Style, group_colors, stage_colors, title, use_style
+from lecilab_behavior_analysis.style import Style, color, group_colors, shows, stage_colors, title, use_style
 
 logger = logging.getLogger(__name__)
 
@@ -218,19 +225,145 @@ def performance_over_trials_figure(df: pd.DataFrame, window: int = 50, max_point
     return fig
 
 
-@never_raises("Box occupancy and training times", "matplotlib")
+def subject_colors(subjects) -> Dict[str, str]:
+    """A colour per subject (in alphabetical order), the same in every figure of the overview."""
+    subjects = sorted(pd.unique(pd.Series(list(subjects)).dropna()))
+    return dict(zip(subjects, group_colors(max(len(subjects), 1))))
+
+
+def last_hours(df: pd.DataFrame, hours: float = 48) -> pd.DataFrame:
+    """The trials that started in the last hours before the last trial of df (of any subject)."""
+    start = pd.to_numeric(df["TRIAL_START"], errors="coerce")
+    return df[start >= start.max() - hours * 3600]
+
+
+@never_raises("Box occupancy, training times and who follows whom", "matplotlib")
 def box_occupancy_figure(df: pd.DataFrame, style: Optional[Union[str, Style]] = None) -> Figure:
     """
-    Percentage of each day the box was used, and the hours of the day it was
-    used. style: see style.py (default: the active style).
+    Percentage of each day the box was used, the hours of the day it was
+    used, and which mouse used it after which (an arrow from A to B: B
+    started a session right after A). style: see style.py (default: the
+    active style).
     """
     occupancy = get_start_and_end_of_sessions_df(df)
     with use_style(style):
-        fig = plt.figure(figsize=(9, 4), layout="constrained")
-        ax_days = fig.add_subplot(1, 2, 1)
-        ax_clock = fig.add_subplot(1, 2, 2, projection="polar")
+        fig = plt.figure(figsize=(14, 4), layout="constrained")
+        ax_days = fig.add_subplot(1, 3, 1)
+        ax_clock = fig.add_subplot(1, 3, 2, projection="polar")
+        ax_network = fig.add_subplot(1, 3, 3)
         plot_percentage_of_occupancy_per_day(get_daily_occupancy_percentages(occupancy), ax=ax_days)
         plot_training_times_clock_heatmap(get_occupancy_heatmap(occupancy, window_size=30), ax=ax_clock)
+        if occupancy["subject"].nunique() > 1:
+            plot_transition_network_with_curved_edges(
+                get_followers_matrix(occupancy),
+                ax=ax_network,
+                node_colors=subject_colors(occupancy["subject"]),
+                colorbar_label="times B followed A",
+            )
+            title(ax_network, "Who follows whom (A \u2192 B)")
+        else:
+            ax_network.set_axis_off()
+    return fig
+
+
+@never_raises("Strategies of the last hours", "matplotlib")
+def strategies_figure(
+    df: pd.DataFrame, hours: float = 48, min_trials: int = 10, style: Optional[Union[str, Style]] = None
+) -> Figure:
+    """
+    Win-stay / lose-switch and side / alternation bias of each mouse in the
+    last hours (before the last trial of df), a point per mouse with its
+    colour of the overview. Habituation is left out; a mouse with fewer than
+    min_trials correct (or error) trials has no win-stay (or lose-switch)
+    point. style: see style.py (default: the active style).
+    """
+    recent = last_hours(df, hours)
+    if "task" in recent.columns:
+        recent = recent[recent["task"] != "Habituation"]
+    colors = subject_colors(df["subject"])
+    with use_style(style):
+        fig, (ax_wsls, ax_bias) = plt.subplots(1, 2, figsize=(10, 4.2), layout="constrained")
+        if recent.empty:
+            for ax in (ax_wsls, ax_bias):
+                ax.text(0.5, 0.5, f"No trials in the last {hours:g} hours", ha="center", va="center")
+                ax.set_axis_off()
+            return fig
+        wsls = get_win_stay_lose_switch_df(recent, by="subject", min_trials=min_trials)
+        win_stay_lose_switch_plot(wsls, hue="subject", palette=colors, legend=False, ax=ax_wsls)
+        title(ax_wsls, f"Win-stay / lose-switch, last {hours:g} h")
+        bias = get_bias_evolution_df(recent.dropna(subset=["roa_choice_numeric"]), groupby=[])
+        bias["n_trials"] = bias["subject"].map(recent.groupby("subject")["roa_choice_numeric"].count())
+        bias_triangle_plot(bias, hue="subject", palette=colors, legend=False, ax=ax_bias)
+        title(ax_bias, f"Bias, last {hours:g} h")
+        shown = [s for s in colors if s in set(wsls["subject"]) | set(bias["subject"])]
+        handles = [
+            plt.Line2D([], [], marker="o", linestyle="", color=colors[s], markeredgecolor="white", markersize=8)
+            for s in shown
+        ]
+        if handles:
+            fig.legend(handles, shown, loc="outside right upper", frameon=False, fontsize="small")
+    return fig
+
+
+@never_raises("Performance through the trials of each stage", "matplotlib")
+def stage_performance_figure(
+    df: pd.DataFrame, bin_size: int = 100, columns: int = 4, style: Optional[Union[str, Style]] = None
+) -> Figure:
+    """
+    Performance against the number of trials done in each training stage
+    (bins of bin_size trials), a plot per stage (Habituation left out): the
+    mean of the mice (with its 95% confidence interval) in the colour of the
+    stage, and each mouse as a thin line (not in the "publication" style).
+    style: see style.py (default: the active style).
+    """
+    table = get_performance_by_trials_in_stage(df, bin_size=bin_size)
+    # the last bin of a mouse in a stage can have a few trials (a spike to 0 or 1)
+    table = table[table["n_trials"] >= bin_size / 2]
+    with use_style(style):
+        if table.empty:
+            fig, ax = plt.subplots(figsize=(6, 2))
+            ax.text(0.5, 0.5, "No trials in a training stage (other than habituation)", ha="center", va="center")
+            ax.set_axis_off()
+            return fig
+        # stages in the order the cohort reached them
+        first = df.groupby("current_training_stage")["total_trial"].min()
+        stages = sorted(table["current_training_stage"].unique(), key=lambda stage: first.get(stage, np.inf))
+        palette = stage_colors(stages)
+        mice = subject_colors(table["subject"])
+        n_rows = int(np.ceil(len(stages) / columns))
+        fig, axs = plt.subplots(
+            n_rows,
+            min(columns, len(stages)),
+            figsize=(3.6 * min(columns, len(stages)), 3 * n_rows),
+            layout="constrained",
+            sharey=True,
+            squeeze=False,
+        )
+        for ax, stage in zip(axs.flat, stages):
+            points = table[table["current_training_stage"] == stage]
+            if shows("standard"):
+                for subject, mouse in points.groupby("subject"):
+                    ax.plot(
+                        mouse["trials_in_stage"], mouse["performance"], color=mice[subject], linewidth=0.7, alpha=0.6
+                    )
+            sns.lineplot(
+                data=points,
+                x="trials_in_stage",
+                y="performance",
+                color=palette[stage],
+                linewidth=2.5,
+                errorbar=("ci", 95),
+                ax=ax,
+            )
+            ax.axhline(0.5, color=color("reference"), linestyle="--", linewidth=0.8)
+            ax.set_ylim(0, 1)
+            ax.set_xlabel("Trials in this stage")
+            ax.set_ylabel("Performance")
+            ax.spines[["top", "right"]].set_visible(False)
+            n_mice = points["subject"].nunique()
+            title(ax, f"{stage} ({n_mice} {'mouse' if n_mice == 1 else 'mice'})", fontsize="small")
+        for ax in list(axs.flat)[len(stages) :]:
+            ax.set_axis_off()
     return fig
 
 
@@ -294,7 +427,11 @@ __all__ = [
     "problems_table",
     "group_trials",
     "performance_over_trials_figure",
+    "subject_colors",
+    "last_hours",
     "box_occupancy_figure",
+    "strategies_figure",
+    "stage_performance_figure",
     "daily_trials_and_performance",
     "cohort_trials_and_performance_figure",
 ]

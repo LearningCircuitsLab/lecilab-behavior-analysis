@@ -111,3 +111,33 @@ def get_occupancy_matrix(occupancy_df: pd.DataFrame, window_size: int = 30) -> p
         if counter % 100 == 0:
             print(f"Processed {counter} rows out of {occupancy_df.shape[0]}")
     return occupancy_matrix
+
+
+def get_followers_matrix(occupancy_df: pd.DataFrame, max_gap_minutes: float = None) -> pd.DataFrame:
+    """
+    Who follows whom in the box: how many times each subject (columns)
+    started a session right after a session of another subject (rows).
+    The same subject twice in a row is not counted.
+
+    Args:
+        occupancy_df: sessions, from get_start_and_end_of_sessions_df.
+        max_gap_minutes: if given, a session only follows another one if
+            it started at most this many minutes after the other ended.
+
+    Returns:
+        A square DataFrame, subjects in rows (before) and columns (after).
+    """
+    column_checker(occupancy_df, required_columns={"subject", "start_time", "end_time"})
+    sessions = occupancy_df.sort_values("start_time")
+    subjects = sorted(sessions["subject"].unique())
+    matrix = pd.DataFrame(0, index=subjects, columns=subjects)
+    before, after = sessions.iloc[:-1], sessions.iloc[1:]
+    gap = (after["start_time"].to_numpy() - before["end_time"].to_numpy()) / np.timedelta64(1, "m")
+    keep = before["subject"].to_numpy() != after["subject"].to_numpy()
+    if max_gap_minutes is not None:
+        keep &= gap <= max_gap_minutes
+    for first, second in zip(before["subject"].to_numpy()[keep], after["subject"].to_numpy()[keep]):
+        matrix.loc[first, second] += 1
+    matrix.index.name = "before"
+    matrix.columns.name = "after"
+    return matrix

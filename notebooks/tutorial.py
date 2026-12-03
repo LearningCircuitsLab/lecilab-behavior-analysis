@@ -254,6 +254,46 @@ def _(MICE, PROJECT, day, load_project_trials, plt, root, trials):
 @app.cell
 def _(mo):
     mo.md(r"""
+    **The bias triangle works the same way.** `get_bias_evolution_df`
+    gives, for each group, how often the mouse alternated
+    (`alternating_bias`) and repeated to the right minus to the left
+    (`left_right_bias`); `bias_triangle_plot` draws a point per group
+    (or a trajectory). A mouse that chooses at random is in the circle.
+
+    **The cohort, as in the overview of the daily report.**
+    `reports.overview` has the cells of the overview tab: the strategies
+    of each mouse in the last 48 hours, the performance of the cohort
+    through the trials of each training stage, and when the box was used,
+    with who follows whom (an arrow from A to B: B started a session right
+    after A). Each mouse has the same colour in all of them.
+    """)
+    return
+
+
+@app.cell
+def _(MICE, PROJECT, load_project_trials, root):
+    from lecilab_behavior_analysis.reports import overview
+
+    cohort = load_project_trials(PROJECT, MICE, root=root, window=50)
+    overview.strategies_figure(cohort, hours=48)
+    return cohort, overview
+
+
+@app.cell
+def _(cohort, overview):
+    overview.stage_performance_figure(cohort, bin_size=100)
+    return
+
+
+@app.cell
+def _(cohort, overview):
+    overview.box_occupancy_figure(cohort)
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
     ## 6. The settings of each session
 
     The village saves the settings of every session (training stage,

@@ -200,6 +200,7 @@ def triangle_polar_plot(df_bias: pd.DataFrame, ax: plt.Axes = None) -> plt.Axes:
 
 
 def plot_decision_evolution_triangle(df: pd.DataFrame, hue: str, ax: plt.Axes = None, **kwargs) -> plt.Axes:
+    """The older bias triangle (lines from points_to_lines_for_bias_evolution); see bias_triangle_plot."""
     column_checker(df, required_columns={"left_right_bias", "alternating_bias", hue})
     if ax is None:
         ax = plt.gca()
@@ -325,6 +326,69 @@ WSLS_CORNERS = {
 }
 
 
+def _draw_points(ax: plt.Axes, points: pd.DataFrame, x: str, y: str, hue, trajectory, palette, legend) -> None:
+    """
+    The points of win_stay_lose_switch_plot and bias_triangle_plot: one
+    colour, a colour per value of hue, or a trajectory in the order of hue.
+    palette: a list of colours (or a colormap for the trajectory), or a dict
+    {value of hue: colour}, e.g. a fixed colour per mouse (every value in the
+    legend).
+    """
+    if trajectory and len(points) > 1:
+        colormap = plt.get_cmap(palette or cmap("sequential"))
+        xy = points[[x, y]].to_numpy()
+        colors = colormap(np.linspace(0, 1, len(xy)))
+        segments = np.stack([xy[:-1], xy[1:]], axis=1)
+        ax.add_collection(LineCollection(segments, colors=colors[1:], linewidths=2.5, alpha=0.8))
+        ax.scatter(xy[:, 0], xy[:, 1], c=colors, s=12, zorder=3)
+        ax.scatter(*xy[0], s=50, facecolor="white", edgecolor=colors[0], linewidth=1.5, zorder=4, label="start")
+        ax.scatter(*xy[-1], s=50, color=colors[-1], edgecolor=color("highlight"), linewidth=0.8, zorder=4, label="end")
+        if legend:
+            ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize="x-small")
+        return
+    if hue is None:
+        ax.scatter(points[x], points[y], s=50, color=color("data"), edgecolor="white", zorder=3)
+        return
+    values = list(dict.fromkeys(points[hue]))
+    # up to 10 groups, a color each; more (e.g. days), from dark to yellow, with the first and last in the legend
+    many = len(values) > MAX_LEGEND_ITEMS and not isinstance(palette, dict)
+    if isinstance(palette, dict):
+        colors = [palette.get(value, color("neutral")) for value in values]
+    elif palette:
+        colors = sns.color_palette(palette, len(values))
+    else:
+        colors = group_colors(len(values), ordered=many)
+    for index, (value, point_color) in enumerate(zip(values, colors)):
+        group = points[points[hue] == value]
+        labelled = not many or index in (0, len(values) - 1)
+        ax.scatter(
+            group[x],
+            group[y],
+            s=30 if many else 50,
+            color=point_color,
+            edgecolor="white",
+            zorder=3,
+            label=value if labelled else None,
+        )
+    if legend and values:
+        ax.legend(title=hue, loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize="x-small")
+
+
+def _number_of_trials(ax: plt.Axes, points: pd.DataFrame, x: str, y: str) -> None:
+    """In the "full" style, the number of trials next to each point."""
+    if not shows("full") or "n_trials" not in points.columns:
+        return
+    for _, row in points.iterrows():
+        ax.annotate(
+            f"{row['n_trials']:.0f}",
+            (row[x], row[y]),
+            xytext=(4, 4),
+            textcoords="offset points",
+            fontsize="xx-small",
+            color=color("text"),
+        )
+
+
 def win_stay_lose_switch_plot(
     df: pd.DataFrame,
     hue: str = None,
@@ -348,9 +412,10 @@ def win_stay_lose_switch_plot(
             and the legend shows the first and the last. None: one color.
         trajectory: join the points in the order of hue (e.g. "trial_group",
             through training), from dark (start) to yellow (end), as one line.
-        palette: colors of the points, or the colormap of the trajectory
-            (default: the group colours and the sequential colormap of the
-            style, see style.py).
+        palette: colors of the points (a list, or a dict {value of hue:
+            color}, e.g. a fixed color per mouse), or the colormap of the
+            trajectory (default: the group colours and the sequential colormap
+            of the style, see style.py).
         legend: show the legend of hue.
         corners: write the strategy of each corner.
     """
@@ -376,55 +441,66 @@ def win_stay_lose_switch_plot(
                 transform=ax.transAxes,
             )
 
-    if trajectory and len(points) > 1:
-        colormap = plt.get_cmap(palette or cmap("sequential"))
-        xy = points[["lose_switch", "win_stay"]].to_numpy()
-        colors = colormap(np.linspace(0, 1, len(xy)))
-        segments = np.stack([xy[:-1], xy[1:]], axis=1)
-        ax.add_collection(LineCollection(segments, colors=colors[1:], linewidths=2.5, alpha=0.8))
-        ax.scatter(xy[:, 0], xy[:, 1], c=colors, s=12, zorder=3)
-        ax.scatter(*xy[0], s=50, facecolor="white", edgecolor=colors[0], linewidth=1.5, zorder=4, label="start")
-        ax.scatter(*xy[-1], s=50, color=colors[-1], edgecolor=color("highlight"), linewidth=0.8, zorder=4, label="end")
-        if legend:
-            ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize="x-small")
-    elif hue is None:
-        ax.scatter(points["lose_switch"], points["win_stay"], s=50, color=color("data"), edgecolor="white", zorder=3)
-    else:
-        values = list(dict.fromkeys(points[hue]))
-        # up to 10 groups, a color each; more (e.g. days), from dark to yellow, with the first and last in the legend
-        many = len(values) > MAX_LEGEND_ITEMS
-        colors = sns.color_palette(palette, len(values)) if palette else group_colors(len(values), ordered=many)
-        for index, (value, point_color) in enumerate(zip(values, colors)):
-            group = points[points[hue] == value]
-            labelled = not many or index in (0, len(values) - 1)
-            ax.scatter(
-                group["lose_switch"],
-                group["win_stay"],
-                s=30 if many else 50,
-                color=point_color,
-                edgecolor="white",
-                zorder=3,
-                label=value if labelled else None,
-            )
-        if legend and values:
-            ax.legend(title=hue, loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize="x-small")
-
-    if shows("full") and "n_trials" in points.columns:
-        # the number of trials of each point
-        for _, row in points.iterrows():
-            ax.annotate(
-                f"{row['n_trials']:.0f}",
-                (row["lose_switch"], row["win_stay"]),
-                xytext=(4, 4),
-                textcoords="offset points",
-                fontsize="xx-small",
-                color=color("text"),
-            )
+    _draw_points(ax, points, "lose_switch", "win_stay", hue, trajectory, palette, legend)
+    _number_of_trials(ax, points, "lose_switch", "win_stay")
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_aspect("equal")
     ax.set_xticks([0, 0.5, 1])
     ax.set_yticks([0, 0.5, 1])
-    ax.set_xlabel("P(switch after error)\nlose-switch \u2192")
-    ax.set_ylabel("win-stay \u2192\nP(stay after correct)")
+    ax.set_xlabel("P(switch after error)\nlose-switch →")
+    ax.set_ylabel("win-stay →\nP(stay after correct)")
+    return ax
+
+
+def bias_triangle_plot(
+    df: pd.DataFrame,
+    hue: str = None,
+    ax: plt.Axes = None,
+    trajectory: bool = False,
+    palette=None,
+    legend: bool = True,
+    corners: bool = True,
+) -> plt.Axes:
+    """
+    Side and alternation bias in a triangle: a point per row of df (from
+    metrics.choices.get_bias_evolution_df), e.g. one per mouse, per session
+    or per group of trials. The corners are always left, always right and
+    always alternating; a mouse that chooses at random is in the circle (it
+    alternates half of the time, and repeats to each side a quarter).
+
+    Args:
+        df: left_right_bias (x: the fraction of right minus left repetitions,
+            -1 to 1) and alternating_bias (y: the fraction of alternations, 0
+            to 1) of each group. With n_trials, the "full" style writes it
+            next to each point.
+        hue, trajectory, palette, legend: as in win_stay_lose_switch_plot.
+        corners: name the corners (in the "publication" style they are not).
+    """
+    column_checker(df, required_columns={"left_right_bias", "alternating_bias"} | ({hue} if hue else set()))
+    if ax is None:
+        ax = plt.gca()
+    points = df.dropna(subset=["left_right_bias", "alternating_bias"])
+    if hue is not None:
+        points = points.sort_values(hue)
+
+    triangle = np.array([[0, 1], [1, 0], [-1, 0], [0, 1]])
+    ax.plot(triangle[:, 0], triangle[:, 1], color=color("reference"), linestyle="--", linewidth=0.8, zorder=0)
+    # choosing at random: alternate half of the time, repeat to each side a quarter
+    ax.add_patch(plt.Circle((0, 0.5), 0.1, color=color("reference"), fill=True, alpha=0.15, zorder=0))
+    if corners and shows("standard"):
+        ax.text(0, 1.05, "Alternate", ha="center", va="bottom", color=color("text"))
+        ax.text(1, -0.05, "Right", ha="center", va="top", color=color("text"))
+        ax.text(-1, -0.05, "Left", ha="center", va="top", color=color("text"))
+
+    _draw_points(ax, points, "left_right_bias", "alternating_bias", hue, trajectory, palette, legend)
+    _number_of_trials(ax, points, "left_right_bias", "alternating_bias")
+    ax.set_xlim(-1.15, 1.15)
+    ax.set_ylim(-0.12, 1.12)
+    ax.set_aspect("equal")
+    ax.spines[["top", "right", "left", "bottom"]].set_visible(False)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_xlabel("")
+    ax.set_ylabel("")
     return ax

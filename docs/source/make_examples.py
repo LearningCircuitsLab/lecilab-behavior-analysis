@@ -68,6 +68,8 @@ def main() -> None:
     save(fig, "session_summary")
     save(overview.cohort_trials_and_performance_figure(inputs["cohort"]), "cohort")
     save(overview.box_occupancy_figure(inputs["cohort"]), "box_occupancy")
+    save(overview.strategies_figure(inputs["cohort"]), "strategies")
+    save(overview.stage_performance_figure(inputs["cohort"]), "stage_performance")
 
     # the example of figures.md: a new panel, a panel that fails, and one with nothing to show
     @panel("trials per day", needs={"year_month_day"})

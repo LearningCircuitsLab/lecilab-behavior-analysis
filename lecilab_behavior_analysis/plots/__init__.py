@@ -17,6 +17,7 @@ from lecilab_behavior_analysis.plots.choices import (
     plot_filter_model_variables,
     pointplot_stimulus_dual_dependence,
     win_stay_lose_switch_plot,
+    bias_triangle_plot,
 )
 from lecilab_behavior_analysis.plots.occupancy import (
     plot_percentage_of_occupancy_per_day,

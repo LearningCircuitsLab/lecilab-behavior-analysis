@@ -6,8 +6,9 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 from matplotlib import pyplot as plt
+from matplotlib.ticker import MaxNLocator
 
-from lecilab_behavior_analysis.style import cmap, title
+from lecilab_behavior_analysis.style import cmap, color, title
 
 
 def plot_percentage_of_occupancy_per_day(daily_percentages: pd.Series, ax: plt.Axes = None) -> plt.Axes:
@@ -42,7 +43,7 @@ def plot_training_times_heatmap(heatmap_vector: np.ndarray, ax: plt.Axes = None)
     title(ax, "Training times")
     # Set the x-ticks to show every hour
     ax.set_xticks(np.arange(0, 1440, 60))
-    ax.set_xticklabels([f"{i//60:02d}:00" for i in range(0, 1440, 60)], rotation=45)
+    ax.set_xticklabels([f"{i // 60:02d}:00" for i in range(0, 1440, 60)], rotation=45)
     ax.set_yticks([])
     ax.set_ylabel("")
     ax.grid(False)
@@ -52,26 +53,39 @@ def plot_training_times_heatmap(heatmap_vector: np.ndarray, ax: plt.Axes = None)
 
 
 def plot_training_times_clock_heatmap(heatmap_vector: np.ndarray, ax: plt.Axes = None, **kwargs) -> plt.Axes:
+    """
+    When the box is used through the day, as a clock (midnight on top): the
+    bar of each minute is the fraction of days the box was in use then (from
+    metrics.occupancy.get_occupancy_heatmap). The radius is the square root
+    of that fraction, so that the area of the bars is proportional to the
+    time (with a linear radius, a peak twice as high looks four times as
+    big); the scale shows the fraction as a percentage of days. The night
+    (20:00 to 8:00) is shaded.
+
+    Args:
+        heatmap_vector: 1440 values, one per minute of the day.
+        ax: a polar axes (default: a new figure).
+        ylim: (kwarg) the range of the fraction of days, e.g. (0, 1) to
+            compare plots.
+    """
     if ax is None:
         _, ax = plt.subplots(figsize=(3, 3), subplot_kw={"projection": "polar"})
-    # Create a polar plot
     theta = np.linspace(0, 2 * np.pi, 1440)  # 1440 minutes in a day
+    values = np.clip(np.asarray(heatmap_vector, dtype=float), 0, None)
+    top = values.max() if values.max() > 0 else 1
+    if "ylim" in kwargs:
+        top = kwargs["ylim"][1]
 
-    # Plot the heatmap as a polar bar plot
     ax.bar(
         theta,
-        heatmap_vector,
+        np.sqrt(values),
         width=2 * np.pi / 1440,
-        color=plt.get_cmap(cmap("intensity"))(heatmap_vector / np.max(heatmap_vector)),
+        color=plt.get_cmap(cmap("intensity"))(values / top),
         edgecolor="none",
     )
+    ax.set_ylim(0, np.sqrt(top) * 1.05)
 
-    # change the limit of the radius if specified
-    if "ylim" in kwargs:
-        ax.set_ylim(kwargs["ylim"])
-
-    # shade in light gray from 20:00 to 8:00 and put it behind the bars
-    # get the maximum value of the plot radius
+    # the night, from 20:00 to 8:00, shaded behind the bars
     max_radius = ax.get_ylim()[1]
     ax.fill_between(
         theta,
@@ -83,17 +97,21 @@ def plot_training_times_clock_heatmap(heatmap_vector: np.ndarray, ax: plt.Axes =
         zorder=0,
     )
 
-    # Customize the plot to resemble a clock
     try:
-        ax.set_theta_zero_location("N")  # Set midnight at the top
-        ax.set_theta_direction(-1)  # Set clockwise direction
+        ax.set_theta_zero_location("N")  # midnight at the top
+        ax.set_theta_direction(-1)  # clockwise
     except AttributeError:
         print("initialize your figure with subplot_kw={'projection': 'polar'} to make it circular")
 
-    ax.set_xticks(np.linspace(0, 2 * np.pi, 12, endpoint=False))  # Hourly ticks
-    ax.set_xticklabels([f"{i}:00" for i in range(0, 24, 2)])  # Label every 2 hours
-    ax.set_yticks([])  # Remove radial ticks
-    title(ax, "Training Times", pad=25)
+    ax.set_xticks(np.linspace(0, 2 * np.pi, 12, endpoint=False))
+    ax.set_xticklabels([f"{i}:00" for i in range(0, 24, 2)])
+    # the scale, in % of days, at the square root of each value
+    ticks = [t for t in MaxNLocator(nbins=3, steps=[1, 2, 2.5, 5, 10]).tick_values(0, top) if 0 < t <= top]
+    ax.set_yticks(np.sqrt(ticks))
+    ax.set_yticklabels([f"{t * 100:.0f}%" if t * 100 >= 1 else f"{t * 100:.1g}%" for t in ticks], fontsize="x-small")
+    ax.set_rlabel_position(135)
+    ax.yaxis.grid(True, color=color("reference"), linewidth=0.5, alpha=0.5)
+    title(ax, "Training Times (% of days)", pad=25)
 
     return ax
 
@@ -127,47 +145,64 @@ def plot_transition_matrix(transition_matrix: pd.DataFrame, figsize: tuple = (5,
 
 
 def plot_transition_network_with_curved_edges(
-    transition_matrix: pd.DataFrame, threshold: int = 0, figsize: tuple = (10, 10)
+    transition_matrix: pd.DataFrame,
+    threshold: int = 0,
+    figsize: tuple = (10, 10),
+    ax: plt.Axes = None,
+    node_colors: dict = None,
+    colorbar_label: str = "Transition Frequency",
 ) -> plt.Figure:
-    # Create a directed graph from the transition matrix
-    G = nx.from_pandas_adjacency(transition_matrix, create_using=nx.DiGraph)
-    pos = nx.spring_layout(G, seed=42)  # Fixed layout for consistency
+    """
+    The transitions as a network: an arrow from each row to each column,
+    wider and darker the more transitions (e.g. from
+    metrics.occupancy.get_followers_matrix: which subject used the box after
+    which). Transitions of an item to itself are not drawn.
+
+    Args:
+        transition_matrix: counts, the same items in rows (from) and columns (to).
+        threshold: leave out the arrows with less than this percentage of all
+            the transitions.
+        figsize: of the new figure, if ax is None.
+        ax: draw here (default: a new figure).
+        node_colors: {item: colour} (default: one colour for all).
+        colorbar_label: the label of the colour scale of the arrows.
+
+    Returns:
+        The figure.
+    """
+    values = transition_matrix.to_numpy(copy=True)
+    np.fill_diagonal(values, 0)
+    matrix = pd.DataFrame(values, index=transition_matrix.index, columns=transition_matrix.columns)
+    G = nx.from_pandas_adjacency(matrix, create_using=nx.DiGraph)
+    G.add_nodes_from(matrix.index)
+    pos = nx.circular_layout(G) if len(G) <= 12 else nx.spring_layout(G, seed=42)
+    # in a panel of a bigger figure, smaller nodes and labels
+    small = ax is not None
+    if ax is None:
+        _, ax = plt.subplots(figsize=figsize)
 
     # Calculate total edge weight and filter edges above the threshold
     total_weight = sum(G[u][v]["weight"] for u, v in G.edges())
     min_weight = threshold * total_weight / 100  # Calculate the minimum weight based on % threshold
-
-    # Edge attributes: Filter edges above the threshold and scale them
-    filtered_edges = [(u, v) for u, v in G.edges() if G[u][v]["weight"] >= min_weight]
+    filtered_edges = [(u, v) for u, v in G.edges() if G[u][v]["weight"] >= min_weight and G[u][v]["weight"] > 0]
     edge_weights = [G[u][v]["weight"] for u, v in filtered_edges]
+    max_weight = max(edge_weights, default=1)  # Prevent division by zero if no edges remain
 
-    # Normalize edge properties for filtered edges
-    if edge_weights:
-        max_weight = max(edge_weights)
-    else:
-        max_weight = 1  # Prevent division by zero if no edges remain
-
-    edge_widths = [2 + (5 * G[u][v]["weight"] / max_weight) for u, v in filtered_edges]
+    base_width = 1 if small else 2
+    edge_widths = [base_width + (4 * G[u][v]["weight"] / max_weight) for u, v in filtered_edges]
     edge_alphas = [0.3 + (0.7 * G[u][v]["weight"] / max_weight) for u, v in filtered_edges]
 
     # Apply a colormap to the edges based on normalized weights
-    norm = mcolors.Normalize(vmin=min(edge_weights, default=0), vmax=max_weight)
+    norm = mcolors.Normalize(vmin=0, vmax=max_weight)
     edge_colors = [plt.get_cmap(cmap("intensity"))(norm(G[u][v]["weight"])) for u, v in filtered_edges]
 
-    # Create a figure
-    plt.figure(figsize=figsize)
+    node_size = 500 if small else 1000
+    nodes = list(G.nodes())
+    colors = [node_colors.get(n, "lightblue") for n in nodes] if node_colors else "lightblue"
+    nx.draw_networkx_nodes(G, pos, nodelist=nodes, node_size=node_size, node_color=colors, alpha=1.0, ax=ax)
 
-    # Draw larger, fully opaque nodes
-    nx.draw_networkx_nodes(G, pos, node_size=1000, node_color="lightblue", alpha=1.0)
-
-    # Draw curved edges with varying properties, terminating early at the nodes
+    # Draw curved edges (both ways between two items: one on each side), ending at the nodes
     for i, (u, v) in enumerate(filtered_edges):
-        # Curve edges if they're bidirectional
-        if G.has_edge(v, u) and (u, v) != (v, u):
-            curve_scale = 0.2  # Add curvature for bidirectional edges
-        else:
-            curve_scale = 0
-
         nx.draw_networkx_edges(
             G,
             pos,
@@ -175,23 +210,25 @@ def plot_transition_network_with_curved_edges(
             width=edge_widths[i],
             alpha=edge_alphas[i],
             edge_color=[edge_colors[i]],
-            connectionstyle=f"arc3,rad={curve_scale}",
+            connectionstyle="arc3,rad=0.2" if G.has_edge(v, u) else "arc3,rad=0",
             arrows=True,
-            arrowsize=15,
+            arrowsize=10 if small else 15,
             arrowstyle="-|>",
-            min_source_margin=10,
-            min_target_margin=10,  # Terminate arrows earlier at the node edges
+            node_size=node_size,
+            ax=ax,
         )
 
-    # Draw labels
-    nx.draw_networkx_labels(G, pos, font_size=10, font_weight="bold")
+    # the names outside the nodes, away from the centre
+    label_pos = {node: xy * 1.3 for node, xy in pos.items()}
+    nx.draw_networkx_labels(G, label_pos, font_size=8 if small else 10, ax=ax)
+    ax.set_axis_off()
+    ax.margins(0.2)
 
-    # Add a colorbar
     sm = plt.cm.ScalarMappable(cmap=cmap("intensity"), norm=norm)
     sm.set_array([])
-    cbar = plt.colorbar(sm, ax=plt.gca(), orientation="vertical", fraction=0.046, pad=0.04)
-    cbar.set_label("Transition Frequency", fontsize=12)
+    cbar = ax.figure.colorbar(sm, ax=ax, orientation="vertical", fraction=0.046, pad=0.04)
+    cbar.set_label(colorbar_label)
 
-    plt.title(f"Transition Network (Edges above {threshold}% of total weight)", fontsize=16)
-
-    return plt.gcf()
+    if threshold:
+        title(ax, f"Transition Network (Edges above {threshold}% of total weight)")
+    return ax.figure

@@ -264,3 +264,40 @@ def get_performance_by_decision_df(df: pd.DataFrame, trial_group_size: int = 500
     ]
 
     return df_binned
+
+
+# stages that are not a task with right and wrong answers
+NOT_A_TASK_STAGES = ("Habituation", "not saved")
+
+
+def get_performance_by_trials_in_stage(df: pd.DataFrame, bin_size: int = 100) -> pd.DataFrame:
+    """
+    Performance of each subject against the number of trials it has done in
+    each training stage, in bins of bin_size trials (trials of a stage it
+    went back to are counted after the earlier ones). Habituation is left
+    out. Timeouts count as errors (as in the figures).
+
+    Returns:
+        A row per subject, stage and bin: subject, current_training_stage,
+        trials_in_stage (the last trial of the bin, counted from 1), n_trials
+        (of the bin) and performance (0 to 1).
+    """
+    column_checker(df, required_columns={"subject", "current_training_stage", "total_trial", "correct"})
+    trials = df[~df["current_training_stage"].isin(NOT_A_TASK_STAGES)]
+    if "task" in trials.columns:
+        trials = trials[trials["task"] != "Habituation"]
+    trials = trials.dropna(subset=["current_training_stage"]).sort_values(["subject", "total_trial"])
+    columns = ["subject", "current_training_stage", "trials_in_stage", "n_trials", "performance"]
+    if trials.empty:
+        return pd.DataFrame(columns=columns)
+    trials = trials.assign(
+        correct_numeric=trials["correct"].apply(dfc.correct_as_number),
+        bin=trials.groupby(["subject", "current_training_stage"]).cumcount() // bin_size,
+    )
+    table = (
+        trials.groupby(["subject", "current_training_stage", "bin"])
+        .agg(n_trials=("correct_numeric", "size"), performance=("correct_numeric", "mean"))
+        .reset_index()
+    )
+    table["trials_in_stage"] = table["bin"] * bin_size + table["n_trials"]
+    return table[columns]

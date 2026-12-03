@@ -22,7 +22,6 @@ from lecilab_behavior_analysis.metrics.choices import (
     get_bias_evolution_df,
     get_performance_by_difficulty_ratio,
     get_win_stay_lose_switch_df,
-    points_to_lines_for_bias_evolution,
     two_sided_bin_edges,
 )
 from lecilab_behavior_analysis.metrics.engagement import add_engagement_column, get_box_usage_df
@@ -167,8 +166,7 @@ def bias_evolution(data: FigureData, ax) -> None:
     if df["trial_group"].nunique() > 1:
         df = df[df["trial_group"] < df["trial_group"].max() * 0.7]
     evolution = get_bias_evolution_df(df, groupby="trial_group")
-    evolution = points_to_lines_for_bias_evolution(evolution, groupby="trial_group")
-    plots.plot_decision_evolution_triangle(evolution, ax=ax, hue="trial_group")
+    plots.bias_triangle_plot(evolution, hue="trial_group", trajectory=True, ax=ax)
     title(ax, "Bias evolution")
 
 

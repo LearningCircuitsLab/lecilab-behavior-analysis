@@ -380,17 +380,35 @@ def choice_by_difficulty_example(trials, day, summary):
 def bias_evolution_example(trials, day, summary):
     from matplotlib import pyplot as plt
 
-    from lecilab_behavior_analysis.metrics.choices import get_bias_evolution_df, points_to_lines_for_bias_evolution
-    from lecilab_behavior_analysis.plots import plot_decision_evolution_triangle
+    from lecilab_behavior_analysis.metrics.choices import get_bias_evolution_df
+    from lecilab_behavior_analysis.plots import bias_triangle_plot
 
     df = trials[["subject", "total_trial", "roa_choice_numeric"]].copy()
     group_size = max(len(df) // 40, 1)
     df["trial_group"] = df["total_trial"] // group_size * group_size
-    evolution = points_to_lines_for_bias_evolution(
-        get_bias_evolution_df(df, groupby="trial_group"), groupby="trial_group"
-    )
-    fig, ax = plt.subplots(figsize=(4, 4))
-    plot_decision_evolution_triangle(evolution, ax=ax, hue="trial_group")
+    evolution = get_bias_evolution_df(df, groupby="trial_group")
+    fig, ax = plt.subplots(figsize=(5, 4))
+    bias_triangle_plot(evolution, hue="trial_group", trajectory=True, ax=ax)
+    return fig
+
+
+@example(
+    "Choices and psychometric curves",
+    "Bias by session or mouse",
+    "The bias triangle with a point per session of one day, or per mouse: as the win-stay / lose-switch plot.",
+)
+def bias_points_example(day, cohort):
+    from matplotlib import pyplot as plt
+
+    from lecilab_behavior_analysis.metrics.choices import get_bias_evolution_df
+    from lecilab_behavior_analysis.plots import bias_triangle_plot
+
+    fig, (by_session, by_mouse) = plt.subplots(1, 2, figsize=(11, 4))
+    bias_triangle_plot(get_bias_evolution_df(day, groupby="session"), hue="session", ax=by_session)
+    by_session.set_title("Sessions of one day")
+    bias_triangle_plot(get_bias_evolution_df(cohort, groupby=[]), hue="subject", ax=by_mouse)
+    by_mouse.set_title("Mice")
+    fig.tight_layout()
     return fig
 
 
@@ -457,8 +475,34 @@ def cohort_example(cohort):
     return overview.cohort_trials_and_performance_figure(cohort)
 
 
-@example("Project overview", "Box occupancy", "When the box was used, day by day.")
+@example(
+    "Project overview",
+    "Box occupancy and who follows whom",
+    "When the box was used, day by day and through the day, and which mouse used it after which.",
+)
 def box_occupancy_example(cohort):
     from lecilab_behavior_analysis.reports import overview
 
     return overview.box_occupancy_figure(cohort)
+
+
+@example(
+    "Project overview",
+    "Strategies of each mouse",
+    "Win-stay / lose-switch and bias in the last 48 hours, a point per mouse.",
+)
+def strategies_example(cohort):
+    from lecilab_behavior_analysis.reports import overview
+
+    return overview.strategies_figure(cohort, hours=48)
+
+
+@example(
+    "Project overview",
+    "Performance in each training stage",
+    "Performance of the cohort through the trials of each stage: the mean, and each mouse.",
+)
+def stage_performance_example(cohort):
+    from lecilab_behavior_analysis.reports import overview
+
+    return overview.stage_performance_figure(cohort, bin_size=100)
