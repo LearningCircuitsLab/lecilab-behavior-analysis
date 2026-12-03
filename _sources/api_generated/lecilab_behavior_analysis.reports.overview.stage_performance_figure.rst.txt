@@ -1,0 +1,6 @@
+stage\_performance\_figure
+==========================
+
+.. currentmodule:: lecilab_behavior_analysis.reports.overview
+
+.. autofunction:: stage_performance_figure

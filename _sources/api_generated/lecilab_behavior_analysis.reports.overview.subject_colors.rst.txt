@@ -1,0 +1,6 @@
+subject\_colors
+===============
+
+.. currentmodule:: lecilab_behavior_analysis.reports.overview
+
+.. autofunction:: subject_colors

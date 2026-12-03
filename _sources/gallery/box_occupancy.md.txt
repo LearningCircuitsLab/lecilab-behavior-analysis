@@ -4,11 +4,11 @@ layout: simple
 content_max_width: 1100px
 ---
 
-# Box occupancy
+# Box occupancy and who follows whom
 
-When the box was used, day by day.
+When the box was used, day by day and through the day, and which mouse used it after which.
 
-<div class="gallery-figure"><img src="../_static/examples/box_occupancy.png" alt="Box occupancy"></div>
+<div class="gallery-figure"><img src="../_static/examples/box_occupancy.png" alt="Box occupancy and who follows whom"></div>
 
 ```python
 from lecilab_behavior_analysis.reports import overview

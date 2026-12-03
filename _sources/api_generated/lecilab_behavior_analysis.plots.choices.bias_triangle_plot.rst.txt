@@ -1,0 +1,6 @@
+bias\_triangle\_plot
+====================
+
+.. currentmodule:: lecilab_behavior_analysis.plots.choices
+
+.. autofunction:: bias_triangle_plot

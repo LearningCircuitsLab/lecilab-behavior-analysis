@@ -1,0 +1,6 @@
+get\_performance\_by\_trials\_in\_stage
+=======================================
+
+.. currentmodule:: lecilab_behavior_analysis.metrics.performance
+
+.. autofunction:: get_performance_by_trials_in_stage

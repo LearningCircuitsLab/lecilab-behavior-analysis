@@ -174,6 +174,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.html">occupancy</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_daily_occupancy_percentages.html">get_daily_occupancy_percentages</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_dates_df.html">get_dates_df</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_followers_matrix.html">get_followers_matrix</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_occupancy_heatmap.html">get_occupancy_heatmap</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_occupancy_matrix.html">get_occupancy_matrix</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_start_and_end_of_sessions_df.html">get_start_and_end_of_sessions_df</a></li>
@@ -186,6 +187,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_evidence_ratio.html">get_evidence_ratio</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_decision_df.html">get_performance_by_decision_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_difficulty.html">get_performance_by_difficulty</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_trials_in_stage.html">get_performance_by_trials_in_stage</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_through_trials.html">get_performance_through_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance.html">get_repeat_or_alternate_performance</a></li>
 <li class="toctree-l4 current"><a class="current reference internal" href="#">get_repeat_or_alternate_series</a></li>
@@ -271,6 +273,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l2"><a class="reference internal" href="lecilab_behavior_analysis.plots.html">plots</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.html">choices</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.bias_triangle_plot.html">bias_triangle_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.bias_vs_trials_plot.html">bias_vs_trials_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.choice_by_difficulty_plot.html">choice_by_difficulty_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.plot_decision_evolution_triangle.html">plot_decision_evolution_triangle</a></li>
@@ -362,10 +365,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.group_trials.html">group_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_days.html">last_days</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_days_table.html">last_days_table</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_hours.html">last_hours</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.never_raises.html">never_raises</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.performance_over_trials_figure.html">performance_over_trials_figure</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.problems_table.html">problems_table</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.reset_failed_cells.html">reset_failed_cells</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.stage_performance_figure.html">stage_performance_figure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.strategies_figure.html">strategies_figure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.subject_colors.html">subject_colors</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.trials_by_stage.html">trials_by_stage</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.trials_by_stage_table.html">trials_by_stage_table</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.tv_report_table.html">tv_report_table</a></li>
@@ -526,7 +533,7 @@ Or the columns with the first choice of the mouse</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=57a9ad64"></script>
+      <script src="../_static/documentation_options.js?v=675a16d1"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>

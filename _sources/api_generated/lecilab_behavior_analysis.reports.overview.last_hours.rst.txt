@@ -1,0 +1,6 @@
+last\_hours
+===========
+
+.. currentmodule:: lecilab_behavior_analysis.reports.overview
+
+.. autofunction:: last_hours

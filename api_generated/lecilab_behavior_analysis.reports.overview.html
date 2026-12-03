@@ -174,6 +174,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.html">occupancy</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_daily_occupancy_percentages.html">get_daily_occupancy_percentages</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_dates_df.html">get_dates_df</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_followers_matrix.html">get_followers_matrix</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_occupancy_heatmap.html">get_occupancy_heatmap</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_occupancy_matrix.html">get_occupancy_matrix</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.occupancy.get_start_and_end_of_sessions_df.html">get_start_and_end_of_sessions_df</a></li>
@@ -186,6 +187,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_evidence_ratio.html">get_evidence_ratio</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_decision_df.html">get_performance_by_decision_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_difficulty.html">get_performance_by_difficulty</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_trials_in_stage.html">get_performance_by_trials_in_stage</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_through_trials.html">get_performance_through_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance.html">get_repeat_or_alternate_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series.html">get_repeat_or_alternate_series</a></li>
@@ -271,6 +273,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l2"><a class="reference internal" href="lecilab_behavior_analysis.plots.html">plots</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.html">choices</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.bias_triangle_plot.html">bias_triangle_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.bias_vs_trials_plot.html">bias_vs_trials_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.choice_by_difficulty_plot.html">choice_by_difficulty_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.plot_decision_evolution_triangle.html">plot_decision_evolution_triangle</a></li>
@@ -362,10 +365,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.group_trials.html">group_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_days.html">last_days</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_days_table.html">last_days_table</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_hours.html">last_hours</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.never_raises.html">never_raises</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.performance_over_trials_figure.html">performance_over_trials_figure</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.problems_table.html">problems_table</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.reset_failed_cells.html">reset_failed_cells</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.stage_performance_figure.html">stage_performance_figure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.strategies_figure.html">strategies_figure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.subject_colors.html">subject_colors</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.trials_by_stage.html">trials_by_stage</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.trials_by_stage_table.html">trials_by_stage_table</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.tv_report_table.html">tv_report_table</a></li>
@@ -477,7 +484,7 @@ that one broken cell does not stop the report.</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.box_occupancy_figure.html#lecilab_behavior_analysis.reports.overview.box_occupancy_figure" title="lecilab_behavior_analysis.reports.overview.box_occupancy_figure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">box_occupancy_figure</span></code></a></p></td>
-<td><p>Percentage of each day the box was used, and the hours of the day it was used.</p></td>
+<td><p>Percentage of each day the box was used, the hours of the day it was used, and which mouse used it after which (an arrow from A to B: B started a session right after A).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.cohort_trials_and_performance_figure.html#lecilab_behavior_analysis.reports.overview.cohort_trials_and_performance_figure" title="lecilab_behavior_analysis.reports.overview.cohort_trials_and_performance_figure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cohort_trials_and_performance_figure</span></code></a></p></td>
 <td><p>Number of trials and performance per day of the whole cohort, by training stage.</p></td>
@@ -497,17 +504,29 @@ that one broken cell does not stop the report.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_days_table.html#lecilab_behavior_analysis.reports.overview.last_days_table" title="lecilab_behavior_analysis.reports.overview.last_days_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">last_days_table</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.never_raises.html#lecilab_behavior_analysis.reports.overview.never_raises" title="lecilab_behavior_analysis.reports.overview.never_raises"><code class="xref py py-obj docutils literal notranslate"><span class="pre">never_raises</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_hours.html#lecilab_behavior_analysis.reports.overview.last_hours" title="lecilab_behavior_analysis.reports.overview.last_hours"><code class="xref py py-obj docutils literal notranslate"><span class="pre">last_hours</span></code></a></p></td>
+<td><p>The trials that started in the last hours before the last trial of df (of any subject).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.never_raises.html#lecilab_behavior_analysis.reports.overview.never_raises" title="lecilab_behavior_analysis.reports.overview.never_raises"><code class="xref py py-obj docutils literal notranslate"><span class="pre">never_raises</span></code></a></p></td>
 <td><p>Decorator: if the function raises, log the error and return a figure (kind &quot;plotly&quot; or &quot;matplotlib&quot;) with the message instead.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.performance_over_trials_figure.html#lecilab_behavior_analysis.reports.overview.performance_over_trials_figure" title="lecilab_behavior_analysis.reports.overview.performance_over_trials_figure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">performance_over_trials_figure</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.performance_over_trials_figure.html#lecilab_behavior_analysis.reports.overview.performance_over_trials_figure" title="lecilab_behavior_analysis.reports.overview.performance_over_trials_figure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">performance_over_trials_figure</span></code></a></p></td>
 <td><p>Performance through the trials of every subject (interactive), with at most max_points points per subject (see group_trials), so that the size of the report does not grow with the number of trials.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.problems_table.html#lecilab_behavior_analysis.reports.overview.problems_table" title="lecilab_behavior_analysis.reports.overview.problems_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">problems_table</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.problems_table.html#lecilab_behavior_analysis.reports.overview.problems_table" title="lecilab_behavior_analysis.reports.overview.problems_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">problems_table</span></code></a></p></td>
 <td><p>The figure panels that failed, e.g. {&quot;NUO003&quot;: fig.panel_problems, ...}.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.reset_failed_cells.html#lecilab_behavior_analysis.reports.overview.reset_failed_cells" title="lecilab_behavior_analysis.reports.overview.reset_failed_cells"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reset_failed_cells</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.reset_failed_cells.html#lecilab_behavior_analysis.reports.overview.reset_failed_cells" title="lecilab_behavior_analysis.reports.overview.reset_failed_cells"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reset_failed_cells</span></code></a></p></td>
 <td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.stage_performance_figure.html#lecilab_behavior_analysis.reports.overview.stage_performance_figure" title="lecilab_behavior_analysis.reports.overview.stage_performance_figure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stage_performance_figure</span></code></a></p></td>
+<td><p>Performance against the number of trials done in each training stage (bins of bin_size trials), a plot per stage (Habituation left out): the mean of the mice (with its 95% confidence interval) in the colour of the stage, and each mouse as a thin line (not in the &quot;publication&quot; style).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.strategies_figure.html#lecilab_behavior_analysis.reports.overview.strategies_figure" title="lecilab_behavior_analysis.reports.overview.strategies_figure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">strategies_figure</span></code></a></p></td>
+<td><p>Win-stay / lose-switch and side / alternation bias of each mouse in the last hours (before the last trial of df), a point per mouse with its colour of the overview.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.subject_colors.html#lecilab_behavior_analysis.reports.overview.subject_colors" title="lecilab_behavior_analysis.reports.overview.subject_colors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">subject_colors</span></code></a></p></td>
+<td><p>A colour per subject (in alphabetical order), the same in every figure of the overview.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.trials_by_stage.html#lecilab_behavior_analysis.reports.overview.trials_by_stage" title="lecilab_behavior_analysis.reports.overview.trials_by_stage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">trials_by_stage</span></code></a></p></td>
 <td><p>Number of trials of each subject in each training stage (stages in order of appearance).</p></td>
@@ -566,7 +585,7 @@ that one broken cell does not stop the report.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=57a9ad64"></script>
+      <script src="../_static/documentation_options.js?v=675a16d1"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>

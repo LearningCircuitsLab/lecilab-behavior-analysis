@@ -1,0 +1,6 @@
+get\_followers\_matrix
+======================
+
+.. currentmodule:: lecilab_behavior_analysis.metrics.occupancy
+
+.. autofunction:: get_followers_matrix

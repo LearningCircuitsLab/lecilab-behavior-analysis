@@ -16,6 +16,7 @@ choices
       :recursive:
       :nosignatures:
    
+      bias_triangle_plot
       bias_vs_trials_plot
       choice_by_difficulty_plot
       plot_decision_evolution_triangle
