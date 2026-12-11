@@ -651,7 +651,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="187">                <span class="s2">"data"</span><span class="p">:</span> <span class="n">color</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span>
 </span><span data-line="188">                <span class="s2">"choice"</span><span class="p">:</span> <span class="n">color</span><span class="p">(</span><span class="s2">"highlight"</span><span class="p">),</span>
 </span><span data-line="189">            <span class="p">}</span>
-</span><span data-line="190">            <span class="bp">self</span><span class="o">.</span><span class="n">_modality_color</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="190">            <span class="bp">self</span><span class="o">.</span><span class="n">_modality_color</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 </span><span data-line="191">            <span class="bp">self</span><span class="o">.</span><span class="n">_style</span> <span class="o">=</span> <span class="n">style</span>
 </span><span data-line="192">            <span class="bp">self</span><span class="o">.</span><span class="n">fig</span> <span class="o">=</span> <span class="n">fig</span> <span class="k">if</span> <span class="n">fig</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="n">figsize</span><span class="p">)</span>
 </span><span data-line="193">            <span class="bp">self</span><span class="o">.</span><span class="n">_make_axes</span><span class="p">()</span></div>
@@ -672,7 +672,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="207">        <span class="bp">self</span><span class="o">.</span><span class="n">ax_choices</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">grid</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 </span><span data-line="208">        <span class="bp">self</span><span class="o">.</span><span class="n">ax_sides</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">grid</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
 </span><span data-line="209">        <span class="bp">self</span><span class="o">.</span><span class="n">ax_wsls</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">grid</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
-</span><span data-line="210">        <span class="bp">self</span><span class="o">.</span><span class="n">_problems</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="210">        <span class="bp">self</span><span class="o">.</span><span class="n">_problems</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">plt</span><span class="o">.</span><span class="n">Text</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 </span><span data-line="211">
 </span><span data-line="212">        <span class="c1"># rates</span>
 </span><span data-line="213">        <span class="n">ax</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax_rate</span>
@@ -1007,7 +1007,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../../_static/documentation_options.js?v=8c966953"></script>
+      <script src="../../../_static/documentation_options.js?v=79fb0655"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/shibuya.js?v=50760d75"></script></body>
