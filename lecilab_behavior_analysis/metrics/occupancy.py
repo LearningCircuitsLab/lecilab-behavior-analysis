@@ -1,5 +1,7 @@
 """When the box was used: sessions per day, occupancy through the day, water per day."""
 
+from typing import Optional
+
 import numpy as np
 import pandas as pd
 
@@ -113,7 +115,7 @@ def get_occupancy_matrix(occupancy_df: pd.DataFrame, window_size: int = 30) -> p
     return occupancy_matrix
 
 
-def get_followers_matrix(occupancy_df: pd.DataFrame, max_gap_minutes: float = None) -> pd.DataFrame:
+def get_followers_matrix(occupancy_df: pd.DataFrame, max_gap_minutes: Optional[float] = None) -> pd.DataFrame:
     """
     Who follows whom in the box: how many times each subject (columns)
     started a session right after a session of another subject (rows).

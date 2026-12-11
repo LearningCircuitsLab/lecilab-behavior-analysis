@@ -72,10 +72,10 @@ def trials_by_day_plot(dates_df: pd.DataFrame, ax: plt.Axes = None, cmap: Option
     """Trials per day by training stage (stage colours of the style, or the colormap cmap)."""
     array_of_training_stages = np.array([x[1] for x in dates_df.columns])
     if cmap is not None:
-        color_list, color_dict = list_to_colors(ids=array_of_training_stages, cmap=cmap)
+        _, color_dict = list_to_colors(ids=array_of_training_stages, cmap=cmap)
     else:
         color_dict = stage_colors(pd.unique(array_of_training_stages))
-        color_list = [color_dict[stage] for stage in array_of_training_stages]
+    color_list = [color_dict[stage] for stage in array_of_training_stages]
     ax = dates_df.plot(kind="bar", stacked=True, edgecolor="black", color=color_list, ax=ax)
     ax.set_ylabel("Number of trials")
     ax.set_xlabel("")

@@ -18,6 +18,7 @@ repos:
             args: [--fix=lf]
           - id: requirements-txt-fixer
           - id: trailing-whitespace
+            exclude: ^sample_data/  # the files as the village saves them
     - repo: https://github.com/astral-sh/ruff-pre-commit
       rev: v0.8.1
       hooks:

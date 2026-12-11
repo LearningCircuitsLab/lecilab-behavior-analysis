@@ -177,7 +177,7 @@ PALETTES: Dict[str, Palette] = {
 }
 
 # the matplotlib settings of the daily reports
-REPORT_RC = {
+REPORT_RC: Dict[str, object] = {
     "font.size": 8,
     "axes.titlesize": 9,
     "axes.labelsize": 8,
@@ -368,10 +368,10 @@ def color(name: str) -> str:
     raise KeyError(f"No colour for {name!r}; the names are {sorted(palette.colors)}")
 
 
-def modality_color(modality: str) -> str:
+def modality_color(modality: Optional[str]) -> str:
     """The colour of a stimulus modality (neutral if unknown)."""
     palette = current_style().palette
-    return palette.modalities.get(modality, palette.colors["neutral"])
+    return palette.modalities.get(modality or "", palette.colors["neutral"])
 
 
 def _mix(colour: str, other: str, amount: float) -> str:

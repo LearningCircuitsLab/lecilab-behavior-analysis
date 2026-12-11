@@ -187,7 +187,7 @@ class OnlineSessionFigure:
                 "data": color("data"),
                 "choice": color("highlight"),
             }
-            self._modality_color = {}
+            self._modality_color: Dict[Optional[str], str] = {}
             self._style = style
             self.fig = fig if fig is not None else plt.figure(figsize=figsize)
             self._make_axes()
@@ -207,7 +207,7 @@ class OnlineSessionFigure:
         self.ax_choices = fig.add_subplot(grid[2, 1])
         self.ax_sides = fig.add_subplot(grid[2, 2])
         self.ax_wsls = fig.add_subplot(grid[2, 3])
-        self._problems = {}
+        self._problems: Dict[str, plt.Text] = {}
 
         # rates
         ax = self.ax_rate

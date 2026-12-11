@@ -1,5 +1,7 @@
 """Plots of when the box was used, and transitions between events."""
 
+from typing import Optional
+
 import matplotlib.colors as mcolors
 import networkx as nx
 import numpy as np
@@ -149,7 +151,7 @@ def plot_transition_network_with_curved_edges(
     threshold: int = 0,
     figsize: tuple = (10, 10),
     ax: plt.Axes = None,
-    node_colors: dict = None,
+    node_colors: Optional[dict] = None,
     colorbar_label: str = "Transition Frequency",
 ) -> plt.Figure:
     """

@@ -1,5 +1,7 @@
 """Plots of choices: psychometric curves, choices by difficulty, bias, win-stay / lose-switch."""
 
+from typing import Optional
+
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -391,7 +393,7 @@ def _number_of_trials(ax: plt.Axes, points: pd.DataFrame, x: str, y: str) -> Non
 
 def win_stay_lose_switch_plot(
     df: pd.DataFrame,
-    hue: str = None,
+    hue: Optional[str] = None,
     ax: plt.Axes = None,
     trajectory: bool = False,
     palette=None,
@@ -455,7 +457,7 @@ def win_stay_lose_switch_plot(
 
 def bias_triangle_plot(
     df: pd.DataFrame,
-    hue: str = None,
+    hue: Optional[str] = None,
     ax: plt.Axes = None,
     trajectory: bool = False,
     palette=None,
