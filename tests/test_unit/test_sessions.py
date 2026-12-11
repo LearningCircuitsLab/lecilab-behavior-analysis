@@ -3,6 +3,7 @@
 import json
 import logging
 import subprocess
+import sys
 
 import pandas as pd
 import pytest
@@ -29,6 +30,8 @@ def _summary(path, rows):
 @pytest.fixture
 def cluster(tmp_path, monkeypatch):
     """Two folders like those of the cluster; the commands run on this computer instead of through ssh."""
+    if sys.platform == "darwin":
+        pytest.skip("the commands are for the cluster, which is Linux: find of macOS has no -printf")
     storage, archive = tmp_path / "storage", tmp_path / "archive"
     files = {
         storage: [
