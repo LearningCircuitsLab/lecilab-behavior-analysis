@@ -18,10 +18,12 @@ sound
    
       add_auditory_real_statistics
       analyze_sound_matrix
+      cloud_of_tones_levels
       get_decibels_of_cloud_of_tones
       get_sound_stats
       get_timebin_evidence
       sound_evidence_strength
+      tones_evidence
    
 
    

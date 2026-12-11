@@ -27,6 +27,9 @@ Every project has a folder in the data folder of each computer:
 (`/storage/training_village` on the cluster). Set the `LECILAB_DATA_PATH`
 environment variable to use another folder (e.g. a sample of the data).
 
+To see which projects and mice there are in the cluster, and copy the ones you
+need to that folder, see [Finding data in the cluster](data.md#finding-data-in-the-cluster).
+
 ## A first figure
 
 ```python

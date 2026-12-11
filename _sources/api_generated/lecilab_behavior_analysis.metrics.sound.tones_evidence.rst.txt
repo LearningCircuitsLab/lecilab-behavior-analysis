@@ -1,0 +1,6 @@
+tones\_evidence
+===============
+
+.. currentmodule:: lecilab_behavior_analysis.metrics.sound
+
+.. autofunction:: tones_evidence

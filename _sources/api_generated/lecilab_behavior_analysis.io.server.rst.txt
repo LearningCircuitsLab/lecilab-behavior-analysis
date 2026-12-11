@@ -16,6 +16,7 @@ server
       :recursive:
       :nosignatures:
    
+      download_subjects
       get_animals_in_project
       get_files_for_animal
       get_folders_from_server
@@ -24,6 +25,7 @@ server
       get_server_projects
       rsync_cluster_data
       rsync_specific_file
+      run_on_cluster
    
 
    

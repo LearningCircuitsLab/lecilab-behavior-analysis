@@ -1,0 +1,6 @@
+run\_on\_cluster
+================
+
+.. currentmodule:: lecilab_behavior_analysis.io.server
+
+.. autofunction:: run_on_cluster

@@ -1,0 +1,6 @@
+subjects\_overview
+==================
+
+.. currentmodule:: lecilab_behavior_analysis.io.sessions
+
+.. autofunction:: subjects_overview

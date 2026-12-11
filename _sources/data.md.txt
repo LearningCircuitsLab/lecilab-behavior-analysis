@@ -1,5 +1,73 @@
 # Data and its formats
 
+## Finding data in the cluster
+
+Which mice trained, when, and on what? `io.sessions` answers it in a few
+seconds, without downloading any trial. It reads two light things that the
+village saves about each session:
+
+- the **name of its file**,
+  `<project>/sessions/<subject>/<subject>_<task>_<YYYYMMDD_HHMMSS>.csv`: who
+  trained and when,
+- its line in the **`sessions_summary.csv`** of its setup: trials, water,
+  weight and all the settings, with the training stage and the notes written by
+  hand (`observations`, e.g. the injections).
+
+```python
+from lecilab_behavior_analysis.io.sessions import (
+    list_cluster_sessions, load_sessions_summaries, subjects_overview,
+)
+
+sessions = list_cluster_sessions()  # one row per session: project, subject, task, date, megabytes, folder
+summaries = load_sessions_summaries()  # one row per session: setup, trials, water, weight, settings...
+
+# one row per mouse, the most recently trained first
+subjects_overview(summaries, sessions, since="2026-07-25")
+```
+
+| Column of `subjects_overview` | Meaning |
+|---|---|
+| `project`, `subject` | The project is only known from the files (`sessions`): a box is shared by several projects, and so is its summary. |
+| `first`, `last` | Its first and last session (between `since` and `until`, if given). |
+| `sessions`, `trials` | How many. Sessions that are in no summary count, but without trials. |
+| `setups`, `stages` | Boxes and training stages, in the order it went through them. |
+| `notes` | Sessions with a note written by hand. |
+| `megabytes` | Size of its trials: what a download would take. |
+
+Both folders of the cluster are searched (`io.server.CLUSTER_FOLDERS`: the
+current projects and the archive), and a session that is in both appears once.
+A folder that cannot be read is skipped with a warning that says why
+("Permission denied", "Connection timed out"...). It needs the ssh access of
+`io.server.get_idibaps_cluster_credentials`; on the cluster itself it reads the
+folders directly. Without access, `load_sessions_summaries(cluster=False)` reads
+the summaries in the data folder of this computer.
+
+### The notes: injections and other manipulations
+
+The settings of each session are in the `settings` column, and
+`io.settings.session_settings_table` turns them into columns:
+
+```python
+from lecilab_behavior_analysis.io.settings import session_settings_table
+
+table = session_settings_table(summaries, "NUO057")
+table.loc[table["observations"] != "", ["date", "current_training_stage", "observations"]]
+```
+
+To add a note to every trial, merge by `subject` and `date` (the start of the
+session, the same in the trials).
+
+### Copying the trials
+
+```python
+from lecilab_behavior_analysis.io.server import download_subjects
+
+download_subjects({"COT_cannula_GAD2_data": ["NUO057", "NUO060"]})
+```
+
+It copies `<subject>.csv` of each mouse to the data folder in one `rsync`, which
+only sends what changed since the last time. An older local copy is replaced.
+
 ## Preparing the trials
 
 Each trial row has the task settings, the states and the events of the
@@ -18,6 +86,26 @@ analysis uses:
 
 The event columns are read once, with a fast parser, and shared by every
 column above. `prepare` only adds what is missing.
+
+`port2_holds` has **all** the center pokes of the trial: those that were too
+short, the one that completed the hold, and any poke after it.
+
+## The cloud of tones
+
+`auditory_stimulus` has the loudness of every tone of the trial, as text.
+`metrics.sound.cloud_of_tones_levels` reads many trials into one array, for
+example to study which moments of the sound drive the choices:
+
+```python
+from lecilab_behavior_analysis.metrics.sound import cloud_of_tones_levels, tones_evidence
+
+levels, frequencies = cloud_of_tones_levels(df["auditory_stimulus"])
+# levels: trials x frequencies (low to high) x time bins, in dB; 0 without a tone, NaN without sound
+evidence = tones_evidence(levels)  # trials x time bins: high minus low tones
+```
+
+These columns are most of the size of the files: read the trials without them
+(`usecols`) if you do not need the sound.
 
 ## Format changes
 

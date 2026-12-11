@@ -1,0 +1,6 @@
+download\_subjects
+==================
+
+.. currentmodule:: lecilab_behavior_analysis.io.server
+
+.. autofunction:: download_subjects

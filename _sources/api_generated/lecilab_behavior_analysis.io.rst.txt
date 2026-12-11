@@ -37,5 +37,6 @@
 
    loading
    server
+   sessions
    settings
 

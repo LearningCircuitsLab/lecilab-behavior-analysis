@@ -90,6 +90,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.server.html">server</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.server.download_subjects.html">download_subjects</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.server.get_animals_in_project.html">get_animals_in_project</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.server.get_files_for_animal.html">get_files_for_animal</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.server.get_folders_from_server.html">get_folders_from_server</a></li>
@@ -98,6 +99,13 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.server.get_server_projects.html">get_server_projects</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.server.rsync_cluster_data.html">rsync_cluster_data</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.server.rsync_specific_file.html">rsync_specific_file</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.server.run_on_cluster.html">run_on_cluster</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.sessions.html">sessions</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.sessions.list_cluster_sessions.html">list_cluster_sessions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.sessions.load_sessions_summaries.html">load_sessions_summaries</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.sessions.subjects_overview.html">subjects_overview</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.io.settings.html">settings</a><ul>
@@ -203,10 +211,12 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.sound.html">sound</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.sound.add_auditory_real_statistics.html">add_auditory_real_statistics</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.sound.analyze_sound_matrix.html">analyze_sound_matrix</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.sound.cloud_of_tones_levels.html">cloud_of_tones_levels</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.sound.get_decibels_of_cloud_of_tones.html">get_decibels_of_cloud_of_tones</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.sound.get_sound_stats.html">get_sound_stats</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.sound.get_timebin_evidence.html">get_timebin_evidence</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.sound.sound_evidence_strength.html">sound_evidence_strength</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.sound.tones_evidence.html">tones_evidence</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.timing.html">timing</a><ul>
@@ -406,7 +416,13 @@ data-aria-dark="Switch to auto color mode">
       <i class="i-lucide close"></i>
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#finding-data-in-the-cluster">Finding data in the cluster</a><ul>
+<li><a class="reference internal" href="#the-notes-injections-and-other-manipulations">The notes: injections and other manipulations</a></li>
+<li><a class="reference internal" href="#copying-the-trials">Copying the trials</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#preparing-the-trials">Preparing the trials</a></li>
+<li><a class="reference internal" href="#the-cloud-of-tones">The cloud of tones</a></li>
 <li><a class="reference internal" href="#format-changes">Format changes</a></li>
 <li><a class="reference internal" href="#setups">Setups</a></li>
 <li><a class="reference internal" href="#session-settings">Session settings</a></li>
@@ -477,6 +493,90 @@ data-aria-dark="Switch to auto color mode">
 </div><article class="yue" role="main">
           <section id="data-and-its-formats">
 <h1>Data and its formats<a class="headerlink" href="#data-and-its-formats" title="Link to this heading">#</a></h1>
+<section id="finding-data-in-the-cluster">
+<h2>Finding data in the cluster<a class="headerlink" href="#finding-data-in-the-cluster" title="Link to this heading">#</a></h2>
+<p>Which mice trained, when, and on what? <code class="docutils literal notranslate"><span class="pre">io.sessions</span></code> answers it in a few
+seconds, without downloading any trial. It reads two light things that the
+village saves about each session:</p>
+<ul class="simple">
+<li><p>the <strong>name of its file</strong>,
+<code class="docutils literal notranslate"><span class="pre">&lt;project&gt;/sessions/&lt;subject&gt;/&lt;subject&gt;_&lt;task&gt;_&lt;YYYYMMDD_HHMMSS&gt;.csv</span></code>: who
+trained and when,</p></li>
+<li><p>its line in the <strong><code class="docutils literal notranslate"><span class="pre">sessions_summary.csv</span></code></strong> of its setup: trials, water,
+weight and all the settings, with the training stage and the notes written by
+hand (<code class="docutils literal notranslate"><span class="pre">observations</span></code>, e.g. the injections).</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.sessions.html#module-lecilab_behavior_analysis.io.sessions"><span class="nn">lecilab_behavior_analysis.io.sessions</span></a><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="2">    <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.sessions.list_cluster_sessions.html#lecilab_behavior_analysis.io.sessions.list_cluster_sessions" title="lecilab_behavior_analysis.io.sessions.list_cluster_sessions"><span class="n">list_cluster_sessions</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.sessions.load_sessions_summaries.html#lecilab_behavior_analysis.io.sessions.load_sessions_summaries" title="lecilab_behavior_analysis.io.sessions.load_sessions_summaries"><span class="n">load_sessions_summaries</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.sessions.subjects_overview.html#lecilab_behavior_analysis.io.sessions.subjects_overview" title="lecilab_behavior_analysis.io.sessions.subjects_overview"><span class="n">subjects_overview</span></a><span class="p">,</span>
+</span><span data-line="3"><span class="p">)</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="n">sessions</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.sessions.list_cluster_sessions.html#lecilab_behavior_analysis.io.sessions.list_cluster_sessions" title="lecilab_behavior_analysis.io.sessions.list_cluster_sessions"><span class="n">list_cluster_sessions</span></a><span class="p">()</span>  <span class="c1"># one row per session: project, subject, task, date, megabytes, folder</span>
+</span><span data-line="6"><span class="n">summaries</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.sessions.load_sessions_summaries.html#lecilab_behavior_analysis.io.sessions.load_sessions_summaries" title="lecilab_behavior_analysis.io.sessions.load_sessions_summaries"><span class="n">load_sessions_summaries</span></a><span class="p">()</span>  <span class="c1"># one row per session: setup, trials, water, weight, settings...</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="c1"># one row per mouse, the most recently trained first</span>
+</span><span data-line="9"><a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.sessions.subjects_overview.html#lecilab_behavior_analysis.io.sessions.subjects_overview" title="lecilab_behavior_analysis.io.sessions.subjects_overview"><span class="n">subjects_overview</span></a><span class="p">(</span><span class="n">summaries</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">since</span><span class="o">=</span><span class="s2">"2026-07-25"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column of <code class="docutils literal notranslate"><span class="pre">subjects_overview</span></code></p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">project</span></code>, <code class="docutils literal notranslate"><span class="pre">subject</span></code></p></td>
+<td><p>The project is only known from the files (<code class="docutils literal notranslate"><span class="pre">sessions</span></code>): a box is shared by several projects, and so is its summary.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">first</span></code>, <code class="docutils literal notranslate"><span class="pre">last</span></code></p></td>
+<td><p>Its first and last session (between <code class="docutils literal notranslate"><span class="pre">since</span></code> and <code class="docutils literal notranslate"><span class="pre">until</span></code>, if given).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sessions</span></code>, <code class="docutils literal notranslate"><span class="pre">trials</span></code></p></td>
+<td><p>How many. Sessions that are in no summary count, but without trials.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">setups</span></code>, <code class="docutils literal notranslate"><span class="pre">stages</span></code></p></td>
+<td><p>Boxes and training stages, in the order it went through them.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">notes</span></code></p></td>
+<td><p>Sessions with a note written by hand.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">megabytes</span></code></p></td>
+<td><p>Size of its trials: what a download would take.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Both folders of the cluster are searched (<code class="docutils literal notranslate"><span class="pre">io.server.CLUSTER_FOLDERS</span></code>: the
+current projects and the archive), and a session that is in both appears once.
+A folder that cannot be read is skipped with a warning that says why
+(“Permission denied”, “Connection timed out”…). It needs the ssh access of
+<code class="docutils literal notranslate"><span class="pre">io.server.get_idibaps_cluster_credentials</span></code>; on the cluster itself it reads the
+folders directly. Without access, <code class="docutils literal notranslate"><span class="pre">load_sessions_summaries(cluster=False)</span></code> reads
+the summaries in the data folder of this computer.</p>
+<section id="the-notes-injections-and-other-manipulations">
+<h3>The notes: injections and other manipulations<a class="headerlink" href="#the-notes-injections-and-other-manipulations" title="Link to this heading">#</a></h3>
+<p>The settings of each session are in the <code class="docutils literal notranslate"><span class="pre">settings</span></code> column, and
+<code class="docutils literal notranslate"><span class="pre">io.settings.session_settings_table</span></code> turns them into columns:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.settings.html#module-lecilab_behavior_analysis.io.settings"><span class="nn">lecilab_behavior_analysis.io.settings</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.settings.session_settings_table.html#lecilab_behavior_analysis.io.settings.session_settings_table" title="lecilab_behavior_analysis.io.settings.session_settings_table"><span class="n">session_settings_table</span></a>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">table</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.settings.session_settings_table.html#lecilab_behavior_analysis.io.settings.session_settings_table" title="lecilab_behavior_analysis.io.settings.session_settings_table"><span class="n">session_settings_table</span></a><span class="p">(</span><span class="n">summaries</span><span class="p">,</span> <span class="s2">"NUO057"</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">table</span><span class="p">[</span><span class="s2">"observations"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">,</span> <span class="p">[</span><span class="s2">"date"</span><span class="p">,</span> <span class="s2">"current_training_stage"</span><span class="p">,</span> <span class="s2">"observations"</span><span class="p">]]</span>
+</span></pre></div>
+</div>
+<p>To add a note to every trial, merge by <code class="docutils literal notranslate"><span class="pre">subject</span></code> and <code class="docutils literal notranslate"><span class="pre">date</span></code> (the start of the
+session, the same in the trials).</p>
+</section>
+<section id="copying-the-trials">
+<h3>Copying the trials<a class="headerlink" href="#copying-the-trials" title="Link to this heading">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.server.html#module-lecilab_behavior_analysis.io.server"><span class="nn">lecilab_behavior_analysis.io.server</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.server.download_subjects.html#lecilab_behavior_analysis.io.server.download_subjects" title="lecilab_behavior_analysis.io.server.download_subjects"><span class="n">download_subjects</span></a>
+</span><span data-line="2">
+</span><span data-line="3"><a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.io.server.download_subjects.html#lecilab_behavior_analysis.io.server.download_subjects" title="lecilab_behavior_analysis.io.server.download_subjects"><span class="n">download_subjects</span></a><span class="p">({</span><span class="s2">"COT_cannula_GAD2_data"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"NUO057"</span><span class="p">,</span> <span class="s2">"NUO060"</span><span class="p">]})</span>
+</span></pre></div>
+</div>
+<p>It copies <code class="docutils literal notranslate"><span class="pre">&lt;subject&gt;.csv</span></code> of each mouse to the data folder in one <code class="docutils literal notranslate"><span class="pre">rsync</span></code>, which
+only sends what changed since the last time. An older local copy is replaced.</p>
+</section>
+</section>
 <section id="preparing-the-trials">
 <h2>Preparing the trials<a class="headerlink" href="#preparing-the-trials" title="Link to this heading">#</a></h2>
 <p>Each trial row has the task settings, the states and the events of the
@@ -514,6 +614,23 @@ analysis uses:</p>
 </div>
 <p>The event columns are read once, with a fast parser, and shared by every
 column above. <code class="docutils literal notranslate"><span class="pre">prepare</span></code> only adds what is missing.</p>
+<p><code class="docutils literal notranslate"><span class="pre">port2_holds</span></code> has <strong>all</strong> the center pokes of the trial: those that were too
+short, the one that completed the hold, and any poke after it.</p>
+</section>
+<section id="the-cloud-of-tones">
+<h2>The cloud of tones<a class="headerlink" href="#the-cloud-of-tones" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">auditory_stimulus</span></code> has the loudness of every tone of the trial, as text.
+<code class="docutils literal notranslate"><span class="pre">metrics.sound.cloud_of_tones_levels</span></code> reads many trials into one array, for
+example to study which moments of the sound drive the choices:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.metrics.sound.html#module-lecilab_behavior_analysis.metrics.sound"><span class="nn">lecilab_behavior_analysis.metrics.sound</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.metrics.sound.cloud_of_tones_levels.html#lecilab_behavior_analysis.metrics.sound.cloud_of_tones_levels" title="lecilab_behavior_analysis.metrics.sound.cloud_of_tones_levels"><span class="n">cloud_of_tones_levels</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.metrics.sound.tones_evidence.html#lecilab_behavior_analysis.metrics.sound.tones_evidence" title="lecilab_behavior_analysis.metrics.sound.tones_evidence"><span class="n">tones_evidence</span></a>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">levels</span><span class="p">,</span> <span class="n">frequencies</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.metrics.sound.cloud_of_tones_levels.html#lecilab_behavior_analysis.metrics.sound.cloud_of_tones_levels" title="lecilab_behavior_analysis.metrics.sound.cloud_of_tones_levels"><span class="n">cloud_of_tones_levels</span></a><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"auditory_stimulus"</span><span class="p">])</span>
+</span><span data-line="4"><span class="c1"># levels: trials x frequencies (low to high) x time bins, in dB; 0 without a tone, NaN without sound</span>
+</span><span data-line="5"><span class="n">evidence</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="api_generated/lecilab_behavior_analysis.metrics.sound.tones_evidence.html#lecilab_behavior_analysis.metrics.sound.tones_evidence" title="lecilab_behavior_analysis.metrics.sound.tones_evidence"><span class="n">tones_evidence</span></a><span class="p">(</span><span class="n">levels</span><span class="p">)</span>  <span class="c1"># trials x time bins: high minus low tones</span>
+</span></pre></div>
+</div>
+<p>These columns are most of the size of the files: read the trials without them
+(<code class="docutils literal notranslate"><span class="pre">usecols</span></code>) if you do not need the sound.</p>
 </section>
 <section id="format-changes">
 <h2>Format changes<a class="headerlink" href="#format-changes" title="Link to this heading">#</a></h2>
@@ -623,7 +740,7 @@ left choices by correct side and difficulty in each session, and
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=6427d539"></script>
+      <script src="_static/documentation_options.js?v=8c966953"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/shibuya.js?v=50760d75"></script></body>

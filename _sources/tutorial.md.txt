@@ -2,7 +2,7 @@
 
 A [marimo](https://marimo.io) notebook that goes through the main analyses,
 from the data saved by the village to the figures of the daily reports:
-loading and preparing the trials, a first look per day, the training history
+finding which mice trained, when and on what, loading and preparing the trials, a first look per day, the training history
 and session figures, psychometric curves and their fit, win-stay /
 lose-switch, the settings of each session and how they changed, your own
 figure made of panels, and the styles (for a paper, or with every number).

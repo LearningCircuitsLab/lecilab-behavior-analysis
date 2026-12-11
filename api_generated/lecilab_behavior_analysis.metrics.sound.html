@@ -90,6 +90,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.io.server.html">server</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.io.server.download_subjects.html">download_subjects</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.io.server.get_animals_in_project.html">get_animals_in_project</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.io.server.get_files_for_animal.html">get_files_for_animal</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.io.server.get_folders_from_server.html">get_folders_from_server</a></li>
@@ -98,6 +99,13 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.io.server.get_server_projects.html">get_server_projects</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.io.server.rsync_cluster_data.html">rsync_cluster_data</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.io.server.rsync_specific_file.html">rsync_specific_file</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.io.server.run_on_cluster.html">run_on_cluster</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.io.sessions.html">sessions</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.io.sessions.list_cluster_sessions.html">list_cluster_sessions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.io.sessions.load_sessions_summaries.html">load_sessions_summaries</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.io.sessions.subjects_overview.html">subjects_overview</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.io.settings.html">settings</a><ul>
@@ -203,10 +211,12 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">sound</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.add_auditory_real_statistics.html">add_auditory_real_statistics</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.analyze_sound_matrix.html">analyze_sound_matrix</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.cloud_of_tones_levels.html">cloud_of_tones_levels</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.get_decibels_of_cloud_of_tones.html">get_decibels_of_cloud_of_tones</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.get_sound_stats.html">get_sound_stats</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.get_timebin_evidence.html">get_timebin_evidence</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.sound_evidence_strength.html">sound_evidence_strength</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.tones_evidence.html">tones_evidence</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.metrics.timing.html">timing</a><ul>
@@ -490,17 +500,23 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.analyze_sound_matrix.html#lecilab_behavior_analysis.metrics.sound.analyze_sound_matrix" title="lecilab_behavior_analysis.metrics.sound.analyze_sound_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">analyze_sound_matrix</span></code></a></p></td>
 <td><p>This method analyzes a sound matrix and returns a dictionary with the sound statistics</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.get_decibels_of_cloud_of_tones.html#lecilab_behavior_analysis.metrics.sound.get_decibels_of_cloud_of_tones" title="lecilab_behavior_analysis.metrics.sound.get_decibels_of_cloud_of_tones"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_decibels_of_cloud_of_tones</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.cloud_of_tones_levels.html#lecilab_behavior_analysis.metrics.sound.cloud_of_tones_levels" title="lecilab_behavior_analysis.metrics.sound.cloud_of_tones_levels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cloud_of_tones_levels</span></code></a></p></td>
+<td><p>The cloud of tones of many trials as one array, to study which tones drive the choices (e.g. temporal kernels).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.get_decibels_of_cloud_of_tones.html#lecilab_behavior_analysis.metrics.sound.get_decibels_of_cloud_of_tones" title="lecilab_behavior_analysis.metrics.sound.get_decibels_of_cloud_of_tones"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_decibels_of_cloud_of_tones</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.get_sound_stats.html#lecilab_behavior_analysis.metrics.sound.get_sound_stats" title="lecilab_behavior_analysis.metrics.sound.get_sound_stats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_sound_stats</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.get_sound_stats.html#lecilab_behavior_analysis.metrics.sound.get_sound_stats" title="lecilab_behavior_analysis.metrics.sound.get_sound_stats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_sound_stats</span></code></a></p></td>
 <td><p>This method returns a dictionary with the actual sound statistics of two sound matrices like a cloud of tones</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.get_timebin_evidence.html#lecilab_behavior_analysis.metrics.sound.get_timebin_evidence" title="lecilab_behavior_analysis.metrics.sound.get_timebin_evidence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_timebin_evidence</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.get_timebin_evidence.html#lecilab_behavior_analysis.metrics.sound.get_timebin_evidence" title="lecilab_behavior_analysis.metrics.sound.get_timebin_evidence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_timebin_evidence</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.sound_evidence_strength.html#lecilab_behavior_analysis.metrics.sound.sound_evidence_strength" title="lecilab_behavior_analysis.metrics.sound.sound_evidence_strength"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sound_evidence_strength</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.sound_evidence_strength.html#lecilab_behavior_analysis.metrics.sound.sound_evidence_strength" title="lecilab_behavior_analysis.metrics.sound.sound_evidence_strength"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sound_evidence_strength</span></code></a></p></td>
 <td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.sound.tones_evidence.html#lecilab_behavior_analysis.metrics.sound.tones_evidence" title="lecilab_behavior_analysis.metrics.sound.tones_evidence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tones_evidence</span></code></a></p></td>
+<td><p>Evidence of each time bin of each trial (trials x time bins): the number of high tones minus the number of low tones, from cloud_of_tones_levels.</p></td>
 </tr>
 </tbody>
 </table>
@@ -550,7 +566,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=6427d539"></script>
+      <script src="../_static/documentation_options.js?v=8c966953"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>

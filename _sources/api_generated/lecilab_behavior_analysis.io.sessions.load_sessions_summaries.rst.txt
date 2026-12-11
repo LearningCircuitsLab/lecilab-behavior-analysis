@@ -1,0 +1,6 @@
+load\_sessions\_summaries
+=========================
+
+.. currentmodule:: lecilab_behavior_analysis.io.sessions
+
+.. autofunction:: load_sessions_summaries

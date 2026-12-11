@@ -1,0 +1,6 @@
+cloud\_of\_tones\_levels
+========================
+
+.. currentmodule:: lecilab_behavior_analysis.metrics.sound
+
+.. autofunction:: cloud_of_tones_levels

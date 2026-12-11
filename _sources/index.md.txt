@@ -18,6 +18,7 @@ It is used by:
 
 | | |
 |---|---|
+| **Find** | Which mice trained, when and on what, from the cluster, without downloading the trials ([how](data.md#finding-data-in-the-cluster)). |
 | **Load** | Trials of a subject or of a project, and the events and sessions summary of every setup (box) of a project. |
 | **Prepare** | `prepare(df)` reads old and new data formats and adds every derived column once (choices, reaction times, center holds, misses...). |
 | **Measure** | Performance, choices and biases, timing, engagement, box occupancy, psychometric fits and regressions. |
