@@ -1,5 +1,8 @@
 """Statistics of the cloud-of-tones stimulus."""
 
+import re
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+
 import numpy as np
 import pandas as pd
 
@@ -133,3 +136,82 @@ def add_auditory_real_statistics(df: pd.DataFrame) -> pd.DataFrame:
         axis=1,
     )
     return df
+
+
+# a value of a saved cloud of tones: "5000.0: 63.1" (the frequencies and the time bins are followed by ":")
+_TONE_LEVEL = re.compile(r": ?(nan|[-+]?[\d.]+(?:[eE][-+]?\d+)?)")
+
+
+def _names_of_first_bins(stimulus: str) -> str:
+    """The frequencies of the first time bin of the high and of the low tones, as text."""
+    first_bins = [stimulus.split(name, 1)[-1].split("}", 1)[0] for name in ("high_tones", "low_tones")]
+    return " ".join(part.split(":")[0] for first in first_bins for part in first.split("{")[-1].split(","))
+
+
+def cloud_of_tones_levels(stimuli: Iterable[Any]) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    The cloud of tones of many trials as one array, to study which tones drive
+    the choices (e.g. temporal kernels).
+
+    Args:
+        stimuli: the auditory_stimulus column of the trials (text, as saved, or
+            dictionaries). Other trials (visual, white noise, empty) are allowed.
+
+    Returns (levels, frequencies):
+
+    - levels: trials x frequencies x time bins, float32. Loudness in dB of each
+      tone, 0 where there was none. NaN in the time bins that a shorter sound
+      did not have, and in the trials without a cloud of tones.
+    - frequencies: of each row, in Hz, from low to high.
+
+    Every sound must have the same frequencies (the number of time bins can
+    change). Reading the numbers directly is several times faster than
+    evaluating the text; the layout is checked once for each kind of sound.
+    """
+    stimuli = list(stimuli)
+    frequencies: Optional[np.ndarray] = None
+    layouts: Dict[Tuple[int, str], Tuple[int, int]] = {}  # (values, first time bin) -> low and high frequencies
+    values: List[Optional[np.ndarray]] = []
+    for stimulus in stimuli:
+        if isinstance(stimulus, dict):
+            stimulus = str(stimulus)
+        if not isinstance(stimulus, str) or "high_tones" not in stimulus:
+            values.append(None)
+            continue
+        numbers = np.array(_TONE_LEVEL.findall(stimulus), dtype=np.float32)
+        layout = (len(numbers), _names_of_first_bins(stimulus))
+        if layout not in layouts:
+            tones = eval(stimulus, {"nan": np.nan})
+            high, low = (list(next(iter(tones[name].values()))) for name in ("high_tones", "low_tones"))
+            if list(tones) != ["high_tones", "low_tones"] or low + high != sorted(low + high):
+                raise ValueError("The cloud of tones is not saved as high_tones, low_tones, from low to high frequency")
+            if frequencies is None:
+                frequencies = np.array(low + high, dtype=float)
+            elif list(frequencies) != low + high:
+                raise ValueError("The trials have clouds of tones with different frequencies")
+            layouts[layout] = (len(low), len(high))
+        n_low, n_high = layouts[layout]
+        bins = len(numbers) // (n_low + n_high)
+        # saved by time bin, the high tones first
+        high_tones = numbers[: bins * n_high].reshape(bins, n_high)
+        low_tones = numbers[bins * n_high :].reshape(bins, n_low)
+        values.append(np.hstack([low_tones, high_tones]).T)
+    if frequencies is None:
+        return np.full((len(stimuli), 0, 0), np.nan, dtype=np.float32), np.array([])
+    longest = max(v.shape[1] for v in values if v is not None)
+    levels = np.full((len(stimuli), len(frequencies), longest), np.nan, dtype=np.float32)
+    for trial, value in enumerate(values):
+        if value is not None:
+            levels[trial, :, : value.shape[1]] = value
+    return levels, frequencies
+
+
+def tones_evidence(levels: np.ndarray) -> np.ndarray:
+    """
+    Evidence of each time bin of each trial (trials x time bins): the number of
+    high tones minus the number of low tones, from cloud_of_tones_levels. NaN
+    where there was no sound.
+    """
+    half = levels.shape[1] // 2
+    present = np.where(np.isnan(levels), np.nan, levels > 0)
+    return present[:, half:].sum(axis=1) - present[:, :half].sum(axis=1)

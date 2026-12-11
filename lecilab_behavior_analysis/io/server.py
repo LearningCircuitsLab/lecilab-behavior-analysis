@@ -1,12 +1,18 @@
 """Paths of the data on each computer and on the cluster, and copying it with ssh / rsync."""
 
 import os
+import shlex
 import socket
 import subprocess
-from typing import List, Optional
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple, Union
 
 # IDIBAPS_TV_PROJECTS = "/archive/training_village/"
 IDIBAPS_TV_PROJECTS = "/storage/training_village/"
+# every folder of the cluster with projects: the current ones, and the archived ones
+CLUSTER_FOLDERS = ("/storage/training_village", "/archive/training_village")
+# the computers of the cluster: there, commands run directly instead of through ssh
+CLUSTER_HOSTS = ("minibaps", "minibaps2")
 
 
 # set this environment variable to read the data from another folder (e.g. a
@@ -54,6 +60,51 @@ def get_idibaps_cluster_credentials():
         }
     else:
         raise ValueError("Unknown host")
+
+
+def run_on_cluster(command: str) -> Tuple[bytes, str]:
+    """
+    Runs a shell command on the cluster, in one ssh connection (or directly, if
+    this computer is the cluster). Returns its output, as bytes, and its error
+    messages. It never asks for a password: without access, the output is empty
+    and the error says why.
+    """
+    if socket.gethostname() in CLUSTER_HOSTS:
+        arguments = ["sh", "-c", command]
+    else:
+        login = get_idibaps_cluster_credentials()
+        options = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=20"]
+        arguments = ["ssh", *options, f"{login['username']}@{login['host']}", command]
+    result = subprocess.run(arguments, capture_output=True)
+    return result.stdout, result.stderr.decode("utf-8", errors="replace").strip()
+
+
+def download_subjects(
+    projects: Dict[str, List[str]],
+    folder: str = CLUSTER_FOLDERS[0],
+    root: Optional[Union[str, Path]] = None,
+) -> bool:
+    """
+    Copies the trials of several subjects (<project>/sessions/<subject>/<subject>.csv)
+    from the cluster to the data folder of this computer, in one rsync. Only what
+    changed since the last copy is sent. An older local copy is replaced.
+
+    Args:
+        projects: the subjects of each project, e.g. {"COT_cannula_GAD2_data": ["NUO057"]}.
+        folder: folder of the cluster with the projects (one of CLUSTER_FOLDERS).
+        root: where to copy them (get_outpath() by default).
+
+    Returns True if every file was copied; if not, prints which ones failed.
+    """
+    login = get_idibaps_cluster_credentials()
+    root = root if root is not None else get_outpath()
+    files = [f"{project}/sessions/{s}/{s}.csv" for project, subjects in projects.items() for s in subjects]
+    origin = f"{login['username']}@{login['host']}:{shlex.quote(folder)}/"
+    command = ["rsync", "-tz", "--partial", "--files-from=-", origin, f"{root}/"]
+    result = subprocess.run(command, input="\n".join(files), text=True, capture_output=True)
+    if result.returncode != 0:
+        print(f"Some files were not copied:\n{result.stderr.strip()}")
+    return result.returncode == 0
 
 
 def get_server_projects() -> List[str]:
@@ -118,7 +169,7 @@ def rsync_cluster_data(
     rsync_command += f" {remote_path} {local_path}"
     result = subprocess.run(rsync_command, shell=True)
     if result.returncode != 0:
-        print(f"Error syncing data for {file_path}: {result.stderr.decode('utf-8')}")
+        print(f"Error syncing data for {file_path} (rsync error {result.returncode})")
     return result.returncode == 0
 
 
@@ -134,5 +185,5 @@ def rsync_specific_file(
     rsync_command = f"rsync -avz {remote_path} {local_path}"
     result = subprocess.run(rsync_command, shell=True)
     if result.returncode != 0:
-        print(f"Error syncing data for {file_path}: {result.stderr.decode('utf-8')}")
+        print(f"Error syncing data for {file_path} (rsync error {result.returncode})")
     return result.returncode == 0

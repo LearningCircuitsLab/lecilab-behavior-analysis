@@ -13,6 +13,8 @@ the visualizer (`behavior-data-visualizer`) and the analysis notebooks
 
 ## What it does
 
+- **Find** which mice trained, when and on what, from the cluster, without
+  downloading the trials.
 - **Load** the trials of a subject or a project, and the events and sessions
   summary of every setup (box) of a project, found automatically.
 - **Prepare** the trials once (`prepare`): read old and new data formats and
@@ -54,7 +56,7 @@ file: `prepare(pd.read_csv("NUO003.csv", sep=";"))`.
 
 | Module | What it does |
 |---|---|
-| `io/` | Where the data is on each computer and on the cluster (`server`), loading trials, events and sessions summaries (`loading`). |
+| `io/` | Where the data is on each computer and on the cluster (`server`), which mice trained, when and on what (`sessions`), the settings of each session (`settings`), loading trials, events and sessions summaries (`loading`). |
 | `preprocessing` | `prepare(df)`: fills missing task information, converts old names, reads the event columns once and adds every derived column. |
 | `data_format_changes` | Every change in the format of the saved data (what, since when, why) and how to read old and new rows. Add new format changes here. |
 | `metrics/` | Numbers and tables, no plotting: `trial_events`, `performance`, `choices`, `timing`, `engagement`, `occupancy`, `sound`. |

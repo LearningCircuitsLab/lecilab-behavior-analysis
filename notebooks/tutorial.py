@@ -28,6 +28,8 @@ def _(mo):
     7. your own figure, made of panels,
     8. styles: for a paper, or with every number.
 
+    Before them, section 0 shows how to find which mice trained, when and on what.
+
     It runs on the sample data of the package (`sample_data`: four mice of
     the project COT_cannula_data, their first three months of training,
     from habituation to the multisensory task). To use your data, set
@@ -48,6 +50,42 @@ def _():
     MOUSE = "NUO003"  # the mouse of the figures
     MICE = ["NUO001", "NUO002", "NUO003", "NUO009"]  # the mice compared in section 5
     return MICE, MOUSE, PROJECT, USE_SAMPLE_DATA
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ## 0. Find the data: who trained, when, and on what
+
+    The village saves a line per session in the `sessions_summary.csv` of each
+    setup, with its trials and all its settings, including the training stage
+    and the notes written by hand (e.g. injections). `load_sessions_summaries`
+    puts those of every project together, and `subjects_overview` makes a table
+    with one row per mouse. They are small, so no trial needs to be downloaded.
+
+    Here they are read from the sample data. With access to the cluster, read
+    them from there, with the names of the files, which also tell the project
+    of each mouse and the size of its data:
+
+    ```python
+    from lecilab_behavior_analysis.io.server import download_subjects
+    from lecilab_behavior_analysis.io.sessions import list_cluster_sessions
+
+    overview = subjects_overview(load_sessions_summaries(), list_cluster_sessions(), since="2026-07-25")
+    # then copy the trials of the mice you want to the data folder of this computer
+    download_subjects({"COT_cannula_GAD2_data": ["NUO057", "NUO060"]})
+    ```
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    from lecilab_behavior_analysis.io.sessions import load_sessions_summaries, subjects_overview
+
+    _summaries = load_sessions_summaries(root=mo.notebook_dir().parent / "sample_data", cluster=False)
+    subjects_overview(_summaries)
+    return
 
 
 @app.cell
