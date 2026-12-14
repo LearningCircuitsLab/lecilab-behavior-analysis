@@ -45,6 +45,8 @@ Current changes
 3. correct: can be None (timeouts).
 4. use_sound_location: cloud of tones from the side of the reward (an older,
    now deprecated option) is read as the modality "auditory-local-cot".
+5. ambiguous_beginning_time: in the settings since 2025-05-05, but never
+   applied to the sound until AMBIGUOUS_BEGINNING_SINCE (not yet deployed).
 
 The first three come from the same revision of the task (branch hmv_claude of
 auditory-task-python), which reorganised how stimuli are handled. Each
@@ -333,3 +335,41 @@ def _is_true(value: Any) -> bool:
     if value is None or (isinstance(value, float) and pd.isna(value)):
         return False
     return bool(value == True)  # noqa: E712 (also numpy booleans)
+
+
+# ---------------------------------------------------------------------------
+# 5. ambiguous_beginning_time: in the settings, but never applied
+# ---------------------------------------------------------------------------
+# What: the setting ambiguous_beginning_time (0.05 s) is meant to start every
+# cloud of tones with a short ambiguous part in which all 12 frequencies play,
+# so that the first tones carry no evidence about the side. It was added to
+# the task on 2025-05-05 (auditory-task-python d914769, "ambiguous time at the
+# beginning of sound"): to sound_functions.cloud_of_tones_matrices and to the
+# training settings.
+#
+# But twoAFC.py never passed it to cloud_of_tones_matrices, whose default is
+# 0. So, although the settings of every session say 0.05, NO mouse ever heard
+# an ambiguous beginning: in every trial the evidence starts with the first
+# tone. Found on 2026-12-14 (the first time positions have weight in the
+# temporal kernels) and fixed in auditory-task-python 78ce494 (branch
+# hmv_claude), which passes the setting.
+#
+# How to read it: trials saved before AMBIGUOUS_BEGINNING_SINCE have evidence
+# from the first tone, whatever the settings say. From that date the first
+# ambiguous_beginning_time seconds (the first 2 tone positions for 0.05 s and
+# 30 ms tones: floor(0.05 / 0.03) + 1) play all frequencies and must be left out of
+# temporal kernels. The value is None until the fix runs on the villages: when
+# it does, set it to that date (by village, like NEW_TASK_CODE_SINCE, if they
+# are updated on different days).
+AMBIGUOUS_BEGINNING_INTRODUCED = "2025-05-05"
+AMBIGUOUS_BEGINNING_SINCE: Optional[str] = None
+
+
+def ambiguous_beginning_applied(date: Any) -> bool:
+    """
+    True if a trial saved on this date really started with the ambiguous
+    beginning of its settings. False for every trial until the fix is deployed.
+    """
+    if AMBIGUOUS_BEGINNING_SINCE is None:
+        return False
+    return pd.Timestamp(date) >= pd.Timestamp(AMBIGUOUS_BEGINNING_SINCE)
