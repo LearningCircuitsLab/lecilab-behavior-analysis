@@ -1,0 +1,6 @@
+ambiguous\_beginning\_applied
+=============================
+
+.. currentmodule:: lecilab_behavior_analysis.data_format_changes
+
+.. autofunction:: ambiguous_beginning_applied

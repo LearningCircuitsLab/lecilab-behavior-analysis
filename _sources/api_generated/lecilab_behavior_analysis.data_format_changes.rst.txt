@@ -17,6 +17,7 @@
       :nosignatures:
    
       add_left_right_brightness
+      ambiguous_beginning_applied
       correct_as_number
       get_correct_incorrect_brightness
       get_left_right_brightness

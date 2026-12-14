@@ -1,0 +1,6 @@
+kernel\_inputs
+==============
+
+.. currentmodule:: lecilab_behavior_analysis.models.kernels
+
+.. autofunction:: kernel_inputs

@@ -1,0 +1,6 @@
+temporal\_kernel
+================
+
+.. currentmodule:: lecilab_behavior_analysis.models.kernels
+
+.. autofunction:: temporal_kernel

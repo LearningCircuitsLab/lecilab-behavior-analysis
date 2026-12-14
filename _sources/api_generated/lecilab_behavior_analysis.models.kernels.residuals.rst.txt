@@ -1,0 +1,6 @@
+residuals
+=========
+
+.. currentmodule:: lecilab_behavior_analysis.models.kernels
+
+.. autofunction:: residuals

@@ -1,0 +1,6 @@
+tone\_counts
+============
+
+.. currentmodule:: lecilab_behavior_analysis.metrics.sound
+
+.. autofunction:: tone_counts

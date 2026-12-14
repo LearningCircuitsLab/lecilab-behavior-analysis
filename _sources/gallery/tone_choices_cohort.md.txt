@@ -1,0 +1,19 @@
+---
+orphan: true
+layout: simple
+content_max_width: 1100px
+---
+
+# Choices by tones, each mouse
+
+Left choices by the number of low and of high tones in the hard trials, a plot per mouse.
+
+<div class="gallery-figure"><img src="../_static/examples/tone_choices_cohort.png" alt="Choices by tones, each mouse"></div>
+
+```python
+from lecilab_behavior_analysis.reports import overview
+
+fig = overview.tone_choices_figure(cohort)
+```
+
+`trials`, `day`, `summary`, `events` and `cohort` are [the inputs of the examples](../gallery.md#the-inputs-of-the-examples). [Back to the gallery](../gallery.md)

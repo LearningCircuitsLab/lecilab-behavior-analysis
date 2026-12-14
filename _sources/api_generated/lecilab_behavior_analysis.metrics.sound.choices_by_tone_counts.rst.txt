@@ -1,0 +1,6 @@
+choices\_by\_tone\_counts
+=========================
+
+.. currentmodule:: lecilab_behavior_analysis.metrics.sound
+
+.. autofunction:: choices_by_tone_counts

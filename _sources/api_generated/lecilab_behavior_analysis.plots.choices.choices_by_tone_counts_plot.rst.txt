@@ -1,0 +1,6 @@
+choices\_by\_tone\_counts\_plot
+===============================
+
+.. currentmodule:: lecilab_behavior_analysis.plots.choices
+
+.. autofunction:: choices_by_tone_counts_plot

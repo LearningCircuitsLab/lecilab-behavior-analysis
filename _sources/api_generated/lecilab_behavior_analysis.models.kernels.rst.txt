@@ -1,0 +1,34 @@
+kernels
+=======
+
+.. automodule:: lecilab_behavior_analysis.models.kernels
+
+   
+   
+   
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+      :template: custom_base_template.rst
+      :recursive:
+      :nosignatures:
+   
+      frequency_kernel
+      kernel_inputs
+      residuals
+      temporal_kernel
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+

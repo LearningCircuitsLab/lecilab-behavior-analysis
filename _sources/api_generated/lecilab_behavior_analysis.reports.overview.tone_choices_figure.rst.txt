@@ -1,0 +1,6 @@
+tone\_choices\_figure
+=====================
+
+.. currentmodule:: lecilab_behavior_analysis.reports.overview
+
+.. autofunction:: tone_choices_figure

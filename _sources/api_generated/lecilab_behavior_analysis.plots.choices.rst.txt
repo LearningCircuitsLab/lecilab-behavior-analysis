@@ -19,6 +19,7 @@ choices
       bias_triangle_plot
       bias_vs_trials_plot
       choice_by_difficulty_plot
+      choices_by_tone_counts_plot
       plot_decision_evolution_triangle
       plot_filter_model_variables
       pointplot_stimulus_dual_dependence

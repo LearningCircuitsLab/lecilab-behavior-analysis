@@ -35,6 +35,7 @@
    :template: custom_module_template.rst
    :recursive:
 
+   kernels
    psychometric
    regression
 
