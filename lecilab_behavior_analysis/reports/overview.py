@@ -36,7 +36,12 @@ from lecilab_behavior_analysis.metrics.performance import (
     get_performance_by_trials_in_stage,
     get_performance_through_trials,
 )
-from lecilab_behavior_analysis.plots.choices import bias_triangle_plot, win_stay_lose_switch_plot
+from lecilab_behavior_analysis.metrics.sound import choices_by_tone_counts
+from lecilab_behavior_analysis.plots.choices import (
+    bias_triangle_plot,
+    choices_by_tone_counts_plot,
+    win_stay_lose_switch_plot,
+)
 from lecilab_behavior_analysis.plots.occupancy import (
     plot_percentage_of_occupancy_per_day,
     plot_training_times_clock_heatmap,
@@ -367,6 +372,46 @@ def stage_performance_figure(
     return fig
 
 
+@never_raises("Choices by tones", "matplotlib")
+def tone_choices_figure(
+    df: pd.DataFrame, difficulty: str = "hard", columns: int = 6, style: Optional[Union[str, Style]] = None
+) -> Figure:
+    """
+    For each mouse, % of left choices from the trials with the fewest to the
+    most low tones, and the same for the high tones, in all its hard
+    cloud-of-tones trials (see metrics.sound.choices_by_tone_counts). A
+    flat line: the mouse does not use that kind of tones. Mice without
+    enough hard trials are left out. style: see style.py (default: the
+    active style).
+    """
+    table = choices_by_tone_counts(df, difficulty=difficulty, by="subject")
+    with use_style(style):
+        if table.empty:
+            fig, ax = plt.subplots(figsize=(6, 1.5))
+            ax.text(0.5, 0.5, f"No mouse has enough {difficulty} cloud-of-tones trials", ha="center", va="center")
+            ax.set_axis_off()
+            return fig
+        mice = sorted(table["subject"].unique())
+        n_columns = min(columns, len(mice))
+        n_rows = int(np.ceil(len(mice) / n_columns))
+        fig, axs = plt.subplots(
+            n_rows, n_columns, figsize=(2.3 * n_columns, 2.2 * n_rows), sharey=True, squeeze=False, layout="constrained"
+        )
+        for ax, mouse in zip(axs.flat, mice):
+            rows = table[table["subject"] == mouse]
+            choices_by_tone_counts_plot(rows, ax=ax, legend=False, labels=False)
+            ax.spines[["top", "right"]].set_visible(False)
+            title(ax, f"{mouse} ({int(rows['trials'].sum() / 2)})", fontsize="small")
+        for ax in list(axs.flat)[len(mice) :]:
+            ax.set_axis_off()
+        for ax in axs[:, 0]:
+            ax.set_ylabel("Left choices (%)")
+        fig.supxlabel("Number of tones, in the hard trials", fontsize="medium")
+        handles, labels = axs.flat[0].get_legend_handles_labels()
+        fig.legend(handles, labels, loc="outside right upper", frameon=False, fontsize="small")
+    return fig
+
+
 def daily_trials_and_performance(df: pd.DataFrame) -> pd.DataFrame:
     """Trials, performance and misses of each subject per day and training stage."""
     df = df.assign(correct_numeric=_correct_numeric(df))
@@ -434,4 +479,5 @@ __all__ = [
     "stage_performance_figure",
     "daily_trials_and_performance",
     "cohort_trials_and_performance_figure",
+    "tone_choices_figure",
 ]

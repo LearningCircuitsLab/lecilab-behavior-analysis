@@ -107,6 +107,27 @@ evidence = tones_evidence(levels)  # trials x time bins: high minus low tones
 These columns are most of the size of the files: read the trials without them
 (`usecols`) if you do not need the sound.
 
+Which tones does the mouse use? Two ways:
+
+- `metrics.sound.choices_by_tone_counts(df)` only needs the light column
+  `auditory_real_statistics` (the number of low and high tones of each
+  trial): how often the mouse goes left from the hard trials with the fewest
+  to the most tones of each kind. It is in the training history, the
+  overview of the daily report and the explorer.
+- `models.kernels.frequency_kernel` and `models.kernels.temporal_kernel`
+  give the weight of each frequency, or of the low and high tones of each
+  moment of the sound, from `cloud_of_tones_levels` (logistic regression of
+  the choice on the residual tones, with the side, the difficulty and the
+  last trial in the model; see the module for the method).
+
+```python
+from lecilab_behavior_analysis.models.kernels import frequency_kernel, temporal_kernel
+
+levels, frequencies = cloud_of_tones_levels(mouse["auditory_stimulus"])  # one mouse
+weights = frequency_kernel(mouse, levels, frequencies)  # above 0: pushes to the left
+kernel = temporal_kernel(mouse, levels)  # ms, low, high
+```
+
 ## Format changes
 
 The tasks have changed what some columns mean over time (for example,
@@ -127,6 +148,15 @@ Trials recorded with the deprecated `use_sound_location` option (a cloud of
 tones played from the side of the reward, project COT_unilateral_sound) are
 read as the modality `auditory-local-cot`: their cue was where the sound came
 from, not its frequency.
+
+The setting `ambiguous_beginning_time` (0.05 s of all frequencies at the start
+of the sound) has been in the session settings since 2025-05-05, but the task
+never applied it: every cloud of tones recorded until now carries evidence
+from its first tone, whatever the settings say. The fix (auditory-task-python
+78ce494) is not deployed yet. `ambiguous_beginning_applied(date)` says whether a
+trial really had the ambiguous beginning; when the fix runs on the villages,
+set `AMBIGUOUS_BEGINNING_SINCE` to that date and leave the first 2 time
+positions out of temporal kernels from then on.
 
 Performance counts timeouts as errors everywhere (`correct_as_number`).
 

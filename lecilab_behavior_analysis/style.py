@@ -99,6 +99,9 @@ DEFAULT_COLORS = {
     "center_hold": "tab:red",
     "habituation": "#8c8c8c",
     "manual_training": "tab:pink",
+    # the two kinds of tones of the cloud of tones
+    "low_tones": "tab:blue",
+    "high_tones": "tab:red",
 }
 
 PALETTES: Dict[str, Palette] = {
@@ -135,6 +138,8 @@ PALETTES: Dict[str, Palette] = {
             "center_hold": "#CC79A7",
             "habituation": "#999999",
             "manual_training": "#F0E442",
+            "low_tones": "#0072B2",
+            "high_tones": "#D55E00",
         },
         modalities={
             "visual": "#0072B2",
@@ -169,6 +174,8 @@ PALETTES: Dict[str, Palette] = {
             "center_hold": "0.6",
             "habituation": "0.8",
             "manual_training": "0.45",
+            "low_tones": "0.15",
+            "high_tones": "0.6",
         },
         modalities={"visual": "0.15", "auditory-cot": "0.45", "auditory-local-wn": "0.6", "multisensory": "0.3"},
         groups=("0.0", "0.35", "0.6", "0.8", "0.2", "0.5", "0.7", "0.9"),

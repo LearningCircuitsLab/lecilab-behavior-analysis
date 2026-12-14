@@ -255,6 +255,32 @@ def _(trials):
 @app.cell
 def _(mo):
     mo.md(r"""
+    ### Which tones does the mouse use?
+
+    In the cloud of tones, `choices_by_tone_counts` gives how often the mouse
+    goes left from the hard trials with the fewest to the most low tones, and
+    the same for the high tones (within each rewarded side, then averaged). A
+    kind of tones that the mouse ignores gives a flat line. For weights per
+    frequency or per moment of the sound, see `models.kernels`.
+    """)
+    return
+
+
+@app.cell
+def _(plt, trials):
+    from lecilab_behavior_analysis.metrics.sound import choices_by_tone_counts
+    from lecilab_behavior_analysis.plots import choices_by_tone_counts_plot
+
+    tone_table = choices_by_tone_counts(trials, difficulty="hard")
+    _fig, _ax = plt.subplots(figsize=(4, 3.5))
+    choices_by_tone_counts_plot(tone_table, ax=_ax)
+    _fig
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
     ## 5. Win-stay / lose-switch
 
     After a correct trial, does the mouse choose the same side again

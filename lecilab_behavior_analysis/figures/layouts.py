@@ -28,7 +28,7 @@ SUBJECT_PROGRESS = Layout(
                 (p.center_holds, 2),
             ]
         ),
-        Row([(p.reaction_times_by_day, 1), (p.engagement, 1)]),
+        Row([(p.reaction_times_by_day, 1), (p.engagement, 1), (p.choices_by_tones, 0.45)]),
     ],
     width=15,
     height=10,

@@ -215,3 +215,95 @@ def tones_evidence(levels: np.ndarray) -> np.ndarray:
     half = levels.shape[1] // 2
     present = np.where(np.isnan(levels), np.nan, levels > 0)
     return present[:, half:].sum(axis=1) - present[:, :half].sum(axis=1)
+
+
+# the number of tones of each kind, in auditory_real_statistics: "'high_tones': {'number_of_tones': 32, ..."
+_NUMBER_OF_TONES = re.compile(r"""['"](high|low)_tones['"]: ?\{['"]number_of_tones['"]: ?(\d+)""")
+
+
+def tone_counts(statistics: Iterable[Any]) -> pd.DataFrame:
+    """
+    Number of low and high tones of each trial of the cloud of tones, from the
+    auditory_real_statistics column (text, as saved, or dictionaries). Much
+    lighter than reading the tones themselves (cloud_of_tones_levels).
+
+    Returns a dataframe with the index of statistics (if it has one) and the
+    columns low_tones and high_tones; NaN in the trials without a cloud of
+    tones.
+    """
+    index = statistics.index if isinstance(statistics, pd.Series) else None
+    counts = []
+    for value in statistics:
+        found = dict(_NUMBER_OF_TONES.findall(str(value))) if isinstance(value, (str, dict)) else {}
+        counts.append([float(found.get("low", np.nan)), float(found.get("high", np.nan))])
+    return pd.DataFrame(counts, columns=["low_tones", "high_tones"], index=index, dtype=float).reindex(
+        columns=["low_tones", "high_tones"]
+    )
+
+
+def choices_by_tone_counts(
+    df: pd.DataFrame,
+    n_groups: int = 5,
+    difficulty: Optional[str] = "hard",
+    by: Optional[str] = None,
+    min_trials: int = 100,
+) -> pd.DataFrame:
+    """
+    How often the subject goes left, from the trials with the fewest to the
+    trials with the most low tones, and the same for the high tones. A
+    subject that listens to a kind of tones changes its choices with their
+    number; one that ignores them gives a flat line.
+
+    Only the cloud-of-tones trials of one difficulty (default "hard", where
+    both numbers change the most; None: all). The groups (of equal size) are
+    made within each rewarded side, and the two sides are averaged. Otherwise
+    the trials with more high tones would also be those with fewer low tones,
+    and a subject that only listens to the low tones would seem to use the
+    high ones too.
+
+    Args:
+        df: prepared trials, with stimulus_modality, difficulty, correct_side,
+            first_choice and auditory_real_statistics.
+        n_groups: number of groups, from fewest (0) to most tones.
+        by: a column to compute it for each value (e.g. "subject").
+        min_trials: trials needed on each rewarded side.
+
+    Returns one row per (by), tones ("low", "high") and group: left (% of
+    left choices, mean of the two sides), tones_mean (mean number of those
+    tones) and trials. Empty if there are not enough trials.
+    """
+    trials = df[df["stimulus_modality"].eq("auditory-cot") & df["first_choice"].isin(["left", "right"])]
+    if difficulty is not None:
+        trials = trials[trials["difficulty"] == difficulty]
+    counts = tone_counts(trials["auditory_real_statistics"])
+    trials = trials.assign(low=counts["low_tones"].to_numpy(), high=counts["high_tones"].to_numpy())
+    trials = trials.dropna(subset=["low", "high"])
+    keys = [by] if by is not None else []
+    rows = []
+    for key, group in trials.groupby(keys, observed=True) if keys else [((), trials)]:
+        for tones in ("low", "high"):
+            sides = []
+            for _, side in group.groupby("correct_side", observed=True):
+                if len(side) < max(min_trials, n_groups):
+                    continue
+                order = pd.qcut(side[tones].rank(method="first"), n_groups, labels=False).to_numpy()
+                sides.append(
+                    side.groupby(order).agg(
+                        left=("first_choice", lambda c: 100 * (c == "left").mean()),
+                        tones_mean=(tones, "mean"),
+                        trials=(tones, "size"),
+                    )
+                )
+            if len(sides) < 2:
+                continue  # both sides are needed
+            both = (
+                pd.concat(sides)
+                .groupby(level=0)
+                .agg(left=("left", "mean"), tones_mean=("tones_mean", "mean"), trials=("trials", "sum"))
+            )
+            both = both.rename_axis("group").reset_index().assign(tones=tones)
+            if keys:
+                both[by] = key[0] if isinstance(key, tuple) else key
+            rows.append(both)
+    columns = keys + ["tones", "group", "left", "tones_mean", "trials"]
+    return pd.concat(rows, ignore_index=True)[columns] if rows else pd.DataFrame(columns=columns)

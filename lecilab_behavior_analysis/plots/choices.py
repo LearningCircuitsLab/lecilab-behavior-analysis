@@ -506,3 +506,38 @@ def bias_triangle_plot(
     ax.set_xlabel("")
     ax.set_ylabel("")
     return ax
+
+
+TONE_NAMES = {"low": "Low tones", "high": "High tones"}
+
+
+def choices_by_tone_counts_plot(
+    table: pd.DataFrame, ax: Optional[plt.Axes] = None, legend: bool = True, labels: bool = True
+) -> plt.Axes:
+    """
+    % of left choices from the trials with the fewest to the most low tones,
+    and the same for the high tones, in one plot (from
+    metrics.sound.choices_by_tone_counts, for one subject). A kind of tones
+    that the subject ignores gives a flat line.
+
+    Args:
+        legend: show which line is which kind of tones.
+        labels: axis labels (off for the small plots of a grid).
+    """
+    column_checker(table, required_columns={"tones", "group", "left"})
+    if ax is None:
+        ax = plt.gca()
+    n_groups = int(table["group"].max()) + 1 if len(table) else 5
+    ax.axhline(50, color=color("reference"), linewidth=0.8, linestyle="--", zorder=1)
+    for tones, name in TONE_NAMES.items():
+        rows = table[table["tones"] == tones].sort_values("group")
+        ax.plot(rows["group"], rows["left"], marker="o", markersize=4, color=color(f"{tones}_tones"), label=name)
+    ax.set_xticks([0, (n_groups - 1) / 2, n_groups - 1])
+    ax.set_xticklabels(["Fewest", "Usual", "Most"])
+    ax.set_xlim(-0.3, n_groups - 0.7)
+    if labels:
+        ax.set_xlabel("Number of tones")
+        ax.set_ylabel("Left choices (%)")
+    if legend and len(table):
+        ax.legend(frameon=False, fontsize="small")
+    return ax

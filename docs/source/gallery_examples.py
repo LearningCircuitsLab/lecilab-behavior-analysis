@@ -350,6 +350,23 @@ def psychometric_visual_example(trials):
 
 @example(
     "Choices and psychometric curves",
+    "Choices by number of tones",
+    "Left choices from the hard trials with the fewest to the most low tones, and high tones. Flat: not used.",
+)
+def tone_choices_example(trials):
+    from matplotlib import pyplot as plt
+
+    from lecilab_behavior_analysis.metrics.sound import choices_by_tone_counts
+    from lecilab_behavior_analysis.plots import choices_by_tone_counts_plot
+
+    table = choices_by_tone_counts(trials, difficulty="hard")  # all the hard cloud-of-tones trials
+    fig, ax = plt.subplots(figsize=(4, 3.5))
+    choices_by_tone_counts_plot(table, ax=ax)
+    return fig
+
+
+@example(
+    "Choices and psychometric curves",
     "Psychometric curve: cloud of tones",
     "Left choices against the evidence of the cloud of tones (6 bins), with a lapse logistic fit.",
 )
@@ -520,3 +537,14 @@ def stage_performance_example(cohort):
     from lecilab_behavior_analysis.reports import overview
 
     return overview.stage_performance_figure(cohort, bin_size=100)
+
+
+@example(
+    "Project overview",
+    "Choices by tones, each mouse",
+    "Left choices by the number of low and of high tones in the hard trials, a plot per mouse.",
+)
+def tone_choices_cohort_example(cohort):
+    from lecilab_behavior_analysis.reports import overview
+
+    return overview.tone_choices_figure(cohort)

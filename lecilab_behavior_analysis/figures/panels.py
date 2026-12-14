@@ -33,6 +33,7 @@ from lecilab_behavior_analysis.metrics.performance import (
     get_repeat_or_alternate_series,
     get_training_summary_matrix,
 )
+from lecilab_behavior_analysis.metrics.sound import choices_by_tone_counts
 from lecilab_behavior_analysis.metrics.timing import (
     adjust_trials_and_time_of_start_to_first_session,
     get_center_hold_df,
@@ -234,6 +235,19 @@ def engagement(data: FigureData, ax) -> None:
     ax.set_ylabel("Percentage of time (%)")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
     _date_axis(data, ax)
+
+
+TONE_NEEDS = {"stimulus_modality", "difficulty", "correct_side", "first_choice", "auditory_real_statistics"}
+
+
+@panel("tones plot", needs=TONE_NEEDS)
+def choices_by_tones(data: FigureData, ax) -> None:
+    """Left choices by the number of low and of high tones, in all the hard cloud-of-tones trials."""
+    table = choices_by_tone_counts(data.df, difficulty="hard")
+    if table.empty:
+        raise NotApplicable("Not enough hard cloud-of-tones trials")
+    plots.choices_by_tone_counts_plot(table, ax=ax)
+    title(ax, f"Choices by tones ({int(table['trials'].sum() / 2)} hard trials)")
 
 
 @panel("summary matrix plot", needs={"session", "difficulty", "correct", "correct_side", "date", "water"})
