@@ -77,3 +77,15 @@ def test_kernels_find_the_weights():
     time = temporal_kernel(df, levels)
     assert (time["high"][:5] > 0.25).all() and (time["low"][:5] < -0.25).all()  # 0.4 per tone
     assert time["high"][5:].abs().max() < 0.2
+
+
+def test_psychometric_fit_ignores_trials_without_a_choice():
+    from lecilab_behavior_analysis.models.psychometric import fit_lapse_logistic_independent
+
+    rng = np.random.default_rng(0)
+    x = rng.uniform(-1, 1, 500)
+    y = (rng.random(500) < 0.03 + 0.94 / (1 + np.exp(-5 * x))).astype(float)
+    y[10] = np.nan  # a trial without a side choice
+    _, (lapse_left, lapse_right, beta, x0) = fit_lapse_logistic_independent(x, y)
+    assert beta > 3  # the first guess is 1: a fit that did not move stays there
+    assert abs(x0) < 0.3

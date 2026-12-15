@@ -1,5 +1,7 @@
 """Psychometric curve: logistic with independent left and right lapses."""
 
+import warnings
+
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
@@ -15,6 +17,8 @@ def lapse_logistic_independent(params, x, y):
     lapse_right = np.clip(lapse_right, 0, 0.5)
     # Predicted probabilities
     p_left = lapse_left + (1 - lapse_left - lapse_right) / (1 + np.exp(-beta * (x - x0)))
+    # never exactly 0 or 1, or the log gives -inf and the fit stops
+    p_left = np.clip(p_left, 1e-9, 1 - 1e-9)
     # Negative log-likelihood
     nll = -np.sum(y * np.log(p_left) + (1 - y) * np.log(1 - p_left))
     return nll
@@ -32,17 +36,25 @@ def fit_lapse_logistic_independent(x, y, initial_params=None):
     Returns:
         tuple: Fitted parameters and the minimized negative log-likelihood.
     """
-    if isinstance(x, pd.Series):
-        x = x.values
-    if isinstance(y, pd.Series):
-        y = y.values
+    # trials without a choice (or without a stimulus value) are left out: a
+    # single NaN makes the likelihood NaN, and the fit stays at its first guess
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    keep = np.isfinite(x) & np.isfinite(y)
+    x, y = x[keep], y[keep]
 
-    if initial_params is None:
-        initial_params = [0.05, 0.05, 1, 0]  # Default initial values
-
-    result = minimize(
-        lapse_logistic_independent, initial_params, args=(x, y), bounds=[(0, 0.5), (0, 0.5), (None, None), (None, None)]
-    )
+    bounds = [(0, 0.5), (0, 0.5), (None, None), (None, None)]
+    if initial_params is not None:
+        starts = [initial_params]
+    else:
+        # several slopes, for stimuli on any scale (e.g. evidence from -1 to 1)
+        spread = np.std(x) if len(x) > 1 and np.std(x) > 0 else 1.0
+        starts = [[0.05, 0.05, slope / spread, np.median(x)] for slope in (0.5, 2, 8)]
+    fits = [minimize(lapse_logistic_independent, start, args=(x, y), bounds=bounds) for start in starts]
+    good = [f for f in fits if f.success and np.isfinite(f.fun)]
+    if not good:
+        warnings.warn("The psychometric fit did not converge; the curve may be wrong.", stacklevel=2)
+        good = [f for f in fits if np.isfinite(f.fun)] or fits
+    result = min(good, key=lambda f: f.fun)
 
     # Extract fitted parameters
     lapse_left, lapse_right, beta, x0 = result.x
