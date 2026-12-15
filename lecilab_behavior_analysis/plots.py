@@ -401,7 +401,8 @@ def psychometric_plot(df: pd.DataFrame, x, y, ax: plt.Axes = None,
                                    line_kwargs = None,
                                    valueType = 'discrete',
                                    bins = 6, 
-                                   log=True) -> plt.Axes:
+                                   log=True,
+                                   equal_bin_weight=False) -> plt.Axes:
     if ax is None:
         ax = plt.gca()
     default_point_kwargs = {
@@ -431,13 +432,14 @@ def psychometric_plot(df: pd.DataFrame, x, y, ax: plt.Axes = None,
 
     column_checker(df, required_columns={x, y})
     df_copy = df.copy(deep=True)
+    fit_x_col = x + "_fit"
     if valueType == 'discrete':
-        df_copy[x + "_fit"] = df_copy[x].copy()
+        df_copy[fit_x_col] = df_copy[x].copy()
         if 0 in df_copy[x].unique():
             # if there are 0s in the data, we need to add a small value to avoid log(0)
-            df_copy[x + "_fit"].replace(0, 0.0001, inplace=True)
+            df_copy[fit_x_col].replace(0, 0.0001, inplace=True)
         if log:
-            df_copy[x + "_fit"] = np.sign(df_copy[x + "_fit"]) * (np.log(abs(df_copy[x + "_fit"])).round(4))
+            df_copy[fit_x_col] = np.sign(df_copy[fit_x_col]) * (np.log(abs(df_copy[fit_x_col])).round(4))
             ax.set_xlabel("log_"+x)
         else:
             ax.set_xlabel(x)
@@ -448,18 +450,33 @@ def psychometric_plot(df: pd.DataFrame, x, y, ax: plt.Axes = None,
         bin_groups = pd.cut(df_copy[x], bins = nbins)
         labels = df_copy[x].groupby(bin_groups, observed=True).mean()
         bin_means = df_copy.groupby(bin_groups, observed=True)[x].mean()
-        df_copy[x + "_fit"] = bin_groups.map(bin_means).astype(float)
+        df_copy[fit_x_col] = bin_groups.map(bin_means).astype(float)
         ax.set_xlabel(x + " (binned)")
     sns.pointplot(
-        x=x + "_fit",
+        x=fit_x_col,
         y=y,
         data=df_copy,
         estimator=lambda x: np.mean(x),
         ax=ax,
         **point_kwargs
     )
-    xs = np.linspace(df_copy[x + "_fit"].min(), df_copy[x + "_fit"].max(), 100).reshape(-1, 1)
-    p_left, _ = utils.fit_lapse_logistic_independent(df_copy[x + "_fit"], df_copy[y])
+
+    fit_data = df_copy[[fit_x_col, y]].replace([np.inf, -np.inf], np.nan).dropna()
+    xs = np.linspace(df_copy[fit_x_col].min(), df_copy[fit_x_col].max(), 100).reshape(-1, 1)
+    if equal_bin_weight:
+        groups = fit_data.groupby(fit_x_col, observed=True)
+        n_min = int(groups.size().min())
+        rng = np.random.default_rng(42)
+        curves = []
+        for _ in range(100):
+            sample = groups.sample(n=n_min, replace=False, random_state=rng)
+
+            p, _ = utils.fit_lapse_logistic_independent(sample[fit_x_col], sample[y])
+            if np.isfinite(p).all():
+                curves.append(p.ravel())
+        p_left = np.mean(curves, axis=0)
+    else:
+        p_left, _ = utils.fit_lapse_logistic_independent(fit_data[fit_x_col], fit_data[y])
     ax.plot(xs, p_left, **line_kwargs)
     if y == "first_choice_numeric":
         ax.set_ylabel("P(Leftward Choices)")
