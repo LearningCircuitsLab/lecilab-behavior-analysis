@@ -36,7 +36,7 @@ def _simulated(n=6000, seed=0):
             "difficulty": "hard",
             "correct_side": side,
             "first_choice": choice,
-            "auditory_real_statistics": [_statistics(a, b) for a, b in zip(low, high)],
+            "auditory_real_statistics": [_statistics(int(a), int(b)) for a, b in zip(low, high)],
             "subject": "M1",
         }
     )
