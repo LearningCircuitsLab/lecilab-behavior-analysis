@@ -515,7 +515,6 @@ __all__ = [
     "last_days",
     "last_days_table",
     "problems_table",
-    "group_trials",
     "performance_over_trials_figure",
     "subject_colors",
     "last_hours",

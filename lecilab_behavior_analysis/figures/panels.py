@@ -296,7 +296,9 @@ def session_performance(data: FigureData, ax) -> None:
     blocks = get_performance_in_blocks(data.df, [hue] + (["difficulty"] if split else []), max_points=15)
     if split:
         together = get_performance_in_blocks(data.df, [], max_points=15)
-        plots.performance_blocks_plot(together, ax, color="0.8", linewidth=3, marker="", zorder=1, label="all", legend=False)
+        plots.performance_blocks_plot(
+            together, ax, legend=False, label="all", color="0.8", linewidth=3, marker="", zorder=1
+        )
     plots.performance_blocks_plot(blocks, ax, hue=hue)
     trial_numbers = performance_df(data)["total_trial"]
     for start in session_changes(data)[1:]:

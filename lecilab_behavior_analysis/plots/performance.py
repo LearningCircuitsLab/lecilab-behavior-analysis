@@ -150,7 +150,7 @@ def performance_blocks_plot(
             if hue != "current_training_stage":
                 line_color = difficulty_color(line_color, difficulty)
             else:  # the colours of the stages have a shade of their own
-                line_color = stage_difficulty_color(value, difficulty) or difficulty_color(line_color, difficulty)
+                line_color = stage_difficulty_color(str(value), difficulty) or difficulty_color(line_color, difficulty)
         ax.plot(line["total_trial"], line["performance"], **{"color": line_color, **style})
     if not any(line.get_gid() == "chance" for line in ax.lines):
         ax.axhline(50, linestyle="--", color=color("reference"), gid="chance")
