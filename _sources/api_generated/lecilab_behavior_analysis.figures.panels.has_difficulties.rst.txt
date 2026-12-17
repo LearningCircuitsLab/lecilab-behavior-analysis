@@ -1,0 +1,6 @@
+has\_difficulties
+=================
+
+.. currentmodule:: lecilab_behavior_analysis.figures.panels
+
+.. autofunction:: has_difficulties

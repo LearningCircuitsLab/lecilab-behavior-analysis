@@ -198,6 +198,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_by_decision_df.html">get_performance_by_decision_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_by_difficulty.html">get_performance_by_difficulty</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_by_trials_in_stage.html">get_performance_by_trials_in_stage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_in_blocks.html">get_performance_in_blocks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_through_trials.html">get_performance_through_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance.html">get_repeat_or_alternate_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series.html">get_repeat_or_alternate_series</a></li>
@@ -326,6 +327,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.performance.hue_colors.html">hue_colors</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.performance.number_of_correct_responses_plot.html">number_of_correct_responses_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.performance.partially_stacked_barplot.html">partially_stacked_barplot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.performance.performance_blocks_plot.html">performance_blocks_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.performance.performance_by_decision_plot.html">performance_by_decision_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.performance.performance_vs_trials_plot.html">performance_vs_trials_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.performance.repeat_or_alternate_performance_plot.html">repeat_or_alternate_performance_plot</a></li>
@@ -376,6 +378,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.figures.panels.html">panels</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.figures.panels.by_day.html">by_day</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.figures.panels.day_limits.html">day_limits</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.figures.panels.has_difficulties.html">has_difficulties</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.figures.panels.performance_df.html">performance_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.figures.panels.psychometric.html">psychometric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.figures.panels.session_changes.html">session_changes</a></li>
@@ -391,7 +394,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.overview.cohort_trials_and_performance_figure.html">cohort_trials_and_performance_figure</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.overview.daily_trials_and_performance.html">daily_trials_and_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.overview.failed_cells.html">failed_cells</a></li>
-<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.overview.group_trials.html">group_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.overview.last_days.html">last_days</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.overview.last_days_table.html">last_days_table</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.overview.last_hours.html">last_hours</a></li>
@@ -503,10 +505,17 @@ data-aria-dark="Switch to auto color mode">
 <section id="training-history-of-a-subject">
 <h2>Training history of a subject<a class="headerlink" href="#training-history-of-a-subject" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">figures.subject_progress(df,</span> <span class="pre">perf_window=100,</span> <span class="pre">events_df=None)</span></code>: calendar of
-trials, training times, performance, trials and water per day, performance
+trials, training times, performance by difficulty, trials and water per day, performance
 by trial type, bias, center port, reaction times and engagement (needs the
 events).</p>
 <p><img alt="Subject progress" src="_images/subject_progress.png"/></p>
+<p>The performance through the trials is drawn in blocks: each point is the mean
+of consecutive trials of the same stage and difficulty. The x axis has a
+fixed number of points, so the trials per point (in the title) adapt to the
+length of the data, with a minimum of 10, and a day and a year are
+equally readable
+(<code class="docutils literal notranslate"><span class="pre">metrics.performance.get_performance_in_blocks</span></code>). <code class="docutils literal notranslate"><span class="pre">perf_window</span></code> is only the
+rolling window of the repeat / alternate panel.</p>
 </section>
 <section id="summary-of-a-session">
 <h2>Summary of a session<a class="headerlink" href="#summary-of-a-session" title="Link to this heading">#</a></h2>
@@ -608,7 +617,7 @@ use several axes with <code class="docutils literal notranslate"><span class="pr
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=384b59ee"></script>
+      <script src="_static/documentation_options.js?v=43f0e729"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/shibuya.js?v=50760d75"></script></body>

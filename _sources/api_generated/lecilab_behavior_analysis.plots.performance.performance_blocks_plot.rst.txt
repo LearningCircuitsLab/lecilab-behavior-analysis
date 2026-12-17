@@ -1,0 +1,6 @@
+performance\_blocks\_plot
+=========================
+
+.. currentmodule:: lecilab_behavior_analysis.plots.performance
+
+.. autofunction:: performance_blocks_plot

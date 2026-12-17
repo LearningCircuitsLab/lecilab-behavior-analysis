@@ -1,0 +1,6 @@
+get\_performance\_in\_blocks
+============================
+
+.. currentmodule:: lecilab_behavior_analysis.metrics.performance
+
+.. autofunction:: get_performance_in_blocks

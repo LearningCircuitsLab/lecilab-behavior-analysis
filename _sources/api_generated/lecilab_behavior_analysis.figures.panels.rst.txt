@@ -18,6 +18,7 @@ panels
    
       by_day
       day_limits
+      has_difficulties
       performance_df
       psychometric
       session_changes

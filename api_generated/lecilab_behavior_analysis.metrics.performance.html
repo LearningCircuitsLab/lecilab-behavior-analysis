@@ -198,6 +198,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_decision_df.html">get_performance_by_decision_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_difficulty.html">get_performance_by_difficulty</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_trials_in_stage.html">get_performance_by_trials_in_stage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_in_blocks.html">get_performance_in_blocks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_through_trials.html">get_performance_through_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance.html">get_repeat_or_alternate_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series.html">get_repeat_or_alternate_series</a></li>
@@ -326,6 +327,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.hue_colors.html">hue_colors</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.number_of_correct_responses_plot.html">number_of_correct_responses_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.partially_stacked_barplot.html">partially_stacked_barplot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.performance_blocks_plot.html">performance_blocks_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.performance_by_decision_plot.html">performance_by_decision_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.performance_vs_trials_plot.html">performance_vs_trials_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.repeat_or_alternate_performance_plot.html">repeat_or_alternate_performance_plot</a></li>
@@ -376,6 +378,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.html">panels</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.by_day.html">by_day</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.day_limits.html">day_limits</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.has_difficulties.html">has_difficulties</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.performance_df.html">performance_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.psychometric.html">psychometric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.session_changes.html">session_changes</a></li>
@@ -391,7 +394,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.cohort_trials_and_performance_figure.html">cohort_trials_and_performance_figure</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.daily_trials_and_performance.html">daily_trials_and_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.failed_cells.html">failed_cells</a></li>
-<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.group_trials.html">group_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_days.html">last_days</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_days_table.html">last_days_table</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_hours.html">last_hours</a></li>
@@ -525,31 +527,34 @@ repeat or alternate, and the text summaries of a subject or session.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_trials_in_stage.html#lecilab_behavior_analysis.metrics.performance.get_performance_by_trials_in_stage" title="lecilab_behavior_analysis.metrics.performance.get_performance_by_trials_in_stage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_performance_by_trials_in_stage</span></code></a></p></td>
 <td><p>Performance of each subject against the number of trials it has done in each training stage, in bins of bin_size trials (trials of a stage it went back to are counted after the earlier ones).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_through_trials.html#lecilab_behavior_analysis.metrics.performance.get_performance_through_trials" title="lecilab_behavior_analysis.metrics.performance.get_performance_through_trials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_performance_through_trials</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_in_blocks.html#lecilab_behavior_analysis.metrics.performance.get_performance_in_blocks" title="lecilab_behavior_analysis.metrics.performance.get_performance_in_blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_performance_in_blocks</span></code></a></p></td>
+<td><p>Performance of one subject in blocks of consecutive trials of the same group (groupby, e.g. training stage and difficulty), to plot it through the trials.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_through_trials.html#lecilab_behavior_analysis.metrics.performance.get_performance_through_trials" title="lecilab_behavior_analysis.metrics.performance.get_performance_through_trials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_performance_through_trials</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance.html#lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance" title="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_repeat_or_alternate_performance</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance.html#lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance" title="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_repeat_or_alternate_performance</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series.html#lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series" title="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_repeat_or_alternate_series</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series.html#lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series" title="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_repeat_or_alternate_series</span></code></a></p></td>
 <td><p>Given a series of values, return a series of the same length with &quot;repeat&quot; or &quot;alternate&quot; depending on whether the value is the same as the previous one or not.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_session_number_of_trials.html#lecilab_behavior_analysis.metrics.performance.get_session_number_of_trials" title="lecilab_behavior_analysis.metrics.performance.get_session_number_of_trials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_session_number_of_trials</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_session_number_of_trials.html#lecilab_behavior_analysis.metrics.performance.get_session_number_of_trials" title="lecilab_behavior_analysis.metrics.performance.get_session_number_of_trials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_session_number_of_trials</span></code></a></p></td>
 <td><p>This method calculates the number of trials in a session.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_session_performance.html#lecilab_behavior_analysis.metrics.performance.get_session_performance" title="lecilab_behavior_analysis.metrics.performance.get_session_performance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_session_performance</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_session_performance.html#lecilab_behavior_analysis.metrics.performance.get_session_performance" title="lecilab_behavior_analysis.metrics.performance.get_session_performance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_session_performance</span></code></a></p></td>
 <td><p>This method calculates the performance of a session.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_text_from_subject_df.html#lecilab_behavior_analysis.metrics.performance.get_text_from_subject_df" title="lecilab_behavior_analysis.metrics.performance.get_text_from_subject_df"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_text_from_subject_df</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_text_from_subject_df.html#lecilab_behavior_analysis.metrics.performance.get_text_from_subject_df" title="lecilab_behavior_analysis.metrics.performance.get_text_from_subject_df"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_text_from_subject_df</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_text_from_subset_df.html#lecilab_behavior_analysis.metrics.performance.get_text_from_subset_df" title="lecilab_behavior_analysis.metrics.performance.get_text_from_subset_df"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_text_from_subset_df</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_text_from_subset_df.html#lecilab_behavior_analysis.metrics.performance.get_text_from_subset_df" title="lecilab_behavior_analysis.metrics.performance.get_text_from_subset_df"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_text_from_subset_df</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_training_summary_matrix.html#lecilab_behavior_analysis.metrics.performance.get_training_summary_matrix" title="lecilab_behavior_analysis.metrics.performance.get_training_summary_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_training_summary_matrix</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_training_summary_matrix.html#lecilab_behavior_analysis.metrics.performance.get_training_summary_matrix" title="lecilab_behavior_analysis.metrics.performance.get_training_summary_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_training_summary_matrix</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.repeat_or_alternate_series_comparison.html#lecilab_behavior_analysis.metrics.performance.repeat_or_alternate_series_comparison" title="lecilab_behavior_analysis.metrics.performance.repeat_or_alternate_series_comparison"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repeat_or_alternate_series_comparison</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.repeat_or_alternate_series_comparison.html#lecilab_behavior_analysis.metrics.performance.repeat_or_alternate_series_comparison" title="lecilab_behavior_analysis.metrics.performance.repeat_or_alternate_series_comparison"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repeat_or_alternate_series_comparison</span></code></a></p></td>
 <td><p>Given a series of values, return a series of the same length with &quot;repeat&quot; or &quot;alternate&quot; depending on whether the value is the same between the two series or not.</p></td>
 </tr>
 </tbody>
@@ -600,7 +605,7 @@ repeat or alternate, and the text summaries of a subject or session.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=384b59ee"></script>
+      <script src="../_static/documentation_options.js?v=43f0e729"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>

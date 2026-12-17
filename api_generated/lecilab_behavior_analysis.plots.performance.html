@@ -198,6 +198,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_decision_df.html">get_performance_by_decision_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_difficulty.html">get_performance_by_difficulty</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_by_trials_in_stage.html">get_performance_by_trials_in_stage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_in_blocks.html">get_performance_in_blocks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_through_trials.html">get_performance_through_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance.html">get_repeat_or_alternate_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series.html">get_repeat_or_alternate_series</a></li>
@@ -326,6 +327,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.hue_colors.html">hue_colors</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.number_of_correct_responses_plot.html">number_of_correct_responses_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.partially_stacked_barplot.html">partially_stacked_barplot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.performance_blocks_plot.html">performance_blocks_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.performance_by_decision_plot.html">performance_by_decision_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.performance_vs_trials_plot.html">performance_vs_trials_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.repeat_or_alternate_performance_plot.html">repeat_or_alternate_performance_plot</a></li>
@@ -376,6 +378,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.html">panels</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.by_day.html">by_day</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.day_limits.html">day_limits</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.has_difficulties.html">has_difficulties</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.performance_df.html">performance_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.psychometric.html">psychometric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.figures.panels.session_changes.html">session_changes</a></li>
@@ -391,7 +394,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.cohort_trials_and_performance_figure.html">cohort_trials_and_performance_figure</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.daily_trials_and_performance.html">daily_trials_and_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.failed_cells.html">failed_cells</a></li>
-<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.group_trials.html">group_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_days.html">last_days</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_days_table.html">last_days_table</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_hours.html">last_hours</a></li>
@@ -518,16 +520,19 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.partially_stacked_barplot.html#lecilab_behavior_analysis.plots.performance.partially_stacked_barplot" title="lecilab_behavior_analysis.plots.performance.partially_stacked_barplot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partially_stacked_barplot</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.performance_by_decision_plot.html#lecilab_behavior_analysis.plots.performance.performance_by_decision_plot" title="lecilab_behavior_analysis.plots.performance.performance_by_decision_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">performance_by_decision_plot</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.performance_blocks_plot.html#lecilab_behavior_analysis.plots.performance.performance_blocks_plot" title="lecilab_behavior_analysis.plots.performance.performance_blocks_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">performance_blocks_plot</span></code></a></p></td>
+<td><p>Performance against the number of trials, a point per block of trials (from get_performance_in_blocks) and a line per hue (training stage, modality...).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.performance_by_decision_plot.html#lecilab_behavior_analysis.plots.performance.performance_by_decision_plot" title="lecilab_behavior_analysis.plots.performance.performance_by_decision_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">performance_by_decision_plot</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.performance_vs_trials_plot.html#lecilab_behavior_analysis.plots.performance.performance_vs_trials_plot" title="lecilab_behavior_analysis.plots.performance.performance_vs_trials_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">performance_vs_trials_plot</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.performance_vs_trials_plot.html#lecilab_behavior_analysis.plots.performance.performance_vs_trials_plot" title="lecilab_behavior_analysis.plots.performance.performance_vs_trials_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">performance_vs_trials_plot</span></code></a></p></td>
 <td><p>Plot the performance vs the number of trials, coloured by hue (default: training stage, with the colours of the style; palette: a list or a dict of colours instead).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.repeat_or_alternate_performance_plot.html#lecilab_behavior_analysis.plots.performance.repeat_or_alternate_performance_plot" title="lecilab_behavior_analysis.plots.performance.repeat_or_alternate_performance_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repeat_or_alternate_performance_plot</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.repeat_or_alternate_performance_plot.html#lecilab_behavior_analysis.plots.performance.repeat_or_alternate_performance_plot" title="lecilab_behavior_analysis.plots.performance.repeat_or_alternate_performance_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repeat_or_alternate_performance_plot</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.side_correct_performance_plot.html#lecilab_behavior_analysis.plots.performance.side_correct_performance_plot" title="lecilab_behavior_analysis.plots.performance.side_correct_performance_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">side_correct_performance_plot</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.plots.performance.side_correct_performance_plot.html#lecilab_behavior_analysis.plots.performance.side_correct_performance_plot" title="lecilab_behavior_analysis.plots.performance.side_correct_performance_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">side_correct_performance_plot</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -578,7 +583,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=384b59ee"></script>
+      <script src="../_static/documentation_options.js?v=43f0e729"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>

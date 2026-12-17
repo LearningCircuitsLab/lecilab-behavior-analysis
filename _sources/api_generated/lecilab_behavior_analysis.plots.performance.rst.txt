@@ -20,6 +20,7 @@ performance
       hue_colors
       number_of_correct_responses_plot
       partially_stacked_barplot
+      performance_blocks_plot
       performance_by_decision_plot
       performance_vs_trials_plot
       repeat_or_alternate_performance_plot

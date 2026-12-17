@@ -198,6 +198,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_by_decision_df.html">get_performance_by_decision_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_by_difficulty.html">get_performance_by_difficulty</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_by_trials_in_stage.html">get_performance_by_trials_in_stage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_in_blocks.html">get_performance_in_blocks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_through_trials.html">get_performance_through_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance.html">get_repeat_or_alternate_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series.html">get_repeat_or_alternate_series</a></li>
@@ -326,6 +327,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.performance.hue_colors.html">hue_colors</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.performance.number_of_correct_responses_plot.html">number_of_correct_responses_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.performance.partially_stacked_barplot.html">partially_stacked_barplot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.performance.performance_blocks_plot.html">performance_blocks_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.performance.performance_by_decision_plot.html">performance_by_decision_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.performance.performance_vs_trials_plot.html">performance_vs_trials_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.performance.repeat_or_alternate_performance_plot.html">repeat_or_alternate_performance_plot</a></li>
@@ -376,6 +378,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.html">panels</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.by_day.html">by_day</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.day_limits.html">day_limits</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.has_difficulties.html">has_difficulties</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.performance_df.html">performance_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.psychometric.html">psychometric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.session_changes.html">session_changes</a></li>
@@ -391,7 +394,6 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.overview.cohort_trials_and_performance_figure.html">cohort_trials_and_performance_figure</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.overview.daily_trials_and_performance.html">daily_trials_and_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.overview.failed_cells.html">failed_cells</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.overview.group_trials.html">group_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.overview.last_days.html">last_days</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.overview.last_days_table.html">last_days_table</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.overview.last_hours.html">last_hours</a></li>
@@ -566,51 +568,53 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="95">
 </span><span data-line="96"><span class="sd">    Args:</span>
 </span><span data-line="97"><span class="sd">        df: trials of one subject (raw or already prepared).</span>
-</span><span data-line="98"><span class="sd">        perf_window: number of trials of the performance window.</span>
-</span><span data-line="99"><span class="sd">        events_df: events of the setup, for the engagement panel (optional).</span>
-</span><span data-line="100"><span class="sd">        summary_matrix_plot: add a row with the choices by difficulty per session.</span>
-</span><span data-line="101"><span class="sd">        style: "report", "publication", "full" or a Style (see style.py);</span>
-</span><span data-line="102"><span class="sd">            default: the active style.</span>
-</span><span data-line="103"><span class="sd">    """</span>
-</span><span data-line="104">    <span class="k">if</span> <span class="n">df</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-</span><span data-line="105">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The dataframe contains more than one subject: </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-</span><span data-line="106">    <span class="n">layout</span> <span class="o">=</span> <span class="n">SUBJECT_PROGRESS</span>
-</span><span data-line="107">    <span class="k">if</span> <span class="n">summary_matrix_plot</span><span class="p">:</span>
-</span><span data-line="108">        <span class="n">layout</span> <span class="o">=</span> <span class="n">Layout</span><span class="p">(</span>
-</span><span data-line="109">            <span class="n">rows</span><span class="o">=</span><span class="n">SUBJECT_PROGRESS</span><span class="o">.</span><span class="n">rows</span> <span class="o">+</span> <span class="p">[</span><span class="n">SUMMARY_MATRIX_ROW</span><span class="p">],</span> <span class="n">width</span><span class="o">=</span><span class="n">layout</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">layout</span><span class="o">.</span><span class="n">height</span> <span class="o">*</span> <span class="mf">1.25</span>
-</span><span data-line="110">        <span class="p">)</span>
-</span><span data-line="111">    <span class="n">data</span> <span class="o">=</span> <span class="n">FigureData</span><span class="p">(</span><span class="n">prepare</span><span class="p">(</span><span class="n">df</span><span class="p">),</span> <span class="n">perf_window</span><span class="o">=</span><span class="n">perf_window</span><span class="p">,</span> <span class="n">events_df</span><span class="o">=</span><span class="n">events_df</span><span class="p">)</span>
-</span><span data-line="112">    <span class="k">return</span> <span class="n">render</span><span class="p">(</span><span class="n">layout</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">style</span><span class="p">)</span></div>
+</span><span data-line="98"><span class="sd">        perf_window: trials of the rolling window of the repeat / alternate</span>
+</span><span data-line="99"><span class="sd">            panel (the performance panels adapt theirs to the number of trials).</span>
+</span><span data-line="100"><span class="sd">        events_df: events of the setup, for the engagement panel (optional).</span>
+</span><span data-line="101"><span class="sd">        summary_matrix_plot: add a row with the choices by difficulty per session.</span>
+</span><span data-line="102"><span class="sd">        style: "report", "publication", "full" or a Style (see style.py);</span>
+</span><span data-line="103"><span class="sd">            default: the active style.</span>
+</span><span data-line="104"><span class="sd">    """</span>
+</span><span data-line="105">    <span class="k">if</span> <span class="n">df</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="106">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The dataframe contains more than one subject: </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+</span><span data-line="107">    <span class="n">layout</span> <span class="o">=</span> <span class="n">SUBJECT_PROGRESS</span>
+</span><span data-line="108">    <span class="k">if</span> <span class="n">summary_matrix_plot</span><span class="p">:</span>
+</span><span data-line="109">        <span class="n">layout</span> <span class="o">=</span> <span class="n">Layout</span><span class="p">(</span>
+</span><span data-line="110">            <span class="n">rows</span><span class="o">=</span><span class="n">SUBJECT_PROGRESS</span><span class="o">.</span><span class="n">rows</span> <span class="o">+</span> <span class="p">[</span><span class="n">SUMMARY_MATRIX_ROW</span><span class="p">],</span> <span class="n">width</span><span class="o">=</span><span class="n">layout</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">layout</span><span class="o">.</span><span class="n">height</span> <span class="o">*</span> <span class="mf">1.25</span>
+</span><span data-line="111">        <span class="p">)</span>
+</span><span data-line="112">    <span class="n">data</span> <span class="o">=</span> <span class="n">FigureData</span><span class="p">(</span><span class="n">prepare</span><span class="p">(</span><span class="n">df</span><span class="p">),</span> <span class="n">perf_window</span><span class="o">=</span><span class="n">perf_window</span><span class="p">,</span> <span class="n">events_df</span><span class="o">=</span><span class="n">events_df</span><span class="p">)</span>
+</span><span data-line="113">    <span class="k">return</span> <span class="n">render</span><span class="p">(</span><span class="n">layout</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">style</span><span class="p">)</span></div>
 
-</span><span data-line="113">
 </span><span data-line="114">
+</span><span data-line="115">
 <div class="viewcode-block" id="session_summary">
 <a class="viewcode-back" href="../../../api_generated/lecilab_behavior_analysis.figures.layouts.session_summary.html#lecilab_behavior_analysis.figures.layouts.session_summary">[docs]</a>
-</span><span data-line="115"><span class="k">def</span><span class="w"> </span><span class="nf">session_summary</span><span class="p">(</span>
-</span><span data-line="116">    <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-</span><span data-line="117">    <span class="n">perf_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span><span class="p">,</span>
-</span><span data-line="118">    <span class="n">perf_hue</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="119">    <span class="n">width</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="120">    <span class="n">height</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="121">    <span class="n">style</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Style</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="122"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Figure</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">PanelProblem</span><span class="p">]]:</span>
-</span><span data-line="123"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="124"><span class="sd">    Summary of some trials of one subject, usually one day. Returns</span>
-</span><span data-line="125"><span class="sd">    (figure, panels that failed).</span>
-</span><span data-line="126">
-</span><span data-line="127"><span class="sd">    Args:</span>
-</span><span data-line="128"><span class="sd">        df: trials (raw or already prepared; a day of prepared data keeps the</span>
-</span><span data-line="129"><span class="sd">            trial numbers of the whole history).</span>
-</span><span data-line="130"><span class="sd">        perf_window: number of trials of the performance window.</span>
-</span><span data-line="131"><span class="sd">        perf_hue: column that colors the performance (default: training stage</span>
-</span><span data-line="132"><span class="sd">            if there are several, otherwise stimulus modality).</span>
-</span><span data-line="133"><span class="sd">        style: "report", "publication", "full" or a Style (see style.py);</span>
-</span><span data-line="134"><span class="sd">            default: the active style.</span>
-</span><span data-line="135"><span class="sd">    """</span>
-</span><span data-line="136">    <span class="n">prepared</span> <span class="o">=</span> <span class="n">prepare</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
-</span><span data-line="137">    <span class="n">data</span> <span class="o">=</span> <span class="n">FigureData</span><span class="p">(</span><span class="n">prepared</span><span class="p">,</span> <span class="n">perf_window</span><span class="o">=</span><span class="n">perf_window</span><span class="p">,</span> <span class="n">perf_hue</span><span class="o">=</span><span class="n">perf_hue</span><span class="p">)</span>
-</span><span data-line="138">    <span class="n">layout</span> <span class="o">=</span> <span class="n">session_summary_layout</span><span class="p">(</span><span class="n">session_modalities</span><span class="p">(</span><span class="n">prepared</span><span class="p">))</span>
-</span><span data-line="139">    <span class="k">return</span> <span class="n">render</span><span class="p">(</span><span class="n">layout</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">style</span><span class="p">)</span></div>
+</span><span data-line="116"><span class="k">def</span><span class="w"> </span><span class="nf">session_summary</span><span class="p">(</span>
+</span><span data-line="117">    <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+</span><span data-line="118">    <span class="n">perf_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span><span class="p">,</span>
+</span><span data-line="119">    <span class="n">perf_hue</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="120">    <span class="n">width</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="121">    <span class="n">height</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="122">    <span class="n">style</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Style</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="123"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Figure</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">PanelProblem</span><span class="p">]]:</span>
+</span><span data-line="124"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="125"><span class="sd">    Summary of some trials of one subject, usually one day. Returns</span>
+</span><span data-line="126"><span class="sd">    (figure, panels that failed).</span>
+</span><span data-line="127">
+</span><span data-line="128"><span class="sd">    Args:</span>
+</span><span data-line="129"><span class="sd">        df: trials (raw or already prepared; a day of prepared data keeps the</span>
+</span><span data-line="130"><span class="sd">            trial numbers of the whole history).</span>
+</span><span data-line="131"><span class="sd">        perf_window: trials of the rolling window of the repeat / alternate</span>
+</span><span data-line="132"><span class="sd">            panel (the performance panels adapt theirs to the number of trials).</span>
+</span><span data-line="133"><span class="sd">        perf_hue: column that colors the performance (default: training stage</span>
+</span><span data-line="134"><span class="sd">            if there are several, otherwise stimulus modality).</span>
+</span><span data-line="135"><span class="sd">        style: "report", "publication", "full" or a Style (see style.py);</span>
+</span><span data-line="136"><span class="sd">            default: the active style.</span>
+</span><span data-line="137"><span class="sd">    """</span>
+</span><span data-line="138">    <span class="n">prepared</span> <span class="o">=</span> <span class="n">prepare</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+</span><span data-line="139">    <span class="n">data</span> <span class="o">=</span> <span class="n">FigureData</span><span class="p">(</span><span class="n">prepared</span><span class="p">,</span> <span class="n">perf_window</span><span class="o">=</span><span class="n">perf_window</span><span class="p">,</span> <span class="n">perf_hue</span><span class="o">=</span><span class="n">perf_hue</span><span class="p">)</span>
+</span><span data-line="140">    <span class="n">layout</span> <span class="o">=</span> <span class="n">session_summary_layout</span><span class="p">(</span><span class="n">session_modalities</span><span class="p">(</span><span class="n">prepared</span><span class="p">))</span>
+</span><span data-line="141">    <span class="k">return</span> <span class="n">render</span><span class="p">(</span><span class="n">layout</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">style</span><span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -642,7 +646,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../../_static/documentation_options.js?v=384b59ee"></script>
+      <script src="../../../_static/documentation_options.js?v=43f0e729"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/shibuya.js?v=50760d75"></script></body>
