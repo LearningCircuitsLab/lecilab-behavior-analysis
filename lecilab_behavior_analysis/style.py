@@ -386,6 +386,16 @@ def _mix(colour: str, other: str, amount: float) -> str:
     return to_hex(tuple(c + (t - c) * amount for c, t in zip(rgb, target)))
 
 
+# easy trials are lighter and hard ones darker, in every plot
+DIFFICULTIES = ("easy", "medium", "hard")
+DIFFICULTY_SHADES = {"easy": ("white", 0.3), "medium": ("white", 0.0), "hard": ("black", 0.3)}
+
+
+def difficulty_color(base: str, difficulty: str) -> str:
+    """The colour base (of a modality, a mouse...), lighter for easy and darker for hard; other values: base."""
+    return _mix(base, *DIFFICULTY_SHADES.get(difficulty, ("white", 0.0)))
+
+
 STAGE_PATTERN = re.compile(r"^TwoAFC_(?P<modality>.+)_(?P<difficulty>easy|medium|hard)$")
 
 
@@ -407,12 +417,24 @@ def stage_color(stage: str) -> Optional[str]:
     match = STAGE_PATTERN.match(str(stage))
     if match and match["modality"] in palette.modalities:
         base = palette.modalities[match["modality"]]
-        return {
-            "easy": _mix(base, "white", 0.3),
-            "medium": base,
-            "hard": _mix(base, "black", 0.3),
-        }[match["difficulty"]]
+        if match["difficulty"] == "medium":
+            return base
+        return difficulty_color(base, match["difficulty"])
     return None
+
+
+def stage_difficulty_color(stage: str, difficulty: str) -> Optional[str]:
+    """
+    The colour of the trials of a difficulty in a training stage: the colour
+    of the modality of the stage, lighter for easy and darker for hard, so
+    that a stage with one difficulty keeps its own colour. The colour of the
+    stage if its modality is not known.
+    """
+    palette = current_style().palette
+    match = STAGE_PATTERN.match(str(stage))
+    if stage in palette.colors or not match or match["modality"] not in palette.modalities:
+        return stage_color(stage)
+    return difficulty_color(palette.modalities[match["modality"]], difficulty)
 
 
 def stage_colors(stages) -> Dict[str, str]:

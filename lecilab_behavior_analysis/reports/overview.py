@@ -17,7 +17,6 @@ from typing import Callable, Dict, List, Optional, Union
 
 import numpy as np
 import pandas as pd
-import plotly.express as px
 import plotly.graph_objects as go
 import seaborn as sns
 from matplotlib import pyplot as plt
@@ -34,7 +33,7 @@ from lecilab_behavior_analysis.metrics.occupancy import (
 )
 from lecilab_behavior_analysis.metrics.performance import (
     get_performance_by_trials_in_stage,
-    get_performance_through_trials,
+    get_performance_in_blocks,
 )
 from lecilab_behavior_analysis.metrics.sound import choices_by_tone_counts
 from lecilab_behavior_analysis.plots.choices import (
@@ -49,7 +48,18 @@ from lecilab_behavior_analysis.plots.occupancy import (
 )
 from lecilab_behavior_analysis.plots.training import format_date_axis, plot_table_from_df
 from lecilab_behavior_analysis.reports.tables import generate_tv_report
-from lecilab_behavior_analysis.style import Style, color, group_colors, shows, stage_colors, title, use_style
+from lecilab_behavior_analysis.style import (
+    DIFFICULTIES,
+    Style,
+    color,
+    difficulty_color,
+    group_colors,
+    shows,
+    stage_colors,
+    stage_difficulty_color,
+    title,
+    use_style,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -182,51 +192,69 @@ def problems_table(problems: Dict[str, List[PanelProblem]]) -> go.Figure:
 # ---------------------------------------------------------------------------
 # Figures
 # ---------------------------------------------------------------------------
-def group_trials(df: pd.DataFrame, column: str = "performance_w", max_points: int = 1000) -> pd.DataFrame:
-    """
-    At most max_points points per subject: consecutive trials are grouped
-    (as few per group as needed) and each group is one point, at the last
-    trial of the group (total_trial) with the mean of column.
-    Columns: subject, total_trial, column.
-    """
-    groups = []
-    for subject, trials in df.sort_values("total_trial").groupby("subject", sort=True):
-        trials = trials[["total_trial", column]].dropna()
-        if trials.empty:
-            continue
-        size = int(np.ceil(len(trials) / max_points))
-        group = np.arange(len(trials)) // size
-        points = trials.groupby(group).agg(total_trial=("total_trial", "last"), value=(column, "mean"))
-        points = points.rename(columns={"value": column})
-        points.insert(0, "subject", subject)
-        groups.append(points)
-    if not groups:
-        return pd.DataFrame(columns=["subject", "total_trial", column])
-    return pd.concat(groups, ignore_index=True)
-
-
 @never_raises("Performance over trials", "plotly")
-def performance_over_trials_figure(df: pd.DataFrame, window: int = 50, max_points: int = 1000) -> go.Figure:
+def performance_over_trials_figure(df: pd.DataFrame, max_points: int = 60, min_window: int = 50) -> go.Figure:
     """
-    Performance through the trials of every subject (interactive), with at
-    most max_points points per subject (see group_trials), so that the size
-    of the report does not grow with the number of trials.
+    Performance through the trials of every subject (interactive): a point per
+    block of trials, with about max_points points per line and at least
+    min_window trials in each (see get_performance_in_blocks), so that neither the noise nor the size of the
+    report grow with the number of trials. The trials of each point are shown
+    on hover. The buttons switch between one line per mouse and one per mouse
+    and difficulty (lighter: easy, darker: hard); click on a mouse in the
+    legend to hide it.
     """
-    if "performance_w" not in df.columns:
-        df = pd.concat(
-            [get_performance_through_trials(d, window=window) for _, d in df.groupby("subject")],
-            ignore_index=True,
+    colors = dict(zip(sorted(df["subject"].unique()), group_colors(max(df["subject"].nunique(), 1))))
+    fig = go.Figure()
+
+    def add(blocks, subject, name, line_color, visible):
+        if blocks.empty:
+            return
+        # an empty point after each segment, so that no line joins two periods far apart
+        blocks = blocks[["segment", "total_trial", "performance", "trials"]]
+        pieces = [part for _, segment in blocks.groupby("segment") for part in (segment, blocks.iloc[[0]] * np.nan)]
+        blocks = pd.concat(pieces[:-1])
+        fig.add_scatter(
+            x=blocks["total_trial"].round(),
+            y=blocks["performance"].round(1),
+            customdata=blocks["trials"],
+            hovertemplate="trial %{x}: %{y}% of %{customdata} trials",
+            name=name,
+            legendgroup=subject,
+            line={"color": line_color, "width": 1.5},
+            mode="lines",
+            visible=visible,
         )
-    points = group_trials(df, "performance_w", max_points)
-    points["performance_w"] = points["performance_w"].round(1)
-    fig = px.line(
-        points,
-        x="total_trial",
-        y="performance_w",
-        color="subject",
-        color_discrete_sequence=group_colors(max(points["subject"].nunique(), 1)),
-    )
-    fig.update_layout(xaxis_title="Trial", yaxis_title=f"Performance (%, window of {window} trials)")
+
+    for subject, trials in df.groupby("subject"):
+        add(get_performance_in_blocks(trials, [], max_points, min_window), subject, subject, colors[subject], True)
+    n_together = len(fig.data)
+    if "difficulty" in df.columns:
+        for subject, trials in df.groupby("subject"):
+            blocks = get_performance_in_blocks(trials, ["difficulty"], max_points, min_window)
+            for difficulty in DIFFICULTIES:
+                shade = difficulty_color(colors[subject], difficulty)
+                add(blocks[blocks["difficulty"] == difficulty], subject, f"{subject} {difficulty}", shade, False)
+    n_split = len(fig.data) - n_together
+    if n_split:
+        views = {"All trials": [True] * n_together + [False] * n_split}
+        views["By difficulty"] = [not v for v in views["All trials"]]
+        fig.update_layout(
+            updatemenus=[
+                {
+                    "type": "buttons",
+                    "direction": "right",
+                    "x": 0,
+                    "xanchor": "left",
+                    "y": 1.02,
+                    "yanchor": "bottom",
+                    "buttons": [
+                        {"label": label, "method": "update", "args": [{"visible": visible}]}
+                        for label, visible in views.items()
+                    ],
+                }
+            ]
+        )
+    fig.update_layout(xaxis_title="Trial", yaxis_title="Performance (%)", showlegend=True)
     return fig
 
 
@@ -412,10 +440,10 @@ def tone_choices_figure(
     return fig
 
 
-def daily_trials_and_performance(df: pd.DataFrame) -> pd.DataFrame:
-    """Trials, performance and misses of each subject per day and training stage."""
+def daily_trials_and_performance(df: pd.DataFrame, by_difficulty: bool = False) -> pd.DataFrame:
+    """Trials, performance and misses of each subject per day and training stage (and difficulty)."""
     df = df.assign(correct_numeric=_correct_numeric(df))
-    keys = ["subject", "year_month_day", "current_training_stage"]
+    keys = ["subject", "year_month_day", "current_training_stage"] + (["difficulty"] if by_difficulty else [])
     table = (
         df.groupby(keys)
         .agg(
@@ -434,21 +462,38 @@ def daily_trials_and_performance(df: pd.DataFrame) -> pd.DataFrame:
 def cohort_trials_and_performance_figure(df: pd.DataFrame, style: Optional[Union[str, Style]] = None) -> Figure:
     """
     Number of trials and performance per day of the whole cohort, by training
-    stage. style: see style.py (default: the active style).
+    stage; the performance also by difficulty (lighter: easy, darker: hard).
+    style: see style.py (default: the active style).
     """
     with use_style(style):
-        return _cohort_trials_and_performance(daily_trials_and_performance(df))
+        split = "difficulty" in df.columns
+        return _cohort_trials_and_performance(
+            daily_trials_and_performance(df), daily_trials_and_performance(df, by_difficulty=True) if split else None
+        )
 
 
-def _cohort_trials_and_performance(table: pd.DataFrame) -> Figure:
+def _cohort_trials_and_performance(table: pd.DataFrame, by_difficulty: Optional[pd.DataFrame] = None) -> Figure:
+    """table: a row per mouse, day and stage; by_difficulty: also per difficulty, for the performance."""
     fig, axs = plt.subplots(1, 2, figsize=(12, 3), layout="constrained")
     palette = stage_colors(pd.unique(table["current_training_stage"]))
     sns.lineplot(data=table, x="day", y="trials", hue="current_training_stage", palette=palette, ax=axs[0])
     title(axs[0], "Number of trials per day")
-    sns.lineplot(
-        data=table, x="day", y="correct", hue="current_training_stage", palette=palette, ax=axs[1], legend=False
+    if by_difficulty is None:
+        by_difficulty = table.assign(difficulty="")
+    lines = by_difficulty.assign(
+        line=by_difficulty["current_training_stage"] + " " + by_difficulty["difficulty"].fillna("").astype(str)
     )
-    title(axs[1], "Correct percentage per day")
+    pairs = lines[["line", "current_training_stage", "difficulty"]].drop_duplicates("line")
+    shades = {
+        line: (stage_difficulty_color(stage, difficulty) if difficulty in DIFFICULTIES else None) or palette[stage]
+        for line, stage, difficulty in pairs.itertuples(index=False)
+    }
+    sns.lineplot(data=lines, x="day", y="correct", hue="line", palette=shades, ax=axs[1], legend=False)
+    title(axs[1], "Correct percentage per day, by difficulty")
+    shown = [d for d in DIFFICULTIES if d in set(lines["difficulty"])]
+    if len(shown) > 1:
+        handles = [plt.Line2D([], [], color=difficulty_color(color("neutral"), d), label=d) for d in shown]
+        axs[1].legend(handles=handles, loc="lower right", ncols=len(handles), frameon=False, fontsize="small")
     for ax in axs:
         format_date_axis(ax)
         ax.spines[["top", "right"]].set_visible(False)

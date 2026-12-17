@@ -6,11 +6,19 @@ The images on this page are drawn from the sample data of the repository
 ## Training history of a subject
 
 `figures.subject_progress(df, perf_window=100, events_df=None)`: calendar of
-trials, training times, performance, trials and water per day, performance
+trials, training times, performance by difficulty, trials and water per day, performance
 by trial type, bias, center port, reaction times and engagement (needs the
 events).
 
 ![Subject progress](_static/examples/subject_progress.png)
+
+The performance through the trials is drawn in blocks: each point is the mean
+of consecutive trials of the same stage and difficulty. The x axis has a
+fixed number of points, so the trials per point (in the title) adapt to the
+length of the data, with a minimum of 10, and a day and a year are
+equally readable
+(`metrics.performance.get_performance_in_blocks`). `perf_window` is only the
+rolling window of the repeat / alternate panel.
 
 ## Summary of a session
 

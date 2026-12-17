@@ -1,5 +1,6 @@
 """Plots of performance: through trials, by side, repeat or alternate, by decision."""
 
+import numpy as np
 import pandas as pd
 import seaborn as sns
 from matplotlib import pyplot as plt
@@ -8,7 +9,16 @@ from matplotlib.patches import Patch
 
 import lecilab_behavior_analysis.data_format_changes as dfc
 from lecilab_behavior_analysis.common import column_checker
-from lecilab_behavior_analysis.style import color, group_colors, modality_color, shows, stage_colors
+from lecilab_behavior_analysis.style import (
+    DIFFICULTIES,
+    color,
+    difficulty_color,
+    group_colors,
+    modality_color,
+    shows,
+    stage_colors,
+    stage_difficulty_color,
+)
 
 
 def hue_colors(values, hue: str) -> dict:
@@ -111,6 +121,53 @@ def performance_vs_trials_plot(df: pd.DataFrame, ax: plt.Axes = None, **kwargs) 
             if legend:
                 legend.remove()
 
+    return ax
+
+
+def performance_blocks_plot(
+    df: pd.DataFrame, ax: plt.Axes = None, hue: str = "current_training_stage", legend=True, **kwargs
+) -> plt.Axes:
+    """
+    Performance against the number of trials, a point per block of trials
+    (from get_performance_in_blocks) and a line per hue (training stage,
+    modality...). If the blocks are also split by difficulty, a line for each:
+    the colour of the hue, lighter for easy and darker for hard.
+    legend: True, False, or "difficulty" (without the values of hue, if they
+    are in the legend of another panel). kwargs: for the lines (e.g. color, to
+    use a single one; linewidth, marker, label).
+    """
+    column_checker(df, required_columns={"total_trial", "performance", "segment"})
+    if ax is None:
+        ax = plt.gca()
+    keys = [c for c in (hue, "difficulty") if c in df.columns]
+    base = hue_colors(df[hue], hue) if hue in df.columns else {}
+    style = {"linewidth": 1.2, "marker": "o", "markersize": 2.5, **kwargs}
+    for _, line in df.groupby(keys + ["segment"], sort=False):
+        value = line[hue].iloc[0] if hue in df.columns else None
+        line_color = base.get(value, color("neutral"))
+        if "difficulty" in df.columns:
+            difficulty = line["difficulty"].iloc[0]
+            if hue != "current_training_stage":
+                line_color = difficulty_color(line_color, difficulty)
+            else:  # the colours of the stages have a shade of their own
+                line_color = stage_difficulty_color(value, difficulty) or difficulty_color(line_color, difficulty)
+        ax.plot(line["total_trial"], line["performance"], **{"color": line_color, **style})
+    if not any(line.get_gid() == "chance" for line in ax.lines):
+        ax.axhline(50, linestyle="--", color=color("reference"), gid="chance")
+    ax.set_xlabel("Trial number")
+    ax.set_ylabel("Performance")
+    ax.spines[["top", "right"]].set_visible(False)
+    if legend:
+        handles = [line for line in ax.lines if not line.get_label().startswith("_")][:1]
+        if len(base) > 1 and legend != "difficulty":
+            handles += [Line2D([], [], color=c, label=v) for v, c in base.items()]
+        shown = [d for d in DIFFICULTIES if "difficulty" in df.columns and d in set(df["difficulty"])]
+        if len(shown) > 1:
+            handles += [Line2D([], [], color=difficulty_color(color("neutral"), d), label=d) for d in shown]
+        if handles:
+            lowest = min([50, *(y for line in ax.lines for y in line.get_ydata())])
+            ax.set_ylim(lowest - 8 * (1 + int(np.ceil(len(handles) / 4))), 103)  # room for the legend
+            ax.legend(handles=handles, loc="lower right", ncols=min(len(handles), 4), fontsize="small", frameon=False)
     return ax
 
 

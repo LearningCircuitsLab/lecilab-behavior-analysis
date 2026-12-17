@@ -95,7 +95,8 @@ def subject_progress(
 
     Args:
         df: trials of one subject (raw or already prepared).
-        perf_window: number of trials of the performance window.
+        perf_window: trials of the rolling window of the repeat / alternate
+            panel (the performance panels adapt theirs to the number of trials).
         events_df: events of the setup, for the engagement panel (optional).
         summary_matrix_plot: add a row with the choices by difficulty per session.
         style: "report", "publication", "full" or a Style (see style.py);
@@ -127,7 +128,8 @@ def session_summary(
     Args:
         df: trials (raw or already prepared; a day of prepared data keeps the
             trial numbers of the whole history).
-        perf_window: number of trials of the performance window.
+        perf_window: trials of the rolling window of the repeat / alternate
+            panel (the performance panels adapt theirs to the number of trials).
         perf_hue: column that colors the performance (default: training stage
             if there are several, otherwise stimulus modality).
         style: "report", "publication", "full" or a Style (see style.py);

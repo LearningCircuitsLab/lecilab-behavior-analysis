@@ -1,11 +1,14 @@
 """Report helpers return a figure and never raise."""
 
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+import pytest
 from matplotlib.figure import Figure
 
 import lecilab_behavior_analysis.reports.overview as overview
 from lecilab_behavior_analysis.figures.render import PanelProblem
+from lecilab_behavior_analysis.metrics.performance import get_performance_in_blocks
 
 
 def test_tables(prepared_trials):
@@ -65,14 +68,65 @@ def test_tv_report_without_logs():
     assert overview.failed_cells() == []
 
 
-def test_performance_over_trials_has_at_most_1000_points_per_subject(prepared_trials):
+def test_performance_over_trials_is_one_line_per_mouse_or_difficulty(prepared_trials):
     many = pd.concat([prepared_trials.assign(subject="A"), prepared_trials.head(300).assign(subject="B")])
-    assert len(prepared_trials) > 1100
-    points = overview.group_trials(many, "performance_w", max_points=1000)
-    counts = points.groupby("subject").size()
-    with_value = many.dropna(subset=["performance_w"]).groupby("subject").size()
-    assert with_value["A"] > 1000 and counts["A"] <= 1000  # A is grouped
-    assert counts["B"] == with_value["B"]  # B has fewer trials: not grouped
-    assert points.groupby("subject")["total_trial"].max()["A"] == many[many.subject == "A"]["total_trial"].max()
     fig = overview.performance_over_trials_figure(many)
-    assert sum(len(trace.x) for trace in fig.data) == len(points)
+    shown = [trace for trace in fig.data if trace.visible is True]
+    assert [trace.name for trace in shown] == ["A", "B"]
+    assert all(1 < len(trace.x) <= 61 for trace in shown)
+    assert sum(shown[0].customdata) == len(prepared_trials)  # every trial is in one point
+    split = [trace for trace in fig.data if trace.visible is False]
+    assert {trace.name for trace in split} >= {"A easy", "A hard"}
+    together, by_difficulty = (button.args[0]["visible"] for button in fig.layout.updatemenus[0].buttons)
+    assert all(a != b for a, b in zip(together, by_difficulty))
+
+
+def test_performance_over_trials_does_not_join_periods_far_apart():
+    df = pd.concat([_trials(400), _trials(4000, "other", 401).assign(difficulty="easy"), _trials(400, first=4401)])
+    fig = overview.performance_over_trials_figure(df)
+    hard = next(trace for trace in fig.data if trace.name == "A hard")
+    easy = next(trace for trace in fig.data if trace.name == "A easy")
+    assert np.isnan(hard.y.astype(float)).sum() == 1 and not np.isnan(easy.y.astype(float)).any()
+    assert all(len(trace.x) <= 62 for trace in fig.data)
+
+
+def _trials(n, stage="TwoAFC_auditory-cot_hard", first=1):
+    return pd.DataFrame(
+        {
+            "subject": "A",
+            "session": 1,
+            "trial": range(first, first + n),
+            "total_trial": range(first, first + n),
+            "current_training_stage": stage,
+            "difficulty": ["easy", "hard"] * (n // 2),
+            "correct": [True, False] * (n // 2),
+        }
+    )
+
+
+def test_performance_blocks_use_only_their_own_trials():
+    blocks = get_performance_in_blocks(_trials(400))
+    assert blocks.groupby("difficulty")["performance"].unique().str[0].to_dict() == {"easy": 100, "hard": 0}
+    assert blocks["trials"].sum() == 400
+
+
+@pytest.mark.parametrize("n, window", [(40, 10), (800, 10), (8000, 100), (80000, 1000)])
+def test_performance_window_adapts_to_the_number_of_trials(n, window):
+    blocks = get_performance_in_blocks(_trials(n), max_points=40)
+    assert set(blocks["trials"]) == {window}
+    assert blocks.groupby("difficulty").size().max() <= 40
+    assert blocks["trials"].min() >= 10
+
+
+def test_performance_lines_stop_where_the_stage_stops():
+    df = pd.concat([_trials(400), _trials(4000, "other", 401), _trials(400, first=4401)])
+    blocks = get_performance_in_blocks(df)
+    stage = blocks[blocks["current_training_stage"] == "TwoAFC_auditory-cot_hard"]
+    assert stage["segment"].nunique() == 2
+    assert blocks[blocks["current_training_stage"] == "other"]["segment"].nunique() == 1
+
+
+def test_daily_performance_by_difficulty_keeps_every_trial(prepared_trials):
+    together = overview.daily_trials_and_performance(prepared_trials)
+    split = overview.daily_trials_and_performance(prepared_trials, by_difficulty=True)
+    assert split["trials"].sum() == together["trials"].sum()

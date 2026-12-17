@@ -28,6 +28,7 @@ from lecilab_behavior_analysis.metrics.engagement import add_engagement_column, 
 from lecilab_behavior_analysis.metrics.occupancy import get_occupancy_heatmap, get_start_and_end_of_sessions_df
 from lecilab_behavior_analysis.metrics.performance import (
     get_performance_by_decision_df,
+    get_performance_in_blocks,
     get_performance_through_trials,
     get_repeat_or_alternate_performance,
     get_repeat_or_alternate_series,
@@ -44,7 +45,7 @@ from lecilab_behavior_analysis.metrics.trial_events import (
     side_and_difficulty_to_numeric,
     transform_side_choice_to_numeric,
 )
-from lecilab_behavior_analysis.style import color, group_colors, title
+from lecilab_behavior_analysis.style import DIFFICULTIES, color, group_colors, title
 
 
 # ---------------------------------------------------------------------------
@@ -67,6 +68,18 @@ def performance_df(data: FigureData) -> pd.DataFrame:
         "performance",
         lambda: get_performance_through_trials(data.df, window=data.option("perf_window", 50)),
     )
+
+
+def has_difficulties(df: pd.DataFrame, at_least: int = 1) -> bool:
+    """Are there trials of (at least that many) known difficulties?"""
+    return "difficulty" in df.columns and len(set(df["difficulty"]) & set(DIFFICULTIES)) >= at_least
+
+
+def _performance_title(ax, blocks: pd.DataFrame) -> None:
+    if blocks.empty:
+        return title(ax, "Performance")
+    split = " by difficulty" if "difficulty" in blocks else ""
+    title(ax, f"Performance{split} (about {blocks['trials'].median():.0f} trials per point)")
 
 
 def session_changes(data: FigureData) -> pd.Index:
@@ -144,9 +157,10 @@ def trials_and_water(data: FigureData, ax) -> None:
 
 @panel("performance plot", needs={"session", "trial", "correct", "subject", "current_training_stage"})
 def subject_performance(data: FigureData, ax) -> None:
-    df = performance_df(data)
-    plots.performance_vs_trials_plot(df, ax=ax, legend=False)
-    title(ax, f"Performance (window of {data.option('perf_window', 50)} trials)")
+    by = ["current_training_stage"] + (["difficulty"] if has_difficulties(data.df) else [])
+    blocks = get_performance_in_blocks(data.df, by)
+    plots.performance_blocks_plot(blocks, ax=ax, legend="difficulty" if "difficulty" in by else False)
+    _performance_title(ax, blocks)
 
 
 @panel("performance-by-decision plot", needs={"correct_side", "correct", "total_trial", "subject"})
@@ -276,10 +290,18 @@ def _performance_hue(data: FigureData) -> str:
     "performance plot", needs={"session", "trial", "correct", "subject", "current_training_stage", "stimulus_modality"}
 )
 def session_performance(data: FigureData, ax) -> None:
-    plots.performance_vs_trials_plot(
-        performance_df(data), ax, legend=True, session_changes=session_changes(data), hue=_performance_hue(data)
-    )
-    title(ax, f"Performance (window of {data.option('perf_window', 50)} trials)")
+    """All the trials in grey and, if there are several difficulties, a line for each."""
+    hue = _performance_hue(data)
+    split = has_difficulties(data.df, at_least=2)
+    blocks = get_performance_in_blocks(data.df, [hue] + (["difficulty"] if split else []), max_points=15)
+    if split:
+        together = get_performance_in_blocks(data.df, [], max_points=15)
+        plots.performance_blocks_plot(together, ax, color="0.8", linewidth=3, marker="", zorder=1, label="all", legend=False)
+    plots.performance_blocks_plot(blocks, ax, hue=hue)
+    trial_numbers = performance_df(data)["total_trial"]
+    for start in session_changes(data)[1:]:
+        ax.axvline(trial_numbers.loc[start], linestyle="--", color=color("reference"))
+    _performance_title(ax, blocks)
 
 
 @panel("correct responses plot", needs={"correct_side", "correct"})

@@ -20,7 +20,8 @@ def subject_progress_figure(df: pd.DataFrame, **kwargs) -> Figure:
     """
     Training history of one subject.
 
-    Keyword arguments: width, height, perf_window (default 50),
+    Keyword arguments: width, height, perf_window (default 50, only
+    for the repeat / alternate panel),
     summary_matrix_plot (default False), events_df (for the engagement panel).
     The panels that failed are listed in fig.panel_problems.
     """
@@ -39,7 +40,8 @@ def session_summary_figure(df: pd.DataFrame, **kwargs) -> plt.Figure:
     """
     Summary of some trials of one subject (usually one day).
 
-    Keyword arguments: width, height, perf_window (default 50), perf_hue.
+    Keyword arguments: width, height, perf_window (default 50, only
+    for the repeat / alternate panel), perf_hue.
     The panels that failed are listed in fig.panel_problems.
     """
     fig, _ = session_summary(

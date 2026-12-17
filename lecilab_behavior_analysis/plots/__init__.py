@@ -30,6 +30,7 @@ from lecilab_behavior_analysis.plots.occupancy import (
 )
 from lecilab_behavior_analysis.plots.performance import (
     performance_vs_trials_plot,
+    performance_blocks_plot,
     _correct_as_bool,
     number_of_correct_responses_plot,
     correct_left_and_right_plot,

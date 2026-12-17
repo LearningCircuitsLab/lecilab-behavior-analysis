@@ -153,6 +153,24 @@ def performance_example(trials, day, summary):
 
 @example(
     "Training history",
+    "Performance by difficulty",
+    "A point per block of trials, a line per stage and difficulty: lighter for easy, darker for hard. "
+    "The size of the blocks adapts to the number of trials.",
+)
+def performance_by_difficulty_example(trials, day, summary):
+    from matplotlib import pyplot as plt
+
+    from lecilab_behavior_analysis.metrics.performance import get_performance_in_blocks
+    from lecilab_behavior_analysis.plots import performance_blocks_plot
+
+    df = get_performance_in_blocks(trials)
+    fig, ax = plt.subplots(figsize=(8, 3))
+    performance_blocks_plot(df, ax=ax)
+    return fig
+
+
+@example(
+    "Training history",
     "Performance by trial type",
     "Performance in trials where the correct side repeats or alternates, and by side.",
 )
@@ -235,17 +253,19 @@ def training_matrix_example(trials, day, summary):
 # ---------------------------------------------------------------------------
 # One session
 # ---------------------------------------------------------------------------
-@example("One session", "Performance through the session", "Rolling performance, a dashed line at each session.")
+@example(
+    "One session",
+    "Performance through the session",
+    "A point per block of trials (at least 10), by difficulty if there are several.",
+)
 def session_performance_example(trials, day, summary):
     from matplotlib import pyplot as plt
 
-    from lecilab_behavior_analysis.metrics.performance import get_performance_through_trials
-    from lecilab_behavior_analysis.plots import performance_vs_trials_plot
+    from lecilab_behavior_analysis.figures import FigureData
+    from lecilab_behavior_analysis.figures.panels import session_performance
 
-    df = get_performance_through_trials(day, window=50)
-    starts = df[df["session"] != df["session"].shift(1)].index
     fig, ax = plt.subplots(figsize=(8, 3))
-    performance_vs_trials_plot(df, ax, legend=True, session_changes=starts, hue="current_training_stage")
+    session_performance(FigureData(day), ax)
     return fig
 
 

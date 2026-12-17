@@ -2,7 +2,7 @@
 repeat or alternate, and the text summaries of a subject or session.
 """
 
-from typing import Tuple
+from typing import Sequence, Tuple
 
 import numpy as np
 import pandas as pd
@@ -10,6 +10,7 @@ import pandas as pd
 import lecilab_behavior_analysis.data_format_changes as dfc
 from lecilab_behavior_analysis.common import column_checker
 from lecilab_behavior_analysis.metrics.trial_events import side_and_difficulty_to_numeric
+from lecilab_behavior_analysis.style import DIFFICULTIES
 
 
 def get_session_performance(df, session: int) -> float:
@@ -167,6 +168,58 @@ def get_performance_through_trials(df: pd.DataFrame, window: int = 25) -> pd.Dat
     df["performance_w"] = df.correct.apply(dfc.correct_as_number).rolling(window=window).mean() * 100
 
     return df
+
+
+def get_performance_in_blocks(
+    df: pd.DataFrame,
+    groupby: Sequence[str] = ("current_training_stage", "difficulty"),
+    max_points: int = 40,
+    min_window: int = 10,
+) -> pd.DataFrame:
+    """
+    Performance of one subject in blocks of consecutive trials of the same
+    group (groupby, e.g. training stage and difficulty), to plot it through
+    the trials. No trial is in two blocks.
+
+    The resolution of the x axis is fixed, and the window (trials per block)
+    adapts to it, so that the plot is readable with one session or with months
+    of them: the trials are split in max_points stretches, and every line gets
+    about one point in each, but never with fewer than min_window trials.
+
+    With "difficulty" in groupby, only the easy, medium and hard trials are
+    used (not e.g. habituation).
+
+    Returns a row per block: the columns of groupby, segment (a number that
+    changes when the group stops for a while, so that no line is drawn there),
+    total_trial (the middle of the block), performance (%) and trials.
+    """
+    groupby = list(groupby)
+    column_checker(df, required_columns={"session", "trial", "correct", *groupby})
+    if "subject" in df.columns and df["subject"].nunique() > 1:
+        raise ValueError("The dataframe should contain only one subject.")
+    df = df.sort_values(["session", "trial"])
+    if "total_trial" not in df.columns:
+        df["total_trial"] = np.arange(1, df.shape[0] + 1)
+    if "difficulty" in groupby:
+        df = df[df["difficulty"].isin(DIFFICULTIES)]
+    rows = []
+    # timeouts (correct = None) count as errors (see data_format_changes.py)
+    df = df.assign(correct=df["correct"].apply(dfc.correct_as_number).astype(float))
+    if len(df):
+        step = (df["total_trial"].max() - df["total_trial"].min() + 1) / max_points
+        pause = max(2 * step, 5 * min_window)
+        for values, group in df.groupby(groupby, sort=False) if groupby else [((), df)]:
+            segments = group["total_trial"].diff().gt(pause).cumsum()
+            for segment, part in group.groupby(segments):
+                if len(part) < min_window:
+                    continue
+                span = part["total_trial"].max() - part["total_trial"].min() + 1
+                points = max(min(round(span / step), len(part) // min_window), 1)
+                for block in np.array_split(np.arange(len(part)), points):
+                    trials = part.iloc[block]
+                    middle, performance = trials["total_trial"].mean(), trials["correct"].mean() * 100
+                    rows.append((*values, segment, middle, performance, len(block)))
+    return pd.DataFrame(rows, columns=[*groupby, "segment", "total_trial", "performance", "trials"])
 
 
 def get_repeat_or_alternate_performance(df_in: pd.DataFrame, window: int = 25) -> pd.DataFrame:
