@@ -2,7 +2,7 @@
 repeat or alternate, and the text summaries of a subject or session.
 """
 
-from typing import Sequence, Tuple
+from typing import Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
@@ -173,8 +173,8 @@ def get_performance_through_trials(df: pd.DataFrame, window: int = 25) -> pd.Dat
 def get_performance_in_blocks(
     df: pd.DataFrame,
     groupby: Sequence[str] = ("current_training_stage", "difficulty"),
-    max_points: int = 40,
-    min_window: int = 10,
+    max_points: int = 100,
+    min_window: int = 20,
 ) -> pd.DataFrame:
     """
     Performance of one subject in blocks of consecutive trials of the same
@@ -292,21 +292,34 @@ def get_training_summary_matrix(df: pd.DataFrame) -> Tuple[pd.DataFrame, dict]:
     return mat_df, session_info
 
 
-def get_performance_by_decision_df(df: pd.DataFrame, trial_group_size: int = 500) -> pd.DataFrame:
+def get_performance_by_decision_df(
+    df: pd.DataFrame, trial_group_size: Optional[int] = None, max_points: int = 100, min_window: int = 20
+) -> pd.DataFrame:
     """
-    Get the performance by decision dataframe.
+    Performance of one subject through the trials, by correct side and by
+    whether that side repeats or alternates: a row per group of trials, with
+    trial_group (the trial number), correct (%) and the kind of trial.
+
+    By default the groups adapt to the number of trials: up to max_points
+    along the x axis, with at least min_window trials of each kind in each
+    (see get_performance_in_blocks). With trial_group_size, groups of that
+    many consecutive trials.
     """
     # check that there is only one subject
     if df["subject"].nunique() > 1:
         raise ValueError("The dataframe should contain only one subject.")
     column_checker(df, required_columns={"correct_side", "repeat_or_alternate", "correct", "total_trial"})
-    # bin the data into groups of trial_group_size
-    df = df.copy()  # Create a copy to avoid SettingWithCopyWarning
-    df["trial_group"] = df["total_trial"] // trial_group_size * trial_group_size
-    # group by the trial group and calculate the mean of the correct column
-    df_binned = df.groupby(["correct_side", "repeat_or_alternate", "trial_group"])[["correct"]].mean().reset_index()
-    # performance in between 0 and 100
-    df_binned["correct"] = df_binned["correct"] * 100
+    kinds = ["correct_side", "repeat_or_alternate"]
+    if trial_group_size is None:
+        blocks = get_performance_in_blocks(df, kinds, max_points, min_window)
+        df_binned = blocks.rename(columns={"total_trial": "trial_group", "performance": "correct"})
+    else:
+        # bin the data into groups of trial_group_size
+        df = df.copy()  # Create a copy to avoid SettingWithCopyWarning
+        df["trial_group"] = df["total_trial"] // trial_group_size * trial_group_size
+        df_binned = df.groupby([*kinds, "trial_group"])[["correct"]].mean().reset_index()
+        # performance in between 0 and 100
+        df_binned["correct"] = df_binned["correct"] * 100
     # get the different combinations of correct side and repeat or alternate
     df_binned["correct_side_repeat_or_alternate"] = df_binned["correct_side"] + "_" + df_binned["repeat_or_alternate"]
     # get only the 4 combinations and remove nans etc

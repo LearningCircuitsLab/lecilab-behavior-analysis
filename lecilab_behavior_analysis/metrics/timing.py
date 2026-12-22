@@ -154,51 +154,116 @@ def _mean_and_cis(values: np.ndarray) -> tuple:
     return values.mean(), bottom, top
 
 
-def get_center_hold_df(df_in: pd.DataFrame) -> pd.DataFrame:
+def add_time_blocks(df_in: pd.DataFrame, max_points: int = 100, min_window: int = 10) -> pd.DataFrame:
     """
-    Per day: mean and 5-95 percentiles of the number of center pokes per trial
-    and of the duration of those pokes. Uses port2_holds if it is already there.
+    Groups the trials of one subject in blocks, to plot something against the
+    date with a resolution that adapts to the data (as
+    metrics.performance.get_performance_in_blocks does against the trials):
+    the time from the first to the last trial is split in max_points
+    stretches, and stretches with fewer than min_window trials are joined to
+    the next ones. So a few days are seen within the day, and a long training
+    in about max_points points.
+
+    Needs date (the start of each session); uses TRIAL_START, if it is there,
+    for the time of each trial within its session.
+
+    Adds:
+        time: when the trial started (datetime).
+        segment: a number that changes after days without data. No block is
+            on both sides of them (one shorter than min_window can be left).
+        block: the number of the block.
     """
-    column_checker(df_in, required_columns={"year_month_day"})
+    column_checker(df_in, required_columns={"date"})
+    df = df_in.copy()
+    df["time"] = pd.to_datetime(df["date"])
+    if "TRIAL_START" in df.columns:
+        start = pd.to_numeric(df["TRIAL_START"], errors="coerce")
+        within = start - start.groupby(df["time"]).transform("min")
+        df["time"] += pd.to_timedelta(within.fillna(0), unit="s")
+    df = df.sort_values("time", kind="stable")
+    if df.empty:
+        return df.assign(segment=pd.Series(dtype=int), block=pd.Series(dtype=int))
+    step = (df["time"].max() - df["time"].min()) / max_points
+    pause = max(np.ceil(step / pd.Timedelta(days=1)), 1)
+    df["segment"] = df["time"].dt.normalize().diff().dt.days.gt(pause).cumsum()
+    stretch = (df["time"] - df["time"].min()) // step if step > pd.Timedelta(0) else pd.Series(0, index=df.index)
+    blocks, block = [], 0
+    for _, sizes in stretch.groupby([df["segment"], stretch]).size().groupby(level=0):
+        in_block, first = 0, block
+        numbers = []
+        for size in sizes:
+            if in_block >= min_window:
+                block, in_block = block + 1, 0
+            numbers.append(block)
+            in_block += size
+        if in_block < min_window and block > first:  # the rest, with the block before
+            numbers = [min(number, block - 1) for number in numbers]
+            block -= 1
+        blocks.extend(np.repeat(numbers, sizes.to_numpy()))
+        block += 1
+    df["block"] = blocks
+    return df
+
+
+def add_block_times(table: pd.DataFrame, blocks: pd.DataFrame) -> pd.DataFrame:
+    """Adds to a table with a row per block its segment and its time (the mean of its trials), from add_time_blocks."""
+    times = blocks.groupby("block").agg(segment=("segment", "first"), time=("time", "mean"))
+    return table.merge(times, left_on="block", right_index=True)
+
+
+def get_center_hold_df(df_in: pd.DataFrame, by: str = "year_month_day") -> pd.DataFrame:
+    """
+    Per day (or another column: by="block", see add_time_blocks): mean and
+    5-95 percentiles of the number of center pokes per trial and of the
+    duration of those pokes, and required_hold, the mean of the holding time
+    that the task required (NaN if it was not saved, e.g. in habituation).
+    Uses port2_holds if it is already there.
+    """
+    column_checker(df_in, required_columns={by})
     df = df_in if "port2_holds" in df_in.columns else add_port_holds(df_in, 2)
     rows = []
-    for day, holds in df.groupby("year_month_day", sort=True)["port2_holds"]:
-        holds = list(holds)
+    required = pd.Series(np.nan, index=df.index)
+    if "holding_time" in df.columns:
+        required = pd.to_numeric(df["holding_time"], errors="coerce")
+    for day, group in df.groupby(by, sort=True):
+        holds = list(group["port2_holds"])
         n_mean, n_bot, n_top = _mean_and_cis([len(h) for h in holds])
         flat = np.concatenate([np.asarray(h, dtype=float) for h in holds]) if holds else np.array([])
         s_mean, s_bot, s_top = _mean_and_cis(flat)
         rows.append(
             {
-                "year_month_day": day,
+                by: day,
                 "number_of_pokes_mean": n_mean,
                 "number_of_pokes_bot95": n_bot,
                 "number_of_pokes_top95": n_top,
                 "hold_time_mean": s_mean,
                 "hold_time_bot95": s_bot,
                 "hold_time_top95": s_top,
+                "required_hold": required[group.index].mean(),
             }
         )
     return pd.DataFrame(rows)
 
 
-def get_reaction_times_by_date_df(df_in: pd.DataFrame) -> pd.DataFrame:
+def get_reaction_times_by_date_df(df_in: pd.DataFrame, by: str = "year_month_day") -> pd.DataFrame:
     """
-    Per day: mean and 5-95 percentiles of the reaction time and of the time
-    between trials. Uses those columns if they are already there.
+    Per day (or another column: by="block", see add_time_blocks): mean and
+    5-95 percentiles of the reaction time and of the time between trials.
+    Uses those columns if they are already there.
     """
-    column_checker(df_in, required_columns={"year_month_day"})
+    column_checker(df_in, required_columns={by})
     df = df_in
     if "time_between_trials" not in df.columns:
         df = add_time_between_trials(df)
     if "reaction_time" not in df.columns:
         df = add_reaction_time(df)
     rows = []
-    for day, group in df.groupby("year_month_day", sort=True):
+    for day, group in df.groupby(by, sort=True):
         rt = _mean_and_cis(group["reaction_time"].to_numpy(dtype=float))
         tbt = _mean_and_cis(group["time_between_trials"].to_numpy(dtype=float))
         rows.append(
             {
-                "year_month_day": day,
+                by: day,
                 "reaction_time_mean": rt[0],
                 "reaction_time_bot95": rt[1],
                 "reaction_time_top95": rt[2],

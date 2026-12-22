@@ -36,6 +36,8 @@ from lecilab_behavior_analysis.metrics.performance import (
 )
 from lecilab_behavior_analysis.metrics.sound import choices_by_tone_counts
 from lecilab_behavior_analysis.metrics.timing import (
+    add_block_times,
+    add_time_blocks,
     adjust_trials_and_time_of_start_to_first_session,
     get_center_hold_df,
     get_reaction_times_by_date_df,
@@ -90,6 +92,20 @@ def session_changes(data: FigureData) -> pd.Index:
         return df[df.session != df.session.shift(1)].index
 
     return data.cached("session_changes", compute)
+
+
+def time_blocks(data: FigureData) -> pd.DataFrame:
+    """The trials with their block (see add_time_blocks): about 100 points along the dates, of at least 10 trials."""
+    return data.cached("time_blocks", lambda: add_time_blocks(data.df))
+
+
+def on_date_axis(table: pd.DataFrame, blocks: pd.DataFrame) -> pd.DataFrame:
+    """
+    A table with a row per block, with its time on the "by day" axes: the tick
+    of a day is in the middle of it, as the bars of the trials per day are.
+    """
+    table = add_block_times(table, blocks)
+    return table.assign(time=table["time"] - pd.Timedelta(hours=12))
 
 
 def by_day(df: pd.DataFrame) -> pd.DataFrame:
@@ -198,29 +214,37 @@ def win_stay_lose_switch_evolution(data: FigureData, ax) -> None:
     title(ax, "Win-stay / lose-switch")
 
 
-@panel("center hold plot", needs={"year_month_day", "port2_holds"})
+@panel("center hold plot", needs={"year_month_day", "date", "port2_holds"})
 def center_holds(data: FigureData, ax) -> None:
-    daily = by_day(get_center_hold_df(data.df))
+    """Center pokes per trial and their duration, with the holding time the task required (dashed)."""
+    blocks = time_blocks(data)
+    holds = on_date_axis(get_center_hold_df(blocks, by="block"), blocks)
     plots.mean_and_ci_by_day_plot(
-        daily, "number_of_pokes", ax=ax, color=color("center_pokes"), label="center pokes per trial"
+        holds, "number_of_pokes", ax=ax, color=color("center_pokes"), label="center pokes per trial"
     )
     ax2 = ax.twinx()
     ax2.spines["right"].set_visible(True)
-    plots.mean_and_ci_by_day_plot(daily, "hold_time", ax=ax2, color=color("center_hold"), label="center hold time (s)")
+    plots.mean_and_ci_by_day_plot(holds, "hold_time", ax=ax2, color=color("center_hold"), label="center hold time (s)")
+    if holds["required_hold"].notna().any():
+        plots.line_with_pauses_plot(
+            holds, "required_hold", ax2, color("highlight"), label="required", linestyle="--", linewidth=1.3
+        )
+        ax2.legend(loc="upper right", fontsize="small", frameon=False)
     _date_axis(data, ax)
     title(ax, "Center port")
 
 
-@panel("reaction time plot", needs={"year_month_day", "reaction_time", "time_between_trials"})
+@panel("reaction time plot", needs={"year_month_day", "date", "reaction_time", "time_between_trials"})
 def reaction_times_by_day(data: FigureData, ax) -> None:
-    daily = by_day(get_reaction_times_by_date_df(data.df))
+    blocks = time_blocks(data)
+    times = on_date_axis(get_reaction_times_by_date_df(blocks, by="block"), blocks)
     plots.mean_and_ci_by_day_plot(
-        daily, "reaction_time", ax=ax, color=color("reaction_time"), ylog=True, label="reaction time (s)"
+        times, "reaction_time", ax=ax, color=color("reaction_time"), ylog=True, label="reaction time (s)"
     )
     ax2 = ax.twinx()
     ax2.spines["right"].set_visible(True)
     plots.mean_and_ci_by_day_plot(
-        daily,
+        times,
         "time_between_trials",
         ax=ax2,
         color=color("time_between_trials"),
@@ -240,12 +264,16 @@ def engagement(data: FigureData, ax) -> None:
     usage = get_box_usage_df(df, events_df, verbose=False)
     if usage.empty:
         raise NotApplicable("No session ends found in the events")
-    usage["day"] = pd.to_datetime(pd.to_datetime(usage["date"]).dt.strftime("%Y-%m-%d"))
+    # about 100 points along the dates, each the mean of one or more sessions
+    sessions = add_time_blocks(usage[["date"]].drop_duplicates(), min_window=1)
+    usage = usage.merge(sessions[["date", "block"]], on="date")
     hue_order = ["engaged_time", "disengaged_time", "time_to_complete_first_trial", "time_to_exit_box"]
     for time_type, line_color in zip(hue_order, group_colors(len(hue_order))):
-        rows = usage[usage["time_type"] == time_type].groupby("day")["percentage_of_time"].mean()
-        rows = rows.asfreq("D") if len(rows) else rows  # break the line over days without data
-        ax.plot(rows.index, rows.values, label=time_type.replace("_", " "), color=line_color)
+        rows = usage[usage["time_type"] == time_type].groupby("block")["percentage_of_time"].mean().reset_index()
+        label = time_type.replace("_", " ")
+        plots.line_with_pauses_plot(
+            on_date_axis(rows, sessions), "percentage_of_time", ax, line_color, label=label, linewidth=1.2
+        )
     ax.set_ylabel("Percentage of time (%)")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
     _date_axis(data, ax)
@@ -293,9 +321,9 @@ def session_performance(data: FigureData, ax) -> None:
     """All the trials in grey and, if there are several difficulties, a line for each."""
     hue = _performance_hue(data)
     split = has_difficulties(data.df, at_least=2)
-    blocks = get_performance_in_blocks(data.df, [hue] + (["difficulty"] if split else []), max_points=15)
+    blocks = get_performance_in_blocks(data.df, [hue] + (["difficulty"] if split else []))
     if split:
-        together = get_performance_in_blocks(data.df, [], max_points=15)
+        together = get_performance_in_blocks(data.df, [])
         plots.performance_blocks_plot(
             together, ax, legend=False, label="all", color="0.8", linewidth=3, marker="", zorder=1
         )

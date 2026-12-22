@@ -175,6 +175,17 @@ def plot_port_holding_time_histogram(df: pd.DataFrame, port_number: int, ax: plt
         bins = 100
 
     sns.histplot(port_holds, ax=ax, bins=bins, color=color("neutral"), stat="probability", kde=True)
+    if port_number == 2 and "holding_time" in df.columns:
+        # the time the task required (it can grow within a session: the median, and a band for the range)
+        required = pd.to_numeric(df["holding_time"], errors="coerce").dropna()
+        if len(required):
+            middle, low, high = required.median(), required.min(), required.max()
+            label = f"required: {middle:.2f} s"
+            if high - low > 0.005:
+                ax.axvspan(low, high, color=color("center_hold"), alpha=0.15, linewidth=0)
+                label += f"\n({low:.2f} to {high:.2f} s)"
+            ax.axvline(middle, color=color("center_hold"), linestyle="--", linewidth=1.5, label=label)
+            ax.legend(loc="upper right", fontsize="small", frameon=False)
     ax.set_xlabel(f"Port{port_number} holding time (s)")
     ax.set_ylabel("Frequency")
     # remove the top and right spines
@@ -313,6 +324,26 @@ def plot_box_usage_by_date(df: pd.DataFrame, ax: plt.Axes = None, **kwargs) -> p
 # ---------------------------------------------------------------------------
 # Plots used by the figures (figures/panels.py)
 # ---------------------------------------------------------------------------
+def line_with_pauses_plot(
+    df: pd.DataFrame, y: str, ax: plt.Axes, color: str, x: str = "time", label: Optional[str] = None, **kwargs
+) -> plt.Axes:
+    """
+    y against x, solid within each segment (see metrics.timing.add_time_blocks)
+    and dotted (thinner, lighter) between them, over the days without data.
+    kwargs: for the solid lines.
+    """
+    column_checker(df, required_columns={x, y, "segment"})
+    df = df.dropna(subset=[y]).sort_values(x)
+    ax.plot(df[x], df[y], color=color, linewidth=1.0, linestyle=":", alpha=0.8)
+    # an empty point after each segment breaks the solid line
+    ends = df[df["segment"] != df["segment"].shift(-1)].assign(**{y: np.nan})
+    solid = pd.concat([df, ends]).sort_values(x, kind="stable")
+    ax.plot(solid[x], solid[y], **{"color": color, "linewidth": 1.5, "label": label, **kwargs})
+    if len(df) == 1:
+        ax.plot(df[x], df[y], color=color, marker="o", markersize=4, linestyle="none")
+    return ax
+
+
 def mean_and_ci_by_day_plot(
     daily: pd.DataFrame,
     item: str,
@@ -322,7 +353,8 @@ def mean_and_ci_by_day_plot(
     label: Optional[str] = None,
 ) -> plt.Axes:
     """
-    Mean (line) and 5-95 percentiles (shade) of item per day.
+    Mean (line) and 5-95 percentiles (shade) of item per day, or per block of
+    trials (with time and segment, from metrics.timing.add_block_times).
 
     The line is solid between consecutive days, and dotted (thinner, lighter)
     over days without data, so that every day is on the line, also a day
@@ -331,7 +363,8 @@ def mean_and_ci_by_day_plot(
 
     Args:
         daily: one row per day, with columns day (datetime), <item>_mean,
-            <item>_bot95 and <item>_top95.
+            <item>_bot95 and <item>_top95; or one row per block, with time and
+            segment instead of day.
         color: the colour of the line (default: the colour of item in the
             style, e.g. reaction_time, or the text colour).
     """
@@ -339,18 +372,14 @@ def mean_and_ci_by_day_plot(
 
     if color is None:
         color = style.current_style().palette.colors.get(item, style.color("text"))
-    column_checker(daily, required_columns={"day", f"{item}_mean", f"{item}_bot95", f"{item}_top95"})
-    daily = daily.sort_values("day")
-    daily = daily[~daily["day"].duplicated()].dropna(subset=[f"{item}_mean"])
-    days, mean = daily["day"], daily[f"{item}_mean"]
-    # every day with data, joined through the gaps
-    ax.plot(days, mean, color=color, linewidth=1.0, linestyle=":", alpha=0.8)
-    # solid only between consecutive days (a row per calendar day breaks the line over gaps)
-    calendar = daily.set_index("day").asfreq("D") if len(daily) else daily.set_index("day")
-    ax.plot(calendar.index, calendar[f"{item}_mean"], color=color, linewidth=1.5)
-    ax.fill_between(days, daily[f"{item}_bot95"], daily[f"{item}_top95"], color=color, alpha=0.2, linewidth=0)
-    if len(daily) == 1:
-        ax.plot(days, mean, color=color, marker="o", markersize=4, linestyle="none")
+    x = "time" if {"time", "segment"} <= set(daily.columns) else "day"
+    column_checker(daily, required_columns={x, f"{item}_mean", f"{item}_bot95", f"{item}_top95"})
+    daily = daily.sort_values(x).dropna(subset=[f"{item}_mean"])
+    if x == "day":
+        daily = daily[~daily["day"].duplicated()]
+        daily = daily.assign(segment=daily["day"].diff().dt.days.gt(1).cumsum())
+    line_with_pauses_plot(daily, f"{item}_mean", ax, color, x=x)
+    ax.fill_between(daily[x], daily[f"{item}_bot95"], daily[f"{item}_top95"], color=color, alpha=0.2, linewidth=0)
     ax.set_ylabel(label or item.replace("_", " "), color=color)
     if ylog:
         ax.set_yscale("log")

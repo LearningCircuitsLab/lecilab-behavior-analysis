@@ -193,7 +193,7 @@ def problems_table(problems: Dict[str, List[PanelProblem]]) -> go.Figure:
 # Figures
 # ---------------------------------------------------------------------------
 @never_raises("Performance over trials", "plotly")
-def performance_over_trials_figure(df: pd.DataFrame, max_points: int = 60, min_window: int = 50) -> go.Figure:
+def performance_over_trials_figure(df: pd.DataFrame, max_points: int = 100, min_window: int = 50) -> go.Figure:
     """
     Performance through the trials of every subject (interactive): a point per
     block of trials, with about max_points points per line and at least

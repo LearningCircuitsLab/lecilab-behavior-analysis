@@ -265,9 +265,8 @@ def test_mean_and_ci_by_day_shows_isolated_days():
     mean_and_ci_by_day_plot(daily, "x", ax=ax)
     through_gaps, solid = ax.get_lines()
     assert through_gaps.get_linestyle() == ":" and list(through_gaps.get_ydata()) == [1.0, 2.0, 3.0]
-    # solid between the 1st and 2nd only (one row per calendar day: NaN over the gap)
-    assert np.isfinite(np.asarray(solid.get_ydata(), dtype=float)).sum() == 3
-    assert np.isnan(np.asarray(solid.get_ydata(), dtype=float)).sum() == 7
+    # solid between the 1st and 2nd only (NaN over the gap)
+    assert np.isnan(np.asarray(solid.get_ydata(), dtype=float)).tolist() == [False, False, True, False, True]
     shade = ax.collections[0].get_paths()[0].vertices
     assert shade[:, 1].min() == 0.5 and shade[:, 1].max() == 3.5  # through the isolated day
     plt.close(fig)

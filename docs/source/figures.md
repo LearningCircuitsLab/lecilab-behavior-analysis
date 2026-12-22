@@ -15,9 +15,17 @@ events).
 The performance through the trials is drawn in blocks: each point is the mean
 of consecutive trials of the same stage and difficulty. The x axis has a
 fixed number of points, so the trials per point (in the title) adapt to the
-length of the data, with a minimum of 10, and a day and a year are
+length of the data, with a minimum of 20, and a day and a year are
 equally readable
-(`metrics.performance.get_performance_in_blocks`). `perf_window` is only the
+(`metrics.performance.get_performance_in_blocks`). There are about 100 points
+at most. The performance by trial type follows the same rule, and so do the
+plots against the date (center port, reaction times), whose blocks are
+stretches of time with at least 10 trials (`metrics.timing.add_time_blocks`): a few days are seen
+within the day, and the shades are the 5-95 percentiles of each block. In the
+engagement plot each point has at least one session.
+The dashed line of the center port is the holding time that the task required;
+in the summary of a session it is a vertical line on the histogram of the
+holds, with a band if it changed. `perf_window` is only the
 rolling window of the repeat / alternate panel.
 
 ## Summary of a session

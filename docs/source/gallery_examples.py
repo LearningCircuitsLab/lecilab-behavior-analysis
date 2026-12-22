@@ -193,19 +193,26 @@ def performance_by_decision_example(trials, day, summary):
     return fig
 
 
-@example("Training history", "Center port by day", "Center pokes per trial and center hold time, mean and 95% CI.")
+@example(
+    "Training history",
+    "Center port through training",
+    "Center pokes per trial and center hold time (mean and 5-95 percentiles), with the time the task required.",
+)
 def center_port_example(trials, day, summary):
     from matplotlib import pyplot as plt
 
-    from lecilab_behavior_analysis.metrics.timing import get_center_hold_df
-    from lecilab_behavior_analysis.plots import mean_and_ci_by_day_plot
+    from lecilab_behavior_analysis.metrics.timing import add_block_times, add_time_blocks, get_center_hold_df
+    from lecilab_behavior_analysis.plots import line_with_pauses_plot, mean_and_ci_by_day_plot
 
-    daily = get_center_hold_df(trials)
-    daily["day"] = pd.to_datetime(daily["year_month_day"])
+    # about 100 points along the dates (with by="year_month_day" and a day column, a point per day)
+    blocks = add_time_blocks(trials)
+    holds = add_block_times(get_center_hold_df(blocks, by="block"), blocks)
     fig, ax = plt.subplots(figsize=(8, 3))
-    mean_and_ci_by_day_plot(daily, "number_of_pokes", ax=ax, color="tab:green", label="center pokes per trial")
+    mean_and_ci_by_day_plot(holds, "number_of_pokes", ax=ax, color="tab:green", label="center pokes per trial")
     ax2 = ax.twinx()
-    mean_and_ci_by_day_plot(daily, "hold_time", ax=ax2, color="tab:red", label="center hold time (s)")
+    mean_and_ci_by_day_plot(holds, "hold_time", ax=ax2, color="tab:red", label="center hold time (s)")
+    line_with_pauses_plot(holds, "required_hold", ax2, "black", label="required", linestyle="--")
+    ax2.legend()
     return fig
 
 
@@ -516,7 +523,7 @@ def win_stay_lose_switch_points_example(trials, day, cohort):
 def performance_overview_example(cohort):
     from lecilab_behavior_analysis.reports import overview
 
-    return overview.performance_over_trials_figure(cohort, window=50, max_points=1000)
+    return overview.performance_over_trials_figure(cohort)
 
 
 @example("Project overview", "Trials and performance per day", "Trials and performance of each mouse, day by day.")

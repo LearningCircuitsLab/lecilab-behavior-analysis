@@ -40,6 +40,7 @@ from lecilab_behavior_analysis.plots.performance import (
     performance_by_decision_plot,
 )
 from lecilab_behavior_analysis.plots.timing import (
+    line_with_pauses_plot,
     mean_and_ci_by_day_plot,
     time_between_trials_and_reaction_time_plot,
     plot_time_between_trials_and_reaction_time,

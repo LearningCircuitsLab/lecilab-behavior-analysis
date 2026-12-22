@@ -363,6 +363,7 @@ def performance_by_decision_plot(df: pd.DataFrame, ax: plt.Axes = None, **kwargs
         palette={side: color(side) for side in ("left", "right")},
         style="repeat_or_alternate",
         errorbar=None,
+        linewidth=1.2,
         ax=ax,
     )
     # rotate the x-axis labels and align them to the end

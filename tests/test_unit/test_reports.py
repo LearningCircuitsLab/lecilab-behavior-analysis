@@ -87,7 +87,7 @@ def test_performance_over_trials_does_not_join_periods_far_apart():
     hard = next(trace for trace in fig.data if trace.name == "A hard")
     easy = next(trace for trace in fig.data if trace.name == "A easy")
     assert np.isnan(hard.y.astype(float)).sum() == 1 and not np.isnan(easy.y.astype(float)).any()
-    assert all(len(trace.x) <= 62 for trace in fig.data)
+    assert all(len(trace.x) <= 102 for trace in fig.data)
 
 
 def _trials(n, stage="TwoAFC_auditory-cot_hard", first=1):
@@ -110,12 +110,12 @@ def test_performance_blocks_use_only_their_own_trials():
     assert blocks["trials"].sum() == 400
 
 
-@pytest.mark.parametrize("n, window", [(40, 10), (800, 10), (8000, 100), (80000, 1000)])
+@pytest.mark.parametrize("n, window", [(40, 20), (800, 20), (8000, 100), (80000, 1000)])
 def test_performance_window_adapts_to_the_number_of_trials(n, window):
     blocks = get_performance_in_blocks(_trials(n), max_points=40)
     assert set(blocks["trials"]) == {window}
     assert blocks.groupby("difficulty").size().max() <= 40
-    assert blocks["trials"].min() >= 10
+    assert blocks["trials"].min() >= 20
 
 
 def test_performance_lines_stop_where_the_stage_stops():
