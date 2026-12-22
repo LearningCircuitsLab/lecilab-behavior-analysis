@@ -224,11 +224,13 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.html">timing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_block_times.html">add_block_times</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_early_pokeouts.html">add_early_pokeouts</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_inter_trial_interval_column_to_df.html">add_inter_trial_interval_column_to_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_port_holds.html">add_port_holds</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_reaction_time.html">add_reaction_time</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_time_between_trials.html">add_time_between_trials</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_time_blocks.html">add_time_blocks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_trial_duration_column_to_df.html">add_trial_duration_column_to_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_trial_initiation_time_to_df.html">add_trial_initiation_time_to_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_trial_misses.html">add_trial_misses</a></li>
@@ -335,6 +337,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.timing.html">timing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.timing.line_with_pauses_plot.html">line_with_pauses_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.timing.mean_and_ci_by_day_plot.html">mean_and_ci_by_day_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.timing.plot_box_usage_by_date.html">plot_box_usage_by_date</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.timing.plot_mean_and_cis_by_date.html">plot_mean_and_cis_by_date</a></li>
@@ -379,9 +382,11 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.by_day.html">by_day</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.day_limits.html">day_limits</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.has_difficulties.html">has_difficulties</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.on_date_axis.html">on_date_axis</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.performance_df.html">performance_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.psychometric.html">psychometric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.session_changes.html">session_changes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.time_blocks.html">time_blocks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.with_numeric_correct.html">with_numeric_correct</a></li>
 </ul>
 </li>
@@ -687,7 +692,7 @@ data-aria-dark="Switch to auto color mode">
 <div class="viewcode-block" id="performance_over_trials_figure">
 <a class="viewcode-back" href="../../../api_generated/lecilab_behavior_analysis.reports.overview.performance_over_trials_figure.html#lecilab_behavior_analysis.reports.overview.performance_over_trials_figure">[docs]</a>
 </span><span data-line="195"><span class="nd">@never_raises</span><span class="p">(</span><span class="s2">"Performance over trials"</span><span class="p">,</span> <span class="s2">"plotly"</span><span class="p">)</span>
-</span><span data-line="196"><span class="k">def</span><span class="w"> </span><span class="nf">performance_over_trials_figure</span><span class="p">(</span><span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">max_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">60</span><span class="p">,</span> <span class="n">min_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
+</span><span data-line="196"><span class="k">def</span><span class="w"> </span><span class="nf">performance_over_trials_figure</span><span class="p">(</span><span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">max_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="n">min_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
 </span><span data-line="197"><span class="w">    </span><span class="sd">"""</span>
 </span><span data-line="198"><span class="sd">    Performance through the trials of every subject (interactive): a point per</span>
 </span><span data-line="199"><span class="sd">    block of trials, with about max_points points per line and at least</span>
@@ -1074,7 +1079,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../../_static/documentation_options.js?v=ca321f26"></script>
+      <script src="../../../_static/documentation_options.js?v=1b9c9aed"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/shibuya.js?v=50760d75"></script></body>

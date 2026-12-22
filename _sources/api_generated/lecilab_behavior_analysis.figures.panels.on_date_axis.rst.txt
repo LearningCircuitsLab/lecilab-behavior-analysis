@@ -1,0 +1,6 @@
+on\_date\_axis
+==============
+
+.. currentmodule:: lecilab_behavior_analysis.figures.panels
+
+.. autofunction:: on_date_axis

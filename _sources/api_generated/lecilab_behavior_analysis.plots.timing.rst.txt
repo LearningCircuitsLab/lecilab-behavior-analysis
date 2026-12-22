@@ -16,6 +16,7 @@ timing
       :recursive:
       :nosignatures:
    
+      line_with_pauses_plot
       mean_and_ci_by_day_plot
       plot_box_usage_by_date
       plot_mean_and_cis_by_date

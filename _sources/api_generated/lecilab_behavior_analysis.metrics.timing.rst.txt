@@ -16,11 +16,13 @@ timing
       :recursive:
       :nosignatures:
    
+      add_block_times
       add_early_pokeouts
       add_inter_trial_interval_column_to_df
       add_port_holds
       add_reaction_time
       add_time_between_trials
+      add_time_blocks
       add_trial_duration_column_to_df
       add_trial_initiation_time_to_df
       add_trial_misses

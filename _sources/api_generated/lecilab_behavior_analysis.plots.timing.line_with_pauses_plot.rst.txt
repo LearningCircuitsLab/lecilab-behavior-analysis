@@ -1,0 +1,6 @@
+line\_with\_pauses\_plot
+========================
+
+.. currentmodule:: lecilab_behavior_analysis.plots.timing
+
+.. autofunction:: line_with_pauses_plot

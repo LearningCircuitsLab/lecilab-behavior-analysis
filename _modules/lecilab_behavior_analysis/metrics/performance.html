@@ -224,11 +224,13 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.html">timing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_block_times.html">add_block_times</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_early_pokeouts.html">add_early_pokeouts</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_inter_trial_interval_column_to_df.html">add_inter_trial_interval_column_to_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_port_holds.html">add_port_holds</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_reaction_time.html">add_reaction_time</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_time_between_trials.html">add_time_between_trials</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_time_blocks.html">add_time_blocks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_trial_duration_column_to_df.html">add_trial_duration_column_to_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_trial_initiation_time_to_df.html">add_trial_initiation_time_to_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.timing.add_trial_misses.html">add_trial_misses</a></li>
@@ -335,6 +337,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.timing.html">timing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.timing.line_with_pauses_plot.html">line_with_pauses_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.timing.mean_and_ci_by_day_plot.html">mean_and_ci_by_day_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.timing.plot_box_usage_by_date.html">plot_box_usage_by_date</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.timing.plot_mean_and_cis_by_date.html">plot_mean_and_cis_by_date</a></li>
@@ -379,9 +382,11 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.by_day.html">by_day</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.day_limits.html">day_limits</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.has_difficulties.html">has_difficulties</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.on_date_axis.html">on_date_axis</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.performance_df.html">performance_df</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.psychometric.html">psychometric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.session_changes.html">session_changes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.time_blocks.html">time_blocks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.figures.panels.with_numeric_correct.html">with_numeric_correct</a></li>
 </ul>
 </li>
@@ -467,7 +472,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="2"><span class="sd">repeat or alternate, and the text summaries of a subject or session.</span>
 </span><span data-line="3"><span class="sd">"""</span>
 </span><span data-line="4">
-</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span>
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span>
 </span><span data-line="6">
 </span><span data-line="7"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 </span><span data-line="8"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -667,8 +672,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="173"><span class="k">def</span><span class="w"> </span><span class="nf">get_performance_in_blocks</span><span class="p">(</span>
 </span><span data-line="174">    <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
 </span><span data-line="175">    <span class="n">groupby</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"current_training_stage"</span><span class="p">,</span> <span class="s2">"difficulty"</span><span class="p">),</span>
-</span><span data-line="176">    <span class="n">max_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">40</span><span class="p">,</span>
-</span><span data-line="177">    <span class="n">min_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
+</span><span data-line="176">    <span class="n">max_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
+</span><span data-line="177">    <span class="n">min_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span>
 </span><span data-line="178"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 </span><span data-line="179"><span class="w">    </span><span class="sd">"""</span>
 </span><span data-line="180"><span class="sd">    Performance of one subject in blocks of consecutive trials of the same</span>
@@ -801,71 +806,84 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="294">
 <div class="viewcode-block" id="get_performance_by_decision_df">
 <a class="viewcode-back" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_by_decision_df.html#lecilab_behavior_analysis.metrics.performance.get_performance_by_decision_df">[docs]</a>
-</span><span data-line="295"><span class="k">def</span><span class="w"> </span><span class="nf">get_performance_by_decision_df</span><span class="p">(</span><span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">trial_group_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">500</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-</span><span data-line="296"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="297"><span class="sd">    Get the performance by decision dataframe.</span>
-</span><span data-line="298"><span class="sd">    """</span>
-</span><span data-line="299">    <span class="c1"># check that there is only one subject</span>
-</span><span data-line="300">    <span class="k">if</span> <span class="n">df</span><span class="p">[</span><span class="s2">"subject"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-</span><span data-line="301">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The dataframe should contain only one subject."</span><span class="p">)</span>
-</span><span data-line="302">    <span class="n">column_checker</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">required_columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"correct_side"</span><span class="p">,</span> <span class="s2">"repeat_or_alternate"</span><span class="p">,</span> <span class="s2">"correct"</span><span class="p">,</span> <span class="s2">"total_trial"</span><span class="p">})</span>
-</span><span data-line="303">    <span class="c1"># bin the data into groups of trial_group_size</span>
-</span><span data-line="304">    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>  <span class="c1"># Create a copy to avoid SettingWithCopyWarning</span>
-</span><span data-line="305">    <span class="n">df</span><span class="p">[</span><span class="s2">"trial_group"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"total_trial"</span><span class="p">]</span> <span class="o">//</span> <span class="n">trial_group_size</span> <span class="o">*</span> <span class="n">trial_group_size</span>
-</span><span data-line="306">    <span class="c1"># group by the trial group and calculate the mean of the correct column</span>
-</span><span data-line="307">    <span class="n">df_binned</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"correct_side"</span><span class="p">,</span> <span class="s2">"repeat_or_alternate"</span><span class="p">,</span> <span class="s2">"trial_group"</span><span class="p">])[[</span><span class="s2">"correct"</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-</span><span data-line="308">    <span class="c1"># performance in between 0 and 100</span>
-</span><span data-line="309">    <span class="n">df_binned</span><span class="p">[</span><span class="s2">"correct"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_binned</span><span class="p">[</span><span class="s2">"correct"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
-</span><span data-line="310">    <span class="c1"># get the different combinations of correct side and repeat or alternate</span>
-</span><span data-line="311">    <span class="n">df_binned</span><span class="p">[</span><span class="s2">"correct_side_repeat_or_alternate"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_binned</span><span class="p">[</span><span class="s2">"correct_side"</span><span class="p">]</span> <span class="o">+</span> <span class="s2">"_"</span> <span class="o">+</span> <span class="n">df_binned</span><span class="p">[</span><span class="s2">"repeat_or_alternate"</span><span class="p">]</span>
-</span><span data-line="312">    <span class="c1"># get only the 4 combinations and remove nans etc</span>
-</span><span data-line="313">    <span class="n">df_binned</span> <span class="o">=</span> <span class="n">df_binned</span><span class="p">[</span>
-</span><span data-line="314">        <span class="n">df_binned</span><span class="p">[</span><span class="s2">"correct_side_repeat_or_alternate"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span>
-</span><span data-line="315">            <span class="p">[</span><span class="s2">"left_repeat"</span><span class="p">,</span> <span class="s2">"left_alternate"</span><span class="p">,</span> <span class="s2">"right_repeat"</span><span class="p">,</span> <span class="s2">"right_alternate"</span><span class="p">]</span>
-</span><span data-line="316">        <span class="p">)</span>
-</span><span data-line="317">    <span class="p">]</span>
-</span><span data-line="318">
-</span><span data-line="319">    <span class="k">return</span> <span class="n">df_binned</span></div>
+</span><span data-line="295"><span class="k">def</span><span class="w"> </span><span class="nf">get_performance_by_decision_df</span><span class="p">(</span>
+</span><span data-line="296">    <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">trial_group_size</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">max_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="n">min_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span>
+</span><span data-line="297"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+</span><span data-line="298"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="299"><span class="sd">    Performance of one subject through the trials, by correct side and by</span>
+</span><span data-line="300"><span class="sd">    whether that side repeats or alternates: a row per group of trials, with</span>
+</span><span data-line="301"><span class="sd">    trial_group (the trial number), correct (%) and the kind of trial.</span>
+</span><span data-line="302">
+</span><span data-line="303"><span class="sd">    By default the groups adapt to the number of trials: up to max_points</span>
+</span><span data-line="304"><span class="sd">    along the x axis, with at least min_window trials of each kind in each</span>
+</span><span data-line="305"><span class="sd">    (see get_performance_in_blocks). With trial_group_size, groups of that</span>
+</span><span data-line="306"><span class="sd">    many consecutive trials.</span>
+</span><span data-line="307"><span class="sd">    """</span>
+</span><span data-line="308">    <span class="c1"># check that there is only one subject</span>
+</span><span data-line="309">    <span class="k">if</span> <span class="n">df</span><span class="p">[</span><span class="s2">"subject"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="310">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The dataframe should contain only one subject."</span><span class="p">)</span>
+</span><span data-line="311">    <span class="n">column_checker</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">required_columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"correct_side"</span><span class="p">,</span> <span class="s2">"repeat_or_alternate"</span><span class="p">,</span> <span class="s2">"correct"</span><span class="p">,</span> <span class="s2">"total_trial"</span><span class="p">})</span>
+</span><span data-line="312">    <span class="n">kinds</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"correct_side"</span><span class="p">,</span> <span class="s2">"repeat_or_alternate"</span><span class="p">]</span>
+</span><span data-line="313">    <span class="k">if</span> <span class="n">trial_group_size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="314">        <span class="n">blocks</span> <span class="o">=</span> <span class="n">get_performance_in_blocks</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">kinds</span><span class="p">,</span> <span class="n">max_points</span><span class="p">,</span> <span class="n">min_window</span><span class="p">)</span>
+</span><span data-line="315">        <span class="n">df_binned</span> <span class="o">=</span> <span class="n">blocks</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"total_trial"</span><span class="p">:</span> <span class="s2">"trial_group"</span><span class="p">,</span> <span class="s2">"performance"</span><span class="p">:</span> <span class="s2">"correct"</span><span class="p">})</span>
+</span><span data-line="316">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="317">        <span class="c1"># bin the data into groups of trial_group_size</span>
+</span><span data-line="318">        <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>  <span class="c1"># Create a copy to avoid SettingWithCopyWarning</span>
+</span><span data-line="319">        <span class="n">df</span><span class="p">[</span><span class="s2">"trial_group"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"total_trial"</span><span class="p">]</span> <span class="o">//</span> <span class="n">trial_group_size</span> <span class="o">*</span> <span class="n">trial_group_size</span>
+</span><span data-line="320">        <span class="n">df_binned</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="o">*</span><span class="n">kinds</span><span class="p">,</span> <span class="s2">"trial_group"</span><span class="p">])[[</span><span class="s2">"correct"</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+</span><span data-line="321">        <span class="c1"># performance in between 0 and 100</span>
+</span><span data-line="322">        <span class="n">df_binned</span><span class="p">[</span><span class="s2">"correct"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_binned</span><span class="p">[</span><span class="s2">"correct"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
+</span><span data-line="323">    <span class="c1"># get the different combinations of correct side and repeat or alternate</span>
+</span><span data-line="324">    <span class="n">df_binned</span><span class="p">[</span><span class="s2">"correct_side_repeat_or_alternate"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_binned</span><span class="p">[</span><span class="s2">"correct_side"</span><span class="p">]</span> <span class="o">+</span> <span class="s2">"_"</span> <span class="o">+</span> <span class="n">df_binned</span><span class="p">[</span><span class="s2">"repeat_or_alternate"</span><span class="p">]</span>
+</span><span data-line="325">    <span class="c1"># get only the 4 combinations and remove nans etc</span>
+</span><span data-line="326">    <span class="n">df_binned</span> <span class="o">=</span> <span class="n">df_binned</span><span class="p">[</span>
+</span><span data-line="327">        <span class="n">df_binned</span><span class="p">[</span><span class="s2">"correct_side_repeat_or_alternate"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span>
+</span><span data-line="328">            <span class="p">[</span><span class="s2">"left_repeat"</span><span class="p">,</span> <span class="s2">"left_alternate"</span><span class="p">,</span> <span class="s2">"right_repeat"</span><span class="p">,</span> <span class="s2">"right_alternate"</span><span class="p">]</span>
+</span><span data-line="329">        <span class="p">)</span>
+</span><span data-line="330">    <span class="p">]</span>
+</span><span data-line="331">
+</span><span data-line="332">    <span class="k">return</span> <span class="n">df_binned</span></div>
 
-</span><span data-line="320">
-</span><span data-line="321">
-</span><span data-line="322"><span class="c1"># stages that are not a task with right and wrong answers</span>
-</span><span data-line="323"><span class="n">NOT_A_TASK_STAGES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Habituation"</span><span class="p">,</span> <span class="s2">"not saved"</span><span class="p">)</span>
-</span><span data-line="324">
-</span><span data-line="325">
+</span><span data-line="333">
+</span><span data-line="334">
+</span><span data-line="335"><span class="c1"># stages that are not a task with right and wrong answers</span>
+</span><span data-line="336"><span class="n">NOT_A_TASK_STAGES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Habituation"</span><span class="p">,</span> <span class="s2">"not saved"</span><span class="p">)</span>
+</span><span data-line="337">
+</span><span data-line="338">
 <div class="viewcode-block" id="get_performance_by_trials_in_stage">
 <a class="viewcode-back" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_by_trials_in_stage.html#lecilab_behavior_analysis.metrics.performance.get_performance_by_trials_in_stage">[docs]</a>
-</span><span data-line="326"><span class="k">def</span><span class="w"> </span><span class="nf">get_performance_by_trials_in_stage</span><span class="p">(</span><span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">bin_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-</span><span data-line="327"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="328"><span class="sd">    Performance of each subject against the number of trials it has done in</span>
-</span><span data-line="329"><span class="sd">    each training stage, in bins of bin_size trials (trials of a stage it</span>
-</span><span data-line="330"><span class="sd">    went back to are counted after the earlier ones). Habituation is left</span>
-</span><span data-line="331"><span class="sd">    out. Timeouts count as errors (as in the figures).</span>
-</span><span data-line="332">
-</span><span data-line="333"><span class="sd">    Returns:</span>
-</span><span data-line="334"><span class="sd">        A row per subject, stage and bin: subject, current_training_stage,</span>
-</span><span data-line="335"><span class="sd">        trials_in_stage (the last trial of the bin, counted from 1), n_trials</span>
-</span><span data-line="336"><span class="sd">        (of the bin) and performance (0 to 1).</span>
-</span><span data-line="337"><span class="sd">    """</span>
-</span><span data-line="338">    <span class="n">column_checker</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">required_columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"current_training_stage"</span><span class="p">,</span> <span class="s2">"total_trial"</span><span class="p">,</span> <span class="s2">"correct"</span><span class="p">})</span>
-</span><span data-line="339">    <span class="n">trials</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="o">~</span><span class="n">df</span><span class="p">[</span><span class="s2">"current_training_stage"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">NOT_A_TASK_STAGES</span><span class="p">)]</span>
-</span><span data-line="340">    <span class="k">if</span> <span class="s2">"task"</span> <span class="ow">in</span> <span class="n">trials</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-</span><span data-line="341">        <span class="n">trials</span> <span class="o">=</span> <span class="n">trials</span><span class="p">[</span><span class="n">trials</span><span class="p">[</span><span class="s2">"task"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"Habituation"</span><span class="p">]</span>
-</span><span data-line="342">    <span class="n">trials</span> <span class="o">=</span> <span class="n">trials</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"current_training_stage"</span><span class="p">])</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"total_trial"</span><span class="p">])</span>
-</span><span data-line="343">    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"current_training_stage"</span><span class="p">,</span> <span class="s2">"trials_in_stage"</span><span class="p">,</span> <span class="s2">"n_trials"</span><span class="p">,</span> <span class="s2">"performance"</span><span class="p">]</span>
-</span><span data-line="344">    <span class="k">if</span> <span class="n">trials</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-</span><span data-line="345">        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span>
-</span><span data-line="346">    <span class="n">trials</span> <span class="o">=</span> <span class="n">trials</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-</span><span data-line="347">        <span class="n">correct_numeric</span><span class="o">=</span><span class="n">trials</span><span class="p">[</span><span class="s2">"correct"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">dfc</span><span class="o">.</span><span class="n">correct_as_number</span><span class="p">),</span>
-</span><span data-line="348">        <span class="nb">bin</span><span class="o">=</span><span class="n">trials</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"current_training_stage"</span><span class="p">])</span><span class="o">.</span><span class="n">cumcount</span><span class="p">()</span> <span class="o">//</span> <span class="n">bin_size</span><span class="p">,</span>
-</span><span data-line="349">    <span class="p">)</span>
-</span><span data-line="350">    <span class="n">table</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="351">        <span class="n">trials</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"current_training_stage"</span><span class="p">,</span> <span class="s2">"bin"</span><span class="p">])</span>
-</span><span data-line="352">        <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">n_trials</span><span class="o">=</span><span class="p">(</span><span class="s2">"correct_numeric"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">),</span> <span class="n">performance</span><span class="o">=</span><span class="p">(</span><span class="s2">"correct_numeric"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">))</span>
-</span><span data-line="353">        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-</span><span data-line="354">    <span class="p">)</span>
-</span><span data-line="355">    <span class="n">table</span><span class="p">[</span><span class="s2">"trials_in_stage"</span><span class="p">]</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="s2">"bin"</span><span class="p">]</span> <span class="o">*</span> <span class="n">bin_size</span> <span class="o">+</span> <span class="n">table</span><span class="p">[</span><span class="s2">"n_trials"</span><span class="p">]</span>
-</span><span data-line="356">    <span class="k">return</span> <span class="n">table</span><span class="p">[</span><span class="n">columns</span><span class="p">]</span></div>
+</span><span data-line="339"><span class="k">def</span><span class="w"> </span><span class="nf">get_performance_by_trials_in_stage</span><span class="p">(</span><span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">bin_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+</span><span data-line="340"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="341"><span class="sd">    Performance of each subject against the number of trials it has done in</span>
+</span><span data-line="342"><span class="sd">    each training stage, in bins of bin_size trials (trials of a stage it</span>
+</span><span data-line="343"><span class="sd">    went back to are counted after the earlier ones). Habituation is left</span>
+</span><span data-line="344"><span class="sd">    out. Timeouts count as errors (as in the figures).</span>
+</span><span data-line="345">
+</span><span data-line="346"><span class="sd">    Returns:</span>
+</span><span data-line="347"><span class="sd">        A row per subject, stage and bin: subject, current_training_stage,</span>
+</span><span data-line="348"><span class="sd">        trials_in_stage (the last trial of the bin, counted from 1), n_trials</span>
+</span><span data-line="349"><span class="sd">        (of the bin) and performance (0 to 1).</span>
+</span><span data-line="350"><span class="sd">    """</span>
+</span><span data-line="351">    <span class="n">column_checker</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">required_columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"current_training_stage"</span><span class="p">,</span> <span class="s2">"total_trial"</span><span class="p">,</span> <span class="s2">"correct"</span><span class="p">})</span>
+</span><span data-line="352">    <span class="n">trials</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="o">~</span><span class="n">df</span><span class="p">[</span><span class="s2">"current_training_stage"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">NOT_A_TASK_STAGES</span><span class="p">)]</span>
+</span><span data-line="353">    <span class="k">if</span> <span class="s2">"task"</span> <span class="ow">in</span> <span class="n">trials</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+</span><span data-line="354">        <span class="n">trials</span> <span class="o">=</span> <span class="n">trials</span><span class="p">[</span><span class="n">trials</span><span class="p">[</span><span class="s2">"task"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"Habituation"</span><span class="p">]</span>
+</span><span data-line="355">    <span class="n">trials</span> <span class="o">=</span> <span class="n">trials</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"current_training_stage"</span><span class="p">])</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"total_trial"</span><span class="p">])</span>
+</span><span data-line="356">    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"current_training_stage"</span><span class="p">,</span> <span class="s2">"trials_in_stage"</span><span class="p">,</span> <span class="s2">"n_trials"</span><span class="p">,</span> <span class="s2">"performance"</span><span class="p">]</span>
+</span><span data-line="357">    <span class="k">if</span> <span class="n">trials</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="358">        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span>
+</span><span data-line="359">    <span class="n">trials</span> <span class="o">=</span> <span class="n">trials</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+</span><span data-line="360">        <span class="n">correct_numeric</span><span class="o">=</span><span class="n">trials</span><span class="p">[</span><span class="s2">"correct"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">dfc</span><span class="o">.</span><span class="n">correct_as_number</span><span class="p">),</span>
+</span><span data-line="361">        <span class="nb">bin</span><span class="o">=</span><span class="n">trials</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"current_training_stage"</span><span class="p">])</span><span class="o">.</span><span class="n">cumcount</span><span class="p">()</span> <span class="o">//</span> <span class="n">bin_size</span><span class="p">,</span>
+</span><span data-line="362">    <span class="p">)</span>
+</span><span data-line="363">    <span class="n">table</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="364">        <span class="n">trials</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"current_training_stage"</span><span class="p">,</span> <span class="s2">"bin"</span><span class="p">])</span>
+</span><span data-line="365">        <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">n_trials</span><span class="o">=</span><span class="p">(</span><span class="s2">"correct_numeric"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">),</span> <span class="n">performance</span><span class="o">=</span><span class="p">(</span><span class="s2">"correct_numeric"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">))</span>
+</span><span data-line="366">        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+</span><span data-line="367">    <span class="p">)</span>
+</span><span data-line="368">    <span class="n">table</span><span class="p">[</span><span class="s2">"trials_in_stage"</span><span class="p">]</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="s2">"bin"</span><span class="p">]</span> <span class="o">*</span> <span class="n">bin_size</span> <span class="o">+</span> <span class="n">table</span><span class="p">[</span><span class="s2">"n_trials"</span><span class="p">]</span>
+</span><span data-line="369">    <span class="k">return</span> <span class="n">table</span><span class="p">[</span><span class="n">columns</span><span class="p">]</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -897,7 +915,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../../_static/documentation_options.js?v=ca321f26"></script>
+      <script src="../../../_static/documentation_options.js?v=1b9c9aed"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/shibuya.js?v=50760d75"></script></body>

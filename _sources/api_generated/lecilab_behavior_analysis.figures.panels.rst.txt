@@ -19,9 +19,11 @@ panels
       by_day
       day_limits
       has_difficulties
+      on_date_axis
       performance_df
       psychometric
       session_changes
+      time_blocks
       with_numeric_correct
    
 

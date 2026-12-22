@@ -1,0 +1,6 @@
+add\_block\_times
+=================
+
+.. currentmodule:: lecilab_behavior_analysis.metrics.timing
+
+.. autofunction:: add_block_times

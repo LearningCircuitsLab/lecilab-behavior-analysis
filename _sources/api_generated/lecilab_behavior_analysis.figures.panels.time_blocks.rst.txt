@@ -1,0 +1,6 @@
+time\_blocks
+============
+
+.. currentmodule:: lecilab_behavior_analysis.figures.panels
+
+.. autofunction:: time_blocks
