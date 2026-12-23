@@ -14,6 +14,7 @@ from collections import defaultdict
 from sklearn.metrics import r2_score
 import os
 import lecilab_behavior_analysis.df_transforms as dft
+from scipy.special import expit
 
 IDIBAPS_TV_PROJECTS = "/storage/training_village/"
 
@@ -745,7 +746,8 @@ def fit_lapse_logistic_independent(x, y, initial_params=None):
 
     # Generate predictions
     xs = np.linspace(x.min(), x.max(), 100).reshape(-1, 1)
-    p_left = lapse_left + (1 - lapse_left - lapse_right) / (1 + np.exp(-beta * (xs - x0)))
+    p_left = lapse_left + (1 - lapse_left - lapse_right) * expit(beta * (xs - x0))
+    p_left = np.clip(p_left, 1e-12, 1 - 1e-12)
     return p_left, (lapse_left, lapse_right, beta, x0)
 
 def psychometric_curve_fitting_params(df: pd.DataFrame, x, y, valueType = 'discrete', bins = 6):
