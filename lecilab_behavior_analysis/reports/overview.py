@@ -168,7 +168,7 @@ def _box_warnings(
     """
     # the box of each mouse: that of its last session (one box if the summary does not say it)
     boxes = sessions_summary_df.sort_values("date").groupby("subject").last().reindex(columns=["setup"])["setup"]
-    boxes = report_df["Subject"].map(boxes).fillna("the box")
+    boxes = report_df["Subject"].map(boxes).astype(object).fillna("the box")
     weight_change = (report_df["Weight (g)"] / usual_weight - 1).abs()
     warnings = []
     for box, mice in report_df.groupby(boxes):
