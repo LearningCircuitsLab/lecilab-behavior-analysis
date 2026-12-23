@@ -222,6 +222,52 @@ def get_performance_in_blocks(
     return pd.DataFrame(rows, columns=[*groupby, "segment", "total_trial", "performance", "trials"])
 
 
+def adaptive_window(n_trials: int, preferred: int = 20, minimum: int = 10, max_windows: int = 25) -> int:
+    """
+    Trials of the running window for a line of n_trials: the preferred one,
+    a smaller one if there are few trials (a quarter of them, but not under
+    the minimum), and a bigger one if there are so many that the line would
+    look jumpy (more than max_windows windows, one after the other).
+    """
+    if n_trials < 4 * preferred:
+        return max(n_trials // 4, minimum)
+    return max(preferred, round(n_trials / max_windows))
+
+
+def get_running_performance(df: pd.DataFrame, groupby: Sequence[str] = ()) -> pd.DataFrame:
+    """
+    Performance (%) of one subject in a running window: at each trial, the
+    mean of the last trials of the same group (groupby, e.g. difficulty). The
+    window adapts to the trials of each group (see adaptive_window).
+
+    Returns a row per trial that has a full window behind it, with the same
+    columns as get_performance_in_blocks (trials is the window), so that
+    performance_blocks_plot draws both.
+    """
+    groupby = list(groupby)
+    column_checker(df, required_columns={"session", "trial", "correct", *groupby})
+    if "subject" in df.columns and df["subject"].nunique() > 1:
+        raise ValueError("The dataframe should contain only one subject.")
+    df = df.sort_values(["session", "trial"])
+    if "total_trial" not in df.columns:
+        df["total_trial"] = np.arange(1, df.shape[0] + 1)
+    if "difficulty" in groupby:
+        df = df[df["difficulty"].isin(DIFFICULTIES)]
+    # timeouts (correct = None) count as errors (see data_format_changes.py)
+    df = df.assign(correct=df["correct"].apply(dfc.correct_as_number).astype(float))
+    lines = []
+    for _, group in df.groupby(groupby, sort=False) if groupby else [((), df)]:
+        window = adaptive_window(len(group))
+        running = group["correct"].rolling(window).mean() * 100
+        # the line stops while the group does (e.g. in the blocks of another modality)
+        segments = group["total_trial"].diff().gt(40).cumsum()
+        lines.append(group.assign(segment=segments, performance=running, trials=window))
+    columns = [*groupby, "segment", "total_trial", "performance", "trials"]
+    if not lines:
+        return pd.DataFrame(columns=columns)
+    return pd.concat(lines)[columns].dropna(subset=["performance"]).reset_index(drop=True)
+
+
 def get_repeat_or_alternate_performance(df_in: pd.DataFrame, window: int = 25) -> pd.DataFrame:
     df = df_in.copy()  # Create a copy to avoid modifying the original DataFrame
     if "repeat_or_alternate" not in df.columns:

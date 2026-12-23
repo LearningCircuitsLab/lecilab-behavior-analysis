@@ -32,6 +32,7 @@ from lecilab_behavior_analysis.metrics.performance import (
     get_performance_through_trials,
     get_repeat_or_alternate_performance,
     get_repeat_or_alternate_series,
+    get_running_performance,
     get_training_summary_matrix,
 )
 from lecilab_behavior_analysis.metrics.sound import choices_by_tone_counts
@@ -318,20 +319,29 @@ def _performance_hue(data: FigureData) -> str:
     "performance plot", needs={"session", "trial", "correct", "subject", "current_training_stage", "stimulus_modality"}
 )
 def session_performance(data: FigureData, ax) -> None:
-    """All the trials in grey and, if there are several difficulties, a line for each."""
+    """
+    Performance in a running window that adapts to the number of trials: all
+    the trials in grey and, if there are several difficulties, a line for each.
+    """
     hue = _performance_hue(data)
     split = has_difficulties(data.df, at_least=2)
-    blocks = get_performance_in_blocks(data.df, [hue] + (["difficulty"] if split else []))
+    running = get_running_performance(data.df, [hue] + (["difficulty"] if split else []))
+    windows = set(running["trials"])
     if split:
-        together = get_performance_in_blocks(data.df, [])
+        together = get_running_performance(data.df)
+        windows |= set(together["trials"])
         plots.performance_blocks_plot(
             together, ax, legend=False, label="all", color="0.8", linewidth=3, marker="", zorder=1
         )
-    plots.performance_blocks_plot(blocks, ax, hue=hue)
+    plots.performance_blocks_plot(running, ax, hue=hue, marker="", linewidth=1.5)
     trial_numbers = performance_df(data)["total_trial"]
     for start in session_changes(data)[1:]:
         ax.axvline(trial_numbers.loc[start], linestyle="--", color=color("reference"))
-    _performance_title(ax, blocks)
+    if windows:
+        size = f"{min(windows)}" if len(windows) == 1 else f"{min(windows)} to {max(windows)}"
+        title(ax, f"Performance{' by difficulty' if split else ''} (window of {size} trials)")
+    else:
+        title(ax, "Performance (too few trials)")
 
 
 @panel("correct responses plot", needs={"correct_side", "correct"})

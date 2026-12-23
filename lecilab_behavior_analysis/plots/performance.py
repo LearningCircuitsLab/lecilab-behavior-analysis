@@ -129,7 +129,8 @@ def performance_blocks_plot(
 ) -> plt.Axes:
     """
     Performance against the number of trials, a point per block of trials
-    (from get_performance_in_blocks) and a line per hue (training stage,
+    (from get_performance_in_blocks) or a running window (from
+    get_running_performance, better with marker=""), and a line per hue (training stage,
     modality...). If the blocks are also split by difficulty, a line for each:
     the colour of the hue, lighter for easy and darker for hard.
     legend: True, False, or "difficulty" (without the values of hue, if they

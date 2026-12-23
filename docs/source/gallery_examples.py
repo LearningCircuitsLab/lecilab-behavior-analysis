@@ -263,7 +263,7 @@ def training_matrix_example(trials, day, summary):
 @example(
     "One session",
     "Performance through the session",
-    "A point per block of trials (at least 10), by difficulty if there are several.",
+    "A running window that adapts to the number of trials, by difficulty if there are several.",
 )
 def session_performance_example(trials, day, summary):
     from matplotlib import pyplot as plt
