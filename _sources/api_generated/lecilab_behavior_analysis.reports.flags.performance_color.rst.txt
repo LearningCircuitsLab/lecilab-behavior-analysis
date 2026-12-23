@@ -1,0 +1,6 @@
+performance\_color
+==================
+
+.. currentmodule:: lecilab_behavior_analysis.reports.flags
+
+.. autofunction:: performance_color

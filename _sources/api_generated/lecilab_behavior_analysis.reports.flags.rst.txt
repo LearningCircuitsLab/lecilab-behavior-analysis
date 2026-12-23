@@ -1,0 +1,39 @@
+flags
+=====
+
+.. automodule:: lecilab_behavior_analysis.reports.flags
+
+   
+   
+   
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+      :template: custom_base_template.rst
+      :recursive:
+      :nosignatures:
+   
+      flag_sessions
+      flag_side_bias
+      flag_trials
+      flag_water
+      flag_weight
+      health_legend
+      percent
+      performance_color
+      performance_legend
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+

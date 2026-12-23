@@ -17,6 +17,7 @@ tables
       :nosignatures:
    
       generate_tv_report
+      usual_values
    
 
    

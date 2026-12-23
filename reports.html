@@ -305,6 +305,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.choices.plot_filter_model_variables.html">plot_filter_model_variables</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.choices.pointplot_stimulus_dual_dependence.html">pointplot_stimulus_dual_dependence</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.choices.psychometric_plot.html">psychometric_plot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.choices.tone_map_plot.html">tone_map_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.choices.triangle_polar_plot.html">triangle_polar_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.plots.choices.win_stay_lose_switch_plot.html">win_stay_lose_switch_plot</a></li>
 </ul>
@@ -394,6 +395,18 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.html">reports</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.flags.html">flags</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.flags.flag_sessions.html">flag_sessions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.flags.flag_side_bias.html">flag_side_bias</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.flags.flag_trials.html">flag_trials</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.flags.flag_water.html">flag_water</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.flags.flag_weight.html">flag_weight</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.flags.health_legend.html">health_legend</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.flags.percent.html">percent</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.flags.performance_color.html">performance_color</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.flags.performance_legend.html">performance_legend</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.overview.html">overview</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.overview.box_occupancy_figure.html">box_occupancy_figure</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.overview.cohort_trials_and_performance_figure.html">cohort_trials_and_performance_figure</a></li>
@@ -417,6 +430,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l3"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.tables.html">tables</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.tables.generate_tv_report.html">generate_tv_report</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api_generated/lecilab_behavior_analysis.reports.tables.usual_values.html">usual_values</a></li>
 </ul>
 </li>
 </ul>
@@ -434,7 +448,10 @@ data-aria-dark="Switch to auto color mode">
     <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
       <i class="i-lucide close"></i>
     </button>
-    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#colours-of-the-tables">Colours of the tables</a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
   <main class="sy-main w-full max-sm:max-w-full print:pt-6">
@@ -514,13 +531,13 @@ and the failure is recorded so that the report can list it
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tv_report_table(events,</span> <span class="pre">sessions_summary,</span> <span class="pre">hours=24)</span></code></p></td>
-<td><p>Detections, sessions, water and weight of each subject in the last hours.</p></td>
+<td><p>Detections, sessions, trials, water and weight of each subject in the last hours, with the numbers to look at in colour.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trials_by_stage_table(df)</span></code></p></td>
 <td><p>Trials of each subject in each training stage.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">last_days_table(df,</span> <span class="pre">n_days=3)</span></code></p></td>
-<td><p>Trials and performance of each subject in the last days.</p></td>
+<td><p>Trials, performance and preferred side of each subject in the last days, in colour.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">performance_over_trials_figure(df)</span></code></p></td>
 <td><p>Performance of every subject through its trials (interactive).</p></td>
@@ -543,6 +560,50 @@ and the failure is recorded so that the report can list it
 </tbody>
 </table>
 </div>
+<section id="colours-of-the-tables">
+<h2>Colours of the tables<a class="headerlink" href="#colours-of-the-tables" title="Link to this heading">#</a></h2>
+<p>Red is “look at this mouse today”, orange “keep an eye on it”. The limits are
+in <code class="docutils literal notranslate"><span class="pre">reports/flags.py</span></code>, and the text under each table says them.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Number</p></th>
+<th class="head"><p>Red</p></th>
+<th class="head"><p>Orange</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Water in 24 h</p></td>
+<td><p>under 400 μl</p></td>
+<td><p>under 500 μl</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sessions in 24 h</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-even"><td><p>Trials</p></td>
+<td><p>under 100, or under 50% of the usual</p></td>
+<td><p>under 150, or under 70%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Weight</p></td>
+<td><p>10% below the usual</p></td>
+<td><p>7% below</p></td>
+</tr>
+<tr class="row-even"><td><p>Side of the choices</p></td>
+<td><p>over 75% to one side</p></td>
+<td><p>over 65%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Performance</p></td>
+<td><p>50% (chance) or less, and a gradient to green at 85%</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The usual value is the median of the previous 7 days of the same mouse. The
+mice that worked in those 7 days stay in the table even if today they were not
+detected. A line above the table says if every mouse of a box is low (look at
+the box), or if all their weights changed by more than 20% (look at the scale).</p>
 <p><img alt="Cohort" src="_images/cohort.png"/></p>
 <p><img alt="Box occupancy" src="_images/box_occupancy.png"/></p>
 <p><img alt="Strategies" src="_images/strategies.png"/></p>
@@ -557,6 +618,7 @@ figure takes <code class="docutils literal notranslate"><span class="pre">style=
 </span><span data-line="5">    <span class="o">...</span>
 </span></pre></div>
 </div>
+</section>
 </section>
 
         </article><button class="back-to-top" type="button">
@@ -602,7 +664,7 @@ figure takes <code class="docutils literal notranslate"><span class="pre">style=
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=1b9c9aed"></script>
+      <script src="_static/documentation_options.js?v=b1286996"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/shibuya.js?v=50760d75"></script></body>

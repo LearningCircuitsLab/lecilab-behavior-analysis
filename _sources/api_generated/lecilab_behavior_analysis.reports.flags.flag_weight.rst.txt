@@ -1,0 +1,6 @@
+flag\_weight
+============
+
+.. currentmodule:: lecilab_behavior_analysis.reports.flags
+
+.. autofunction:: flag_weight

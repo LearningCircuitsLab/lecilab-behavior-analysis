@@ -1,0 +1,6 @@
+usual\_values
+=============
+
+.. currentmodule:: lecilab_behavior_analysis.reports.tables
+
+.. autofunction:: usual_values

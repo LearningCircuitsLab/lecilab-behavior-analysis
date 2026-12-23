@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>overview - lecilab-behavior-analysis</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="box_occupancy_figure" href="lecilab_behavior_analysis.reports.overview.box_occupancy_figure.html" /><link rel="prev" title="reports" href="lecilab_behavior_analysis.reports.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>overview - lecilab-behavior-analysis</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="box_occupancy_figure" href="lecilab_behavior_analysis.reports.overview.box_occupancy_figure.html" /><link rel="prev" title="performance_legend" href="lecilab_behavior_analysis.reports.flags.performance_legend.html" />
       <link rel="canonical" href="https://LearningCircuitsLab.github.io/lecilab-behavior-analysis/api_generated/lecilab_behavior_analysis.reports.overview.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"light");
@@ -305,6 +305,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.plot_filter_model_variables.html">plot_filter_model_variables</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.pointplot_stimulus_dual_dependence.html">pointplot_stimulus_dual_dependence</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.psychometric_plot.html">psychometric_plot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.tone_map_plot.html">tone_map_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.triangle_polar_plot.html">triangle_polar_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.plots.choices.win_stay_lose_switch_plot.html">win_stay_lose_switch_plot</a></li>
 </ul>
@@ -394,6 +395,18 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="lecilab_behavior_analysis.reports.html">reports</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.reports.flags.html">flags</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.flags.flag_sessions.html">flag_sessions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.flags.flag_side_bias.html">flag_side_bias</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.flags.flag_trials.html">flag_trials</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.flags.flag_water.html">flag_water</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.flags.flag_weight.html">flag_weight</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.flags.health_legend.html">health_legend</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.flags.percent.html">percent</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.flags.performance_color.html">performance_color</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.flags.performance_legend.html">performance_legend</a></li>
+</ul>
+</li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">overview</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.box_occupancy_figure.html">box_occupancy_figure</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.cohort_trials_and_performance_figure.html">cohort_trials_and_performance_figure</a></li>
@@ -417,6 +430,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.reports.tables.html">tables</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.tables.generate_tv_report.html">generate_tv_report</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.reports.tables.usual_values.html">usual_values</a></li>
 </ul>
 </li>
 </ul>
@@ -536,7 +550,7 @@ that one broken cell does not stop the report.</p>
 <td><p>Trials and performance of each subject in the last n_days days with data, one column per day (&quot;trials_&lt;day&gt;&quot;, &quot;performance_&lt;day&gt;&quot;).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_days_table.html#lecilab_behavior_analysis.reports.overview.last_days_table" title="lecilab_behavior_analysis.reports.overview.last_days_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">last_days_table</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Trials, performance and preferred side of each subject in the last days.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.last_hours.html#lecilab_behavior_analysis.reports.overview.last_hours" title="lecilab_behavior_analysis.reports.overview.last_hours"><code class="xref py py-obj docutils literal notranslate"><span class="pre">last_hours</span></code></a></p></td>
 <td><p>The trials that started in the last hours before the last trial of df (of any subject).</p></td>
@@ -572,7 +586,7 @@ that one broken cell does not stop the report.</p>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="lecilab_behavior_analysis.reports.overview.tv_report_table.html#lecilab_behavior_analysis.reports.overview.tv_report_table" title="lecilab_behavior_analysis.reports.overview.tv_report_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tv_report_table</span></code></a></p></td>
-<td><p>Detections, sessions, water and weight of each subject in the last hours.</p></td>
+<td><p>Detections, sessions, trials, water and weight of each subject in the last hours.</p></td>
 </tr>
 </tbody>
 </table>
@@ -585,10 +599,10 @@ that one broken cell does not stop the report.</p>
   </svg>
   <span>Back to top</span>
 </button><div class="navigation flex print:hidden"><div class="navigation-prev">
-    <a href="lecilab_behavior_analysis.reports.html">
+    <a href="lecilab_behavior_analysis.reports.flags.performance_legend.html">
       <i class="i-lucide chevron-left"></i>
       <div class="page-info">
-        <span>Previous</span><div class="title">reports</div></div>
+        <span>Previous</span><div class="title">performance_legend</div></div>
     </a>
   </div><div class="navigation-next">
     <a href="lecilab_behavior_analysis.reports.overview.box_occupancy_figure.html">
@@ -622,7 +636,7 @@ that one broken cell does not stop the report.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=1b9c9aed"></script>
+      <script src="../_static/documentation_options.js?v=b1286996"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>

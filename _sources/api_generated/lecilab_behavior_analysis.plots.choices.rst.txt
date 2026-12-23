@@ -24,6 +24,7 @@ choices
       plot_filter_model_variables
       pointplot_stimulus_dual_dependence
       psychometric_plot
+      tone_map_plot
       triangle_polar_plot
       win_stay_lose_switch_plot
    

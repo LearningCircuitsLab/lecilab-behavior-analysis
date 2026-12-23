@@ -1,0 +1,6 @@
+flag\_side\_bias
+================
+
+.. currentmodule:: lecilab_behavior_analysis.reports.flags
+
+.. autofunction:: flag_side_bias

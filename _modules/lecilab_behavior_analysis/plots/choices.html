@@ -305,6 +305,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.choices.plot_filter_model_variables.html">plot_filter_model_variables</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.choices.pointplot_stimulus_dual_dependence.html">pointplot_stimulus_dual_dependence</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.choices.psychometric_plot.html">psychometric_plot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.choices.tone_map_plot.html">tone_map_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.choices.triangle_polar_plot.html">triangle_polar_plot</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.plots.choices.win_stay_lose_switch_plot.html">win_stay_lose_switch_plot</a></li>
 </ul>
@@ -394,6 +395,18 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.html">reports</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.flags.html">flags</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.flags.flag_sessions.html">flag_sessions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.flags.flag_side_bias.html">flag_side_bias</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.flags.flag_trials.html">flag_trials</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.flags.flag_water.html">flag_water</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.flags.flag_weight.html">flag_weight</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.flags.health_legend.html">health_legend</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.flags.percent.html">percent</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.flags.performance_color.html">performance_color</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.flags.performance_legend.html">performance_legend</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.overview.html">overview</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.overview.box_occupancy_figure.html">box_occupancy_figure</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.overview.cohort_trials_and_performance_figure.html">cohort_trials_and_performance_figure</a></li>
@@ -417,6 +430,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.tables.html">tables</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.tables.generate_tv_report.html">generate_tv_report</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.reports.tables.usual_values.html">usual_values</a></li>
 </ul>
 </li>
 </ul>
@@ -1041,6 +1055,121 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="542">        <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="s2">"small"</span><span class="p">)</span>
 </span><span data-line="543">    <span class="k">return</span> <span class="n">ax</span></div>
 
+</span><span data-line="544">
+</span><span data-line="545">
+<div class="viewcode-block" id="tone_map_plot">
+<a class="viewcode-back" href="../../../api_generated/lecilab_behavior_analysis.plots.choices.tone_map_plot.html#lecilab_behavior_analysis.plots.choices.tone_map_plot">[docs]</a>
+</span><span data-line="546"><span class="k">def</span><span class="w"> </span><span class="nf">tone_map_plot</span><span class="p">(</span>
+</span><span data-line="547">    <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+</span><span data-line="548">    <span class="n">bin_edges</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+</span><span data-line="549">    <span class="n">counts</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="550">    <span class="n">frequencies</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="551">    <span class="n">split</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="552">    <span class="n">mark</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="553">    <span class="n">ax</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="554">    <span class="n">counts_ax</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="555">    <span class="n">vmax</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="556">    <span class="n">colormap</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="557">    <span class="n">colorbar</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="558">    <span class="n">labels</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="559">    <span class="n">xlabel</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Time (ms)"</span><span class="p">,</span>
+</span><span data-line="560">    <span class="n">ylabel</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Frequency (kHz)"</span><span class="p">,</span>
+</span><span data-line="561">    <span class="n">counts_label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Trials"</span><span class="p">,</span>
+</span><span data-line="562">    <span class="n">value_label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Weight"</span><span class="p">,</span>
+</span><span data-line="563"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">:</span>
+</span><span data-line="564"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="565"><span class="sd">    One number per frequency and time bin as a map, with how much data each</span>
+</span><span data-line="566"><span class="sd">    time bin has drawn above it.</span>
+</span><span data-line="567">
+</span><span data-line="568"><span class="sd">    Made for the kernels of a cloud of tones: how much each tone pushes the</span>
+</span><span data-line="569"><span class="sd">    choice to one side, by its frequency and by when it played. The time bins</span>
+</span><span data-line="570"><span class="sd">    do not have to hold the same number of trials — lined up on something that</span>
+</span><span data-line="571"><span class="sd">    happens at a different moment in each trial (the mouse leaving the port),</span>
+</span><span data-line="572"><span class="sd">    the bins at the edges have far fewer. The bars above the map say how many,</span>
+</span><span data-line="573"><span class="sd">    so that a weight computed from a handful of trials is not read as a result.</span>
+</span><span data-line="574">
+</span><span data-line="575"><span class="sd">    Args:</span>
+</span><span data-line="576"><span class="sd">        values: frequencies x time bins. Positive and negative are two colours</span>
+</span><span data-line="577"><span class="sd">            around 0, so it must be something signed (a weight, a difference).</span>
+</span><span data-line="578"><span class="sd">        bin_edges: the edges of the time bins, so one more than the columns of</span>
+</span><span data-line="579"><span class="sd">            `values`; in the units of the x axis.</span>
+</span><span data-line="580"><span class="sd">        counts: one number per time bin for the bars above the map. Anything</span>
+</span><span data-line="581"><span class="sd">            that says how much data the bin has: trials, or when the mice left</span>
+</span><span data-line="582"><span class="sd">            the port. None: no bars.</span>
+</span><span data-line="583"><span class="sd">        frequencies: the frequency of each row, for the ticks. None: the rows</span>
+</span><span data-line="584"><span class="sd">            are numbered.</span>
+</span><span data-line="585"><span class="sd">        split: draw a line between two bands of rows, at this row boundary</span>
+</span><span data-line="586"><span class="sd">            (e.g. 5.5 with 6 low and 6 high frequencies).</span>
+</span><span data-line="587"><span class="sd">        mark: draw a vertical line here (e.g. 0 for the moment of leaving the</span>
+</span><span data-line="588"><span class="sd">            port, or the holding time the mouse is asked for).</span>
+</span><span data-line="589"><span class="sd">        ax: where to draw the map. None: the current axes.</span>
+</span><span data-line="590"><span class="sd">        counts_ax: where to draw the bars. None and `counts` given: a small</span>
+</span><span data-line="591"><span class="sd">            axes right above the map, sharing its x axis, which is then</span>
+</span><span data-line="592"><span class="sd">            `ax.child_axes[0]` (to put a title on it, say).</span>
+</span><span data-line="593"><span class="sd">        vmax: the colour scale runs from -vmax to +vmax. None: the largest</span>
+</span><span data-line="594"><span class="sd">            absolute value of `values`, so that 0 is always the middle colour.</span>
+</span><span data-line="595"><span class="sd">        colormap: the colours of the map (a name or a matplotlib colormap).</span>
+</span><span data-line="596"><span class="sd">            None: the diverging colormap of the active style.</span>
+</span><span data-line="597"><span class="sd">        colorbar: draw one beside the map. With several maps on one figure it</span>
+</span><span data-line="598"><span class="sd">            is usually better to leave it out and draw a single colorbar for</span>
+</span><span data-line="599"><span class="sd">            all of them (`fig.colorbar(ax.images[0], ax=axes)`).</span>
+</span><span data-line="600"><span class="sd">        labels: axis labels (off for the small plots of a grid).</span>
+</span><span data-line="601">
+</span><span data-line="602"><span class="sd">    Returns the axes of the map. Its image is `ax.images[0]`, for a colorbar.</span>
+</span><span data-line="603"><span class="sd">    """</span>
+</span><span data-line="604">    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span data-line="605">    <span class="n">bin_edges</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">bin_edges</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span data-line="606">    <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+</span><span data-line="607">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"values must be frequencies x time bins, not </span><span class="si">{</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="608">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">bin_edges</span><span class="p">)</span> <span class="o">!=</span> <span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="609">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">bin_edges</span><span class="p">)</span><span class="si">}</span><span class="s2"> bin edges for </span><span class="si">{</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> time bins: there must be one more"</span><span class="p">)</span>
+</span><span data-line="610">    <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="611">        <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">gca</span><span class="p">()</span>
+</span><span data-line="612">
+</span><span data-line="613">    <span class="n">limit</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">vmax</span> <span class="k">if</span> <span class="n">vmax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">values</span><span class="p">))</span> <span class="ow">or</span> <span class="mf">1.0</span><span class="p">)</span>
+</span><span data-line="614">    <span class="n">image</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span>
+</span><span data-line="615">        <span class="n">values</span><span class="p">,</span>
+</span><span data-line="616">        <span class="n">aspect</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
+</span><span data-line="617">        <span class="n">origin</span><span class="o">=</span><span class="s2">"lower"</span><span class="p">,</span>
+</span><span data-line="618">        <span class="n">cmap</span><span class="o">=</span><span class="n">cmap</span><span class="p">(</span><span class="s2">"diverging"</span><span class="p">)</span> <span class="k">if</span> <span class="n">colormap</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">colormap</span><span class="p">,</span>
+</span><span data-line="619">        <span class="n">vmin</span><span class="o">=-</span><span class="n">limit</span><span class="p">,</span>
+</span><span data-line="620">        <span class="n">vmax</span><span class="o">=</span><span class="n">limit</span><span class="p">,</span>
+</span><span data-line="621">        <span class="n">extent</span><span class="o">=</span><span class="p">(</span><span class="n">bin_edges</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bin_edges</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">),</span>
+</span><span data-line="622">    <span class="p">)</span>
+</span><span data-line="623">    <span class="k">if</span> <span class="n">split</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="624">        <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">split</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">(</span><span class="s2">"reference"</span><span class="p">),</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+</span><span data-line="625">    <span class="k">if</span> <span class="n">mark</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="626">        <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">mark</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">(</span><span class="s2">"reference"</span><span class="p">),</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="627">    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+</span><span data-line="628">    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">f</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frequencies</span><span class="p">]</span> <span class="k">if</span> <span class="n">frequencies</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">range</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+</span><span data-line="629">    <span class="k">if</span> <span class="n">labels</span><span class="p">:</span>
+</span><span data-line="630">        <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="n">xlabel</span><span class="p">)</span>
+</span><span data-line="631">        <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">ylabel</span><span class="p">)</span>
+</span><span data-line="632">    <span class="k">if</span> <span class="n">colorbar</span><span class="p">:</span>
+</span><span data-line="633">        <span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">value_label</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span>
+</span><span data-line="634">
+</span><span data-line="635">    <span class="k">if</span> <span class="n">counts</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="636">        <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span data-line="637">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span> <span class="o">!=</span> <span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+</span><span data-line="638">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span><span class="si">}</span><span class="s2"> counts for </span><span class="si">{</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> time bins"</span><span class="p">)</span>
+</span><span data-line="639">        <span class="k">if</span> <span class="n">counts_ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="640">            <span class="n">counts_ax</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">inset_axes</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.02</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.22</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+</span><span data-line="641">        <span class="n">counts_ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span>
+</span><span data-line="642">            <span class="p">(</span><span class="n">bin_edges</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">bin_edges</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span>
+</span><span data-line="643">            <span class="n">counts</span><span class="p">,</span>
+</span><span data-line="644">            <span class="n">width</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">bin_edges</span><span class="p">),</span>
+</span><span data-line="645">            <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span>
+</span><span data-line="646">            <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+</span><span data-line="647">        <span class="p">)</span>
+</span><span data-line="648">        <span class="k">if</span> <span class="n">mark</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="649">            <span class="n">counts_ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">mark</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">(</span><span class="s2">"reference"</span><span class="p">),</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="650">        <span class="n">counts_ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="651">        <span class="n">counts_ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">labelbottom</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="s2">"small"</span><span class="p">)</span>
+</span><span data-line="652">        <span class="n">counts_ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="653">        <span class="k">if</span> <span class="n">labels</span><span class="p">:</span>
+</span><span data-line="654">            <span class="n">counts_ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">counts_label</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="s2">"small"</span><span class="p">)</span>
+</span><span data-line="655">    <span class="k">return</span> <span class="n">ax</span></div>
+
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -1071,7 +1200,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../../_static/documentation_options.js?v=1b9c9aed"></script>
+      <script src="../../../_static/documentation_options.js?v=b1286996"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/shibuya.js?v=50760d75"></script></body>
