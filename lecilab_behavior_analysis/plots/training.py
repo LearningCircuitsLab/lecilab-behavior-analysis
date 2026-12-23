@@ -1,7 +1,7 @@
 """Plots of the training history: calendar, trials and water per day, text summaries."""
 
 import warnings
-from typing import List, Optional
+from typing import List, Optional, Union
 
 import calplot
 import numpy as np
@@ -398,7 +398,7 @@ def plot_table_from_df(
     note: small text under the table.
     """
     values = [df[col].tolist() for col in df.columns]
-    colors = "darkslategray"
+    colors: Union[str, List[List[str]]] = "darkslategray"  # one for all, or a list per column
     if text_colors is not None:
         # a list per column, as the values; the highlighted ones are also bold
         flags = [[c if isinstance(c, str) else None for c in text_colors[col]] for col in df.columns]
