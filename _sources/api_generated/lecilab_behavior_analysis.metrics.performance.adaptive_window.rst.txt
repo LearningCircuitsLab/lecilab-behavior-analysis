@@ -1,0 +1,6 @@
+adaptive\_window
+================
+
+.. currentmodule:: lecilab_behavior_analysis.metrics.performance
+
+.. autofunction:: adaptive_window

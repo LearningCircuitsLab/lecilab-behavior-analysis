@@ -192,6 +192,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.html">performance</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.adaptive_window.html">adaptive_window</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_day_number_of_trials.html">get_day_number_of_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_day_performance.html">get_day_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_evidence_ratio.html">get_evidence_ratio</a></li>
@@ -202,6 +203,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_performance_through_trials.html">get_performance_through_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance.html">get_repeat_or_alternate_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series.html">get_repeat_or_alternate_series</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_running_performance.html">get_running_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_session_number_of_trials.html">get_session_number_of_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_session_performance.html">get_session_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lecilab_behavior_analysis.metrics.performance.get_text_from_subject_df.html">get_text_from_subject_df</a></li>
@@ -533,7 +535,8 @@ data-aria-dark="Switch to auto color mode">
 <dt class="sig sig-object py" id="lecilab_behavior_analysis.plots.performance.performance_blocks_plot">
 <span class="sig-name descname"><span class="pre">performance_blocks_plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Axes</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hue</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'current_training_stage'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Axes</span></span></span><a class="reference internal" href="../_modules/lecilab_behavior_analysis/plots/performance.html#performance_blocks_plot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lecilab_behavior_analysis.plots.performance.performance_blocks_plot" title="Link to this definition">#</a></dt>
 <dd><p>Performance against the number of trials, a point per block of trials
-(from get_performance_in_blocks) and a line per hue (training stage,
+(from get_performance_in_blocks) or a running window (from
+get_running_performance, better with marker=””), and a line per hue (training stage,
 modality…). If the blocks are also split by difficulty, a line for each:
 the colour of the hue, lighter for easy and darker for hard.
 legend: True, False, or “difficulty” (without the values of hue, if they
@@ -586,7 +589,7 @@ use a single one; linewidth, marker, label).</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=57245d6a"></script>
+      <script src="../_static/documentation_options.js?v=8ca741b4"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>

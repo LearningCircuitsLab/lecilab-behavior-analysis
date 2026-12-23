@@ -1,0 +1,6 @@
+get\_running\_performance
+=========================
+
+.. currentmodule:: lecilab_behavior_analysis.metrics.performance
+
+.. autofunction:: get_running_performance

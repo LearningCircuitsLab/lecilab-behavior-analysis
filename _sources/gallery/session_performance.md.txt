@@ -6,7 +6,7 @@ content_max_width: 1100px
 
 # Performance through the session
 
-A point per block of trials (at least 10), by difficulty if there are several.
+A running window that adapts to the number of trials, by difficulty if there are several.
 
 <div class="gallery-figure"><img src="../_static/examples/session_performance.png" alt="Performance through the session"></div>
 

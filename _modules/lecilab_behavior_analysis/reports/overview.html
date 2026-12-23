@@ -192,6 +192,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.html">performance</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.adaptive_window.html">adaptive_window</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_day_number_of_trials.html">get_day_number_of_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_day_performance.html">get_day_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_evidence_ratio.html">get_evidence_ratio</a></li>
@@ -202,6 +203,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_performance_through_trials.html">get_performance_through_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_performance.html">get_repeat_or_alternate_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_repeat_or_alternate_series.html">get_repeat_or_alternate_series</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_running_performance.html">get_running_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_session_number_of_trials.html">get_session_number_of_trials</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_session_performance.html">get_session_performance</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api_generated/lecilab_behavior_analysis.metrics.performance.get_text_from_subject_df.html">get_text_from_subject_df</a></li>
@@ -664,7 +666,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="168"><span class="sd">    """</span>
 </span><span data-line="169">    <span class="c1"># the box of each mouse: that of its last session (one box if the summary does not say it)</span>
 </span><span data-line="170">    <span class="n">boxes</span> <span class="o">=</span> <span class="n">sessions_summary_df</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"subject"</span><span class="p">)</span><span class="o">.</span><span class="n">last</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"setup"</span><span class="p">])[</span><span class="s2">"setup"</span><span class="p">]</span>
-</span><span data-line="171">    <span class="n">boxes</span> <span class="o">=</span> <span class="n">report_df</span><span class="p">[</span><span class="s2">"Subject"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">boxes</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">"the box"</span><span class="p">)</span>
+</span><span data-line="171">    <span class="n">boxes</span> <span class="o">=</span> <span class="n">report_df</span><span class="p">[</span><span class="s2">"Subject"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">boxes</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">"the box"</span><span class="p">)</span>
 </span><span data-line="172">    <span class="n">weight_change</span> <span class="o">=</span> <span class="p">(</span><span class="n">report_df</span><span class="p">[</span><span class="s2">"Weight (g)"</span><span class="p">]</span> <span class="o">/</span> <span class="n">usual_weight</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span>
 </span><span data-line="173">    <span class="n">warnings</span> <span class="o">=</span> <span class="p">[]</span>
 </span><span data-line="174">    <span class="k">for</span> <span class="n">box</span><span class="p">,</span> <span class="n">mice</span> <span class="ow">in</span> <span class="n">report_df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">boxes</span><span class="p">):</span>
@@ -1200,7 +1202,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../../_static/documentation_options.js?v=57245d6a"></script>
+      <script src="../../../_static/documentation_options.js?v=8ca741b4"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/shibuya.js?v=50760d75"></script></body>

@@ -30,6 +30,12 @@ rolling window of the repeat / alternate panel.
 
 ## Summary of a session
 
+The performance is a running window, whose size (in the title) adapts to the
+trials of each line: 20 trials, down to 10 if there are few (under 80), and
+more if there are over 500, so that the line is not jumpy
+(`metrics.performance.get_running_performance`). `perf_window` is the window
+of the repeat / alternate panel.
+
 `figures.session_summary(df_of_one_day, perf_window=50)`. It has one
 psychometric panel per stimulus modality of the trials (two in multisensory
 sessions); with only one, the performance by repeat / alternate on its left

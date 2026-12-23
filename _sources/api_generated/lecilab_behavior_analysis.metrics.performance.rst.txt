@@ -16,6 +16,7 @@ performance
       :recursive:
       :nosignatures:
    
+      adaptive_window
       get_day_number_of_trials
       get_day_performance
       get_evidence_ratio
@@ -26,6 +27,7 @@ performance
       get_performance_through_trials
       get_repeat_or_alternate_performance
       get_repeat_or_alternate_series
+      get_running_performance
       get_session_number_of_trials
       get_session_performance
       get_text_from_subject_df
