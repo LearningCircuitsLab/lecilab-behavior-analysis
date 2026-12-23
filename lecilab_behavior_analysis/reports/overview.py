@@ -47,7 +47,8 @@ from lecilab_behavior_analysis.plots.occupancy import (
     plot_transition_network_with_curved_edges,
 )
 from lecilab_behavior_analysis.plots.training import format_date_axis, plot_table_from_df
-from lecilab_behavior_analysis.reports.tables import generate_tv_report
+from lecilab_behavior_analysis.reports import flags
+from lecilab_behavior_analysis.reports.tables import generate_tv_report, usual_values
 from lecilab_behavior_analysis.style import (
     DIFFICULTIES,
     Style,
@@ -129,11 +130,60 @@ def _correct_numeric(df: pd.DataFrame) -> pd.Series:
 # ---------------------------------------------------------------------------
 @never_raises("TV report", "plotly")
 def tv_report_table(events_df: pd.DataFrame, sessions_summary_df: pd.DataFrame, hours: int = 24) -> go.Figure:
-    """Detections, sessions, water and weight of each subject in the last hours."""
+    """
+    Detections, sessions, trials, water and weight of each subject in the last
+    hours. The numbers to look at are in orange or red (see flags.py), and a
+    line above the table says if a whole box is low.
+    """
     if events_df is None or sessions_summary_df is None:
         return _plotly_message("TV report", "No events or sessions summary for this setup")
     report_df, last_date = generate_tv_report(events_df.copy(), sessions_summary_df.copy(), hours)
-    return plot_table_from_df(report_df, title=f"TV Report - Last {hours} Hours from {last_date}")
+    since = last_date - pd.Timedelta(hours=hours)
+    usual = usual_values(sessions_summary_df, since, hours).reindex(report_df["Subject"])
+
+    colors = pd.DataFrame(None, index=report_df.index, columns=report_df.columns, dtype=object)
+    colors["Sessions"] = report_df["Sessions"].map(flags.flag_sessions)
+    colors["Water Consumed (μl)"] = report_df["Water Consumed (μl)"].map(flags.flag_water)
+    for column, flag, normal in (
+        ("Trials", flags.flag_trials, usual["trials"]),
+        ("Weight (g)", flags.flag_weight, usual["weight"]),
+    ):
+        colors[column] = [flag(value, usual_value) for value, usual_value in zip(report_df[column], normal)]
+
+    warnings = _box_warnings(report_df, colors, sessions_summary_df, usual["weight"].to_numpy())
+    report_df["Weight (g)"] = report_df["Weight (g)"].map(lambda x: "–" if pd.isna(x) else x)
+    table_title = f"TV Report - Last {hours} Hours from {last_date}"
+    if warnings:
+        table_title += f"<br><sup><b style='color:{flags.RED}'>{'. '.join(warnings)}</b></sup>"
+    return plot_table_from_df(report_df, text_colors=colors, note=flags.health_legend(), title=table_title)
+
+
+def _box_warnings(
+    report_df: pd.DataFrame, colors: pd.DataFrame, sessions_summary_df: pd.DataFrame, usual_weight: np.ndarray
+) -> List[str]:
+    """
+    The numbers that are red in every mouse of a box (of 2 mice or more):
+    then the problem is probably the box. The same if all of them changed
+    their weight, also upwards: that is the scale.
+    """
+    # the box of each mouse: that of its last session (one box if the summary does not say it)
+    boxes = sessions_summary_df.sort_values("date").groupby("subject").last().reindex(columns=["setup"])["setup"]
+    boxes = report_df["Subject"].map(boxes).fillna("the box")
+    weight_change = (report_df["Weight (g)"] / usual_weight - 1).abs()
+    warnings = []
+    for box, mice in report_df.groupby(boxes):
+        if len(mice) < 2:
+            continue
+        low = [
+            name
+            for name, column in (("sessions", "Sessions"), ("trials", "Trials"), ("water", "Water Consumed (μl)"))
+            if (colors.loc[mice.index, column] == flags.RED).all()
+        ]
+        if low:
+            warnings.append(f"Every mouse of {box} is low in {', '.join(low)}: check the box")
+        if (weight_change[mice.index] > flags.SCALE_CHANGE).all():
+            warnings.append(f"The weight of every mouse of {box} changed: check the scale")
+    return warnings
 
 
 def trials_by_stage(df: pd.DataFrame) -> pd.DataFrame:
@@ -169,7 +219,64 @@ def last_days(df: pd.DataFrame, n_days: int = 3) -> pd.DataFrame:
 
 @never_raises("Trials and Performance of last days", "plotly")
 def last_days_table(df: pd.DataFrame, n_days: int = 3) -> go.Figure:
-    return plot_table_from_df(last_days(df, n_days), title="Trials and Performance of last days")
+    """
+    Trials, performance and preferred side of each subject in the last days.
+    The performance goes from red to green, and the few trials and the strong
+    side biases are in orange or red (see flags.py).
+    """
+    table = last_days(df, n_days)
+    colors = pd.DataFrame(None, index=table.index, columns=table.columns, dtype=object)
+    trials_per_day = df.groupby(["subject", "year_month_day"]).size()
+    sides = _left_choices(df)
+    for column in [c for c in table.columns if c.startswith("trials_")]:
+        day = column.removeprefix("trials_")
+        performance, side = f"performance_{day}", f"side_{day}"
+        # every mouse did some trials in one of these days; a day without them is a 0
+        table[column] = table[column].astype(float).fillna(0).astype(int)
+        colors[column] = [
+            flags.flag_trials(trials, _usual_trials(trials_per_day, subject, day))
+            for subject, trials in zip(table["subject"], table[column])
+        ]
+        colors[performance] = table[performance].astype(float).map(flags.performance_color)
+        table[performance] = table[performance].fillna("–")
+        left = sides.reindex([(subject, day) for subject in table["subject"]]).reset_index(drop=True)
+        table[side] = [
+            "–" if pd.isna(x) else f"{'left' if x >= 0.5 else 'right'} {flags.percent(max(x, 1 - x))}"
+            for x in left["left"]
+        ]
+        colors[side] = [flags.flag_side_bias(x, n) for x, n in zip(left["left"], left["choices"])]
+    # no column of sides if there are no choices (Habituation)
+    empty = [c for c in table.columns if c.startswith("side_") and (table[c] == "–").all()]
+
+    # names that fit in the header: "trials_28 Nov", "perf._28 Nov"
+    def header(column: str) -> str:
+        name, _, day = column.partition("_")
+        name = name.replace("performance", "perf.")
+        return f"{name}_{pd.Timestamp(day):%d %b}" if day else name
+
+    return plot_table_from_df(
+        table.drop(columns=empty).rename(columns=header),
+        text_colors=colors.drop(columns=empty).rename(columns=header),
+        note=flags.performance_legend(),
+        title="Trials and Performance of last days",
+    )
+
+
+def _left_choices(df: pd.DataFrame) -> pd.DataFrame:
+    """Per subject and day: fraction of the choices to the left, and number of choices."""
+    if "first_choice" not in df.columns:
+        return pd.DataFrame(columns=["left", "choices"], index=pd.MultiIndex.from_arrays([[], []]), dtype=float)
+    choices = df[df["first_choice"].isin(["left", "right"])]
+    left = (choices["first_choice"] == "left").groupby([choices["subject"], choices["year_month_day"]])
+    return left.agg(left="mean", choices="size")
+
+
+def _usual_trials(trials_per_day: pd.Series, subject: str, day: str) -> float:
+    """Median trials per day of a subject in the 7 days before this one (NaN with little data)."""
+    days = trials_per_day[subject]
+    ago = (pd.Timestamp(day) - pd.to_datetime(days.index)).days
+    before = days[(ago >= 1) & (ago <= 7)]
+    return before.median() if len(before) >= flags.MIN_DAYS_FOR_USUAL else np.nan
 
 
 @never_raises("Panels that could not be generated", "plotly")

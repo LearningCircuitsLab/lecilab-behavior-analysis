@@ -187,7 +187,8 @@ def load_project_logs(
     Events and sessions summary of every setup of a project (see find_setups
     and load_setup_logs), together, sorted by date and without repeated rows.
     Returns (events_df, sessions_summary_df, setups): each dataframe is None
-    if no setup has it.
+    if no setup has it. The sessions summary has the box of each session in
+    the column "setup".
     """
     setups = find_setups(project, root) if setups is None else list(setups)
     logs = [load_setup_logs(project, setup, max_date, root) for setup in setups]
@@ -198,12 +199,14 @@ def load_project_logs(
             return None
         return (
             pd.concat(frames, ignore_index=True)
-            .drop_duplicates()
+            # a row copied in two setups is the same row
+            .drop_duplicates(subset=[c for c in frames[0].columns if c != "setup"])
             .sort_values("date", kind="stable")
             .reset_index(drop=True)
         )
 
-    return combine([e for e, _ in logs]), combine([s for _, s in logs]), setups
+    summaries = [s.assign(setup=setup) if s is not None else None for (_, s), setup in zip(logs, setups)]
+    return combine([e for e, _ in logs]), combine(summaries), setups
 
 
 def load_session_dates(project: str, subjects: List[str], root: Optional[Union[str, Path]] = None) -> pd.DataFrame:

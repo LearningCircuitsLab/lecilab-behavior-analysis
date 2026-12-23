@@ -526,6 +526,18 @@ def performance_overview_example(cohort):
     return overview.performance_over_trials_figure(cohort)
 
 
+@example(
+    "Project overview",
+    "Table of the last days",
+    "Trials, performance and preferred side of each mouse, with the numbers to look at in colour.",
+    interactive=True,
+)
+def last_days_table_example(cohort):
+    from lecilab_behavior_analysis.reports import overview
+
+    return overview.last_days_table(cohort, n_days=3)
+
+
 @example("Project overview", "Trials and performance per day", "Trials and performance of each mouse, day by day.")
 def cohort_example(cohort):
     from lecilab_behavior_analysis.reports import overview
@@ -575,3 +587,43 @@ def tone_choices_cohort_example(cohort):
     from lecilab_behavior_analysis.reports import overview
 
     return overview.tone_choices_figure(cohort)
+
+
+@example(
+    "Choices",
+    "Which tones push the choice",
+    "A number for every frequency and moment of the cloud of tones, with how much data each moment has.",
+)
+def tone_map_example(trials):
+    """
+    How many more tones of each frequency played, at each moment of the sound,
+    before a left choice than before a right one. The bars above say how many
+    trials reached that moment: the sounds are not all the same length, so the
+    last bins rest on fewer trials.
+    """
+    import numpy as np
+    from matplotlib import pyplot as plt
+
+    from lecilab_behavior_analysis.metrics.sound import cloud_of_tones_levels
+    from lecilab_behavior_analysis.plots import tone_map_plot
+
+    cloud = trials[trials["auditory_stimulus"].astype(str).str.contains("high_tones", na=False)]
+    levels, frequencies = cloud_of_tones_levels(cloud["auditory_stimulus"])
+    played = np.where(np.isnan(levels), np.nan, levels > 0)  # a tone there or not
+    left = (cloud["first_choice"] == "left").to_numpy()
+    difference = np.nanmean(played[left], axis=0) - np.nanmean(played[~left], axis=0)
+    reached = np.isfinite(levels[:, 0, :]).sum(axis=0)  # trials whose sound had that time bin
+
+    fig, ax = plt.subplots(figsize=(7, 3.2))
+    tone_map_plot(
+        difference,
+        np.arange(levels.shape[2] + 1) - 0.5,  # one bin per tone position
+        counts=reached,
+        frequencies=frequencies / 1000,
+        split=len(frequencies) / 2 - 0.5,  # between the low and the high tones
+        ax=ax,
+        colorbar=True,
+        xlabel="Tone position in the sound",
+        value_label="More tones before a left choice",
+    )
+    return fig

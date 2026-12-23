@@ -389,8 +389,23 @@ def training_matrix_plot(
     return ax
 
 
-def plot_table_from_df(df: pd.DataFrame, **kwargs) -> go.Figure:
-    # Create table
+def plot_table_from_df(
+    df: pd.DataFrame, text_colors: Optional[pd.DataFrame] = None, note: Optional[str] = None, **kwargs
+) -> go.Figure:
+    """
+    A table, with an optional title. text_colors: a dataframe with the shape
+    of df, with the colour of the numbers to highlight (None: normal text).
+    note: small text under the table.
+    """
+    values = [df[col].tolist() for col in df.columns]
+    colors = "darkslategray"
+    if text_colors is not None:
+        # a list per column, as the values; the highlighted ones are also bold
+        flags = [[c if isinstance(c, str) else None for c in text_colors[col]] for col in df.columns]
+        values = [
+            [f"<b>{v}</b>" if c else f"<span>{v}</span>" for v, c in zip(vs, cs)] for vs, cs in zip(values, flags)
+        ]
+        colors = [[c or "darkslategray" for c in cs] for cs in flags]
     fig = go.Figure(
         data=[
             go.Table(
@@ -404,9 +419,9 @@ def plot_table_from_df(df: pd.DataFrame, **kwargs) -> go.Figure:
                     fill_color="lightgray",
                 ),
                 cells=dict(
-                    values=[df[col].tolist() for col in df.columns],
+                    values=values,
                     align="center",
-                    font=dict(size=12),
+                    font=dict(size=12 if text_colors is None else 14, color=colors),
                     height=35,
                     line_color="darkslategray",
                     fill_color="white",
@@ -420,8 +435,13 @@ def plot_table_from_df(df: pd.DataFrame, **kwargs) -> go.Figure:
         fig.update_layout(title_text=kwargs["title"], title_x=0.5)
     fig.update_layout(
         margin=dict(l=10, r=10, t=50, b=10),
-        height=max(250, 30 * len(df)),  # Ensure a minimum height of 100
+        height=max(250, 35 * len(df) + (190 if note else 130)),  # every row, the header, the title and the note
     )
+    if note:
+        fig.add_annotation(
+            text=note, showarrow=False, align="left", font=dict(size=11), xref="paper", yref="paper", x=0, y=0
+        )
+        fig.data[0].domain.y = [60 / (fig.layout.height - 60), 1]  # above the note
 
     return fig
 

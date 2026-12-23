@@ -19,6 +19,7 @@ from lecilab_behavior_analysis.plots.choices import (
     win_stay_lose_switch_plot,
     choices_by_tone_counts_plot,
     bias_triangle_plot,
+    tone_map_plot,
 )
 from lecilab_behavior_analysis.plots.online import OnlineSessionFigure
 from lecilab_behavior_analysis.plots.occupancy import (

@@ -6,6 +6,7 @@ go to source/_static/examples/ (not tracked by git).
 """
 
 import logging
+import re
 import sys
 from pathlib import Path
 
@@ -183,8 +184,32 @@ def example_code(function) -> str:
     return "\n".join(body).strip()
 
 
+def table_preview(fig, path: Path) -> None:
+    """A still image of a plotly table, with its colours."""
+    import matplotlib.pyplot as plt
+
+    def plain(text) -> str:
+        return re.sub("<[^>]+>", "", str(text).replace("<br>", "\n"))
+
+    cells = fig.data[0].cells
+    rows = [[plain(value) for value in row] for row in zip(*cells.values)]
+    image, ax = plt.subplots(figsize=(9, 1 + 0.4 * len(rows)))
+    ax.set_axis_off()
+    header = [plain(name) for name in fig.data[0].header["values"]]
+    table = ax.table(rows, colLabels=header, cellLoc="center", bbox=[0, 0, 1, 1])
+    table.auto_set_font_size(False)
+    for (row, column), cell in table.get_celld().items():
+        cell.set_fontsize(9)
+        if row > 0:  # 0 is the header
+            cell.get_text().set_color(cells.font.color[column][row - 1])
+    image.savefig(path, dpi=100, bbox_inches="tight")
+    plt.close(image)
+
+
 def plotly_preview(fig, path: Path) -> None:
     """A still image of a plotly figure (its lines and markers), for the grid of the gallery."""
+    if fig.data[0].type == "table":
+        return table_preview(fig, path)
     import matplotlib.pyplot as plt
 
     preview, ax = plt.subplots(figsize=(7, 3.5))

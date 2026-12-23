@@ -541,3 +541,115 @@ def choices_by_tone_counts_plot(
     if legend and len(table):
         ax.legend(frameon=False, fontsize="small")
     return ax
+
+
+def tone_map_plot(
+    values: np.ndarray,
+    bin_edges: np.ndarray,
+    counts: Optional[np.ndarray] = None,
+    frequencies: Optional[np.ndarray] = None,
+    split: Optional[float] = None,
+    mark: Optional[float] = None,
+    ax: Optional[plt.Axes] = None,
+    counts_ax: Optional[plt.Axes] = None,
+    vmax: Optional[float] = None,
+    colormap=None,
+    colorbar: bool = False,
+    labels: bool = True,
+    xlabel: str = "Time (ms)",
+    ylabel: str = "Frequency (kHz)",
+    counts_label: str = "Trials",
+    value_label: str = "Weight",
+) -> plt.Axes:
+    """
+    One number per frequency and time bin as a map, with how much data each
+    time bin has drawn above it.
+
+    Made for the kernels of a cloud of tones: how much each tone pushes the
+    choice to one side, by its frequency and by when it played. The time bins
+    do not have to hold the same number of trials — lined up on something that
+    happens at a different moment in each trial (the mouse leaving the port),
+    the bins at the edges have far fewer. The bars above the map say how many,
+    so that a weight computed from a handful of trials is not read as a result.
+
+    Args:
+        values: frequencies x time bins. Positive and negative are two colours
+            around 0, so it must be something signed (a weight, a difference).
+        bin_edges: the edges of the time bins, so one more than the columns of
+            `values`; in the units of the x axis.
+        counts: one number per time bin for the bars above the map. Anything
+            that says how much data the bin has: trials, or when the mice left
+            the port. None: no bars.
+        frequencies: the frequency of each row, for the ticks. None: the rows
+            are numbered.
+        split: draw a line between two bands of rows, at this row boundary
+            (e.g. 5.5 with 6 low and 6 high frequencies).
+        mark: draw a vertical line here (e.g. 0 for the moment of leaving the
+            port, or the holding time the mouse is asked for).
+        ax: where to draw the map. None: the current axes.
+        counts_ax: where to draw the bars. None and `counts` given: a small
+            axes right above the map, sharing its x axis, which is then
+            `ax.child_axes[0]` (to put a title on it, say).
+        vmax: the colour scale runs from -vmax to +vmax. None: the largest
+            absolute value of `values`, so that 0 is always the middle colour.
+        colormap: the colours of the map (a name or a matplotlib colormap).
+            None: the diverging colormap of the active style.
+        colorbar: draw one beside the map. With several maps on one figure it
+            is usually better to leave it out and draw a single colorbar for
+            all of them (`fig.colorbar(ax.images[0], ax=axes)`).
+        labels: axis labels (off for the small plots of a grid).
+
+    Returns the axes of the map. Its image is `ax.images[0]`, for a colorbar.
+    """
+    values = np.asarray(values, dtype=float)
+    bin_edges = np.asarray(bin_edges, dtype=float)
+    if values.ndim != 2:
+        raise ValueError(f"values must be frequencies x time bins, not {values.shape}")
+    if len(bin_edges) != values.shape[1] + 1:
+        raise ValueError(f"{len(bin_edges)} bin edges for {values.shape[1]} time bins: there must be one more")
+    if ax is None:
+        ax = plt.gca()
+
+    limit = float(vmax if vmax is not None else np.nanmax(np.abs(values)) or 1.0)
+    image = ax.imshow(
+        values,
+        aspect="auto",
+        origin="lower",
+        cmap=cmap("diverging") if colormap is None else colormap,
+        vmin=-limit,
+        vmax=limit,
+        extent=(bin_edges[0], bin_edges[-1], -0.5, values.shape[0] - 0.5),
+    )
+    if split is not None:
+        ax.axhline(split, color=color("reference"), linewidth=0.8)
+    if mark is not None:
+        ax.axvline(mark, color=color("reference"), linewidth=1)
+    ax.set_yticks(range(values.shape[0]))
+    ax.set_yticklabels([f"{f:.1f}" for f in frequencies] if frequencies is not None else range(values.shape[0]))
+    if labels:
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel(ylabel)
+    if colorbar:
+        ax.figure.colorbar(image, ax=ax, label=value_label, pad=0.02)
+
+    if counts is not None:
+        counts = np.asarray(counts, dtype=float)
+        if len(counts) != values.shape[1]:
+            raise ValueError(f"{len(counts)} counts for {values.shape[1]} time bins")
+        if counts_ax is None:
+            counts_ax = ax.inset_axes((0, 1.02, 1, 0.22), sharex=ax)
+        counts_ax.bar(
+            (bin_edges[:-1] + bin_edges[1:]) / 2,
+            counts,
+            width=np.diff(bin_edges),
+            color=color("data"),
+            edgecolor="none",
+        )
+        if mark is not None:
+            counts_ax.axvline(mark, color=color("reference"), linewidth=1)
+        counts_ax.set_ylim(0, None)
+        counts_ax.tick_params(labelbottom=False, labelsize="small")
+        counts_ax.spines[["top", "right"]].set_visible(False)
+        if labels:
+            counts_ax.set_ylabel(counts_label, fontsize="small")
+    return ax
